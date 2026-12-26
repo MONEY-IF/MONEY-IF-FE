@@ -2,7 +2,7 @@ import type { ComponentPropsWithRef } from 'react'
 import './common.css'
 
 export type ButtonProps = ComponentPropsWithRef<'button'> & {
-  variant?: 'primary' | 'secondary'
+  variant?: 'primary' | 'secondary' | 'danger'
   fullWidth?: boolean
   loading?: boolean
 }

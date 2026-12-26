@@ -13,7 +13,7 @@ function Preview() {
     <main className="preview">
       <h1>공통 컴포넌트 미리보기</h1>
       <p>
-        모아 HTML을 참고한 임시 버튼 스타일입니다. 최종 디자인은 추후
+        와이어프레임을 참고한 임시 버튼 스타일입니다. 최종 디자인은 추후
         반영합니다.
       </p>
       <Card className="preview-card">

@@ -1,29 +1,37 @@
-/* 모아 HTML에서 참고한 임시 스타일. 최종 디자인 전달 후 조정합니다. */
+/* 와이어프레임 공통 부품 기준 초안. 최종 디자인 전달 후 조정합니다. */
 .common-button {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 46px;
-  padding: 0 16px;
+  min-height: 51px;
+  padding: 13px 10px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 24px;
   font: inherit;
   font-weight: 700;
+  font-size: 15px;
   cursor: pointer;
   touch-action: manipulation;
 }
 
 .common-button--primary {
-  background: var(--common-button-primary-bg, #a84a12);
-  color: var(--common-button-primary-text, #fff);
+  background: var(--common-button-primary-bg, #ffd9b0);
+  border-color: var(--common-button-primary-border, #e08a3c);
+  color: var(--common-button-primary-text, #222);
 }
 
 .common-button--secondary {
   background: var(--common-button-secondary-bg, #fff);
-  border-color: var(--common-button-secondary-border, #a84a12);
-  color: var(--common-button-secondary-text, #4e2a16);
+  border-color: var(--common-button-secondary-border, #8c8c8c);
+  color: var(--common-button-secondary-text, #333);
+}
+
+.common-button--danger {
+  background: var(--common-button-danger-bg, #fbe0e0);
+  border-color: var(--common-button-danger-border, #c0392b);
+  color: var(--common-button-danger-text, #a32a2e);
 }
 
 .common-button[aria-pressed='true'] {
@@ -49,8 +57,9 @@
 }
 
 .common-button:disabled {
-  background: #f8e3c8;
-  color: #80583f;
+  background: #e8e8e8;
+  border-color: transparent;
+  color: #a0a0a0;
   cursor: not-allowed;
 }
 
