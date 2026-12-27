@@ -2,10 +2,17 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../src/index.css'
+import SpeechBubble from '../src/components/speech-bubble/SpeechBubble'
 import GoalCard from '../src/pages/home/GoalCard'
 import HomeCounters from '../src/pages/home/HomeCounters'
 import HomeShortcuts from '../src/pages/home/HomeShortcuts'
 import LevelSign from '../src/pages/home/LevelSign'
+import {
+  CONSULT_HINT,
+  MOA_LINES,
+  NO_GOAL_LINE,
+} from '../src/pages/home/moaLines'
+import { useHomeBubble } from '../src/pages/home/useHomeBubble'
 import {
   mockCounters,
   mockHomeNews,
@@ -62,12 +69,31 @@ const NEWS: [string, HomeNews][] = [
   ['30일', { ...mockHomeNews, ...quiet, daysUntilSaving: 30 }],
 ]
 
+const LINES = [...Object.values(MOA_LINES), NO_GOAL_LINE, '보고 싶었어!']
+
+function BubbleTurns({ canConsult }: { canConsult: boolean }) {
+  const { showMoa, showHint, holdProps } = useHomeBubble(canConsult)
+  return (
+    <div className="bubble-turns" style={{ width: 160 }}>
+      <SpeechBubble text={MOA_LINES.healthy} visible={showMoa} />
+      <div {...holdProps} style={{ width: 'max-content', marginTop: 16 }}>
+        <SpeechBubble
+          text={CONSULT_HINT}
+          visible={showHint}
+          onClick={() => console.log('소비 상담으로')}
+        />
+      </div>
+    </div>
+  )
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <main
       style={{
         display: 'flex',
         flexWrap: 'wrap',
+        alignItems: 'flex-start',
         gap: 24,
         padding: 16,
         background: '#fbf2d2',
@@ -102,6 +128,19 @@ createRoot(document.getElementById('root')!).render(
           />
         </section>
       ))}
+      <section>
+        <p style={{ margin: '0 0 8px' }}>3초마다 번갈아</p>
+        <BubbleTurns canConsult />
+      </section>
+      <section>
+        <p style={{ margin: '0 0 8px' }}>오늘 판정을 다 씀</p>
+        <BubbleTurns canConsult={false} />
+      </section>
+      {LINES.map((line) => (
+        <SpeechBubble key={line} text={line} />
+      ))}
+      <SpeechBubble text={CONSULT_HINT} onClick={() => {}} />
+      <SpeechBubble text="이번 주말에 뭐 사고 싶어?" onClick={() => {}} />
       {CASES.map(([label, value]) => (
         <section key={label}>
           <p style={{ margin: '0 0 8px' }}>{label}</p>
