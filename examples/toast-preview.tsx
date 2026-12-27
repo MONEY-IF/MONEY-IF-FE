@@ -39,8 +39,8 @@ function ToastPreview() {
       <main className="preview-main">
         <h1 style={{ margin: '0 0 8px' }}>토스트 미리보기</h1>
         <p>
-          버튼을 누르면 토스트가 2초 동안 보입니다. 화면 폭 1024px부터 PC
-          배치입니다.
+          버튼을 누르면 토스트가 보입니다. 보상·완료는 2초, 실패는 4초입니다.
+          화면 폭 1024px부터 PC 배치입니다.
         </p>
         <div style={rowStyle}>
           <button onClick={() => toast.reward(20, '이번 주 첫 저축')}>

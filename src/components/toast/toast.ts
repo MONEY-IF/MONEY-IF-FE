@@ -16,12 +16,19 @@ export type ToastItem = {
 }
 
 export type ToastOptions = {
-  /** 보이는 시간(ms). 기본 2초 */
+  /** 보이는 시간(ms). 기본값은 TOAST_DURATION */
   duration?: number
 }
 
-/** 기본으로 보이는 시간. 노션 COM-02 기준 2초 */
-export const TOAST_DURATION = 2000
+/**
+ * 종류별 기본으로 보이는 시간(ms). 노션 COM-02, PM 결정 (12/27)
+ * 실패는 이유를 읽고 다시 눌러야 해서 더 길게 둔다.
+ */
+export const TOAST_DURATION: Record<ToastKind, number> = {
+  reward: 2000,
+  done: 2000,
+  fail: 4000,
+}
 
 let queue: readonly ToastItem[] = []
 let nextId = 1
@@ -36,7 +43,7 @@ function push(kind: ToastKind, message: string, options?: ToastOptions) {
     id: nextId++,
     kind,
     message,
-    duration: options?.duration ?? TOAST_DURATION,
+    duration: options?.duration ?? TOAST_DURATION[kind],
   }
   queue = [...queue, item]
   emit()
