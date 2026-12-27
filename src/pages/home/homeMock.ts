@@ -35,3 +35,19 @@ export const mockMoaGrowth: MoaGrowth = {
   percent: 72,
   condition: 'healthy',
 }
+
+/** 홈 오른쪽 바로가기에 보여줄 소식 */
+export type HomeNews = {
+  hasNewNotification: boolean
+  /** 저축일까지 남은 날. 지났으면 음수, 저축 목표가 없으면 null */
+  daysUntilSaving: number | null
+  hasNewLetter: boolean
+  hasMission: boolean
+}
+
+export const mockHomeNews: HomeNews = {
+  hasNewNotification: true,
+  daysUntilSaving: 3,
+  hasNewLetter: true,
+  hasMission: false,
+}

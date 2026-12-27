@@ -4,11 +4,14 @@ import { createRoot } from 'react-dom/client'
 import '../src/index.css'
 import GoalCard from '../src/pages/home/GoalCard'
 import HomeCounters from '../src/pages/home/HomeCounters'
+import HomeShortcuts from '../src/pages/home/HomeShortcuts'
 import LevelSign from '../src/pages/home/LevelSign'
 import {
   mockCounters,
+  mockHomeNews,
   mockMoaGrowth,
   mockSavingGoal,
+  type HomeNews,
   type MoaGrowth,
   type SavingGoal,
 } from '../src/pages/home/homeMock'
@@ -49,6 +52,16 @@ const GROWTHS: MoaGrowth[] = [
   { stage: 'adult', percent: 100, condition: 'tired' },
 ]
 
+const quiet = { hasNewNotification: false, hasNewLetter: false }
+const NEWS: [string, HomeNews][] = [
+  ['기본', mockHomeNews],
+  ['미션', { ...mockHomeNews, hasMission: true }],
+  ['목표 없음', { ...mockHomeNews, ...quiet, daysUntilSaving: null }],
+  ['당일', { ...mockHomeNews, ...quiet, daysUntilSaving: 0 }],
+  ['지남', { ...mockHomeNews, ...quiet, daysUntilSaving: -1 }],
+  ['30일', { ...mockHomeNews, ...quiet, daysUntilSaving: 30 }],
+]
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <main
@@ -76,6 +89,18 @@ createRoot(document.getElementById('root')!).render(
           {...value}
           onClick={() => console.log('성장 단계로')}
         />
+      ))}
+      {NEWS.map(([label, value]) => (
+        <section key={label}>
+          <p style={{ margin: '0 0 8px' }}>{label}</p>
+          <HomeShortcuts
+            {...value}
+            onOpenNotifications={() => console.log('알림으로')}
+            onOpenSavingDay={() => console.log('이번 달 목표로')}
+            onOpenLetters={() => console.log('편지로')}
+            onOpenMissions={() => console.log('미션으로')}
+          />
+        </section>
       ))}
       {CASES.map(([label, value]) => (
         <section key={label}>

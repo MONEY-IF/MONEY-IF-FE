@@ -1,0 +1,57 @@
+/* 기준: Figma UI 「02 홈 (2-0)」의 Quick menu (칸 하나 64 x 70) */
+.home-shortcuts {
+  display: flex;
+  flex-direction: column;
+  width: 64px;
+}
+
+.home-shortcut {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: 70px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #6b4f3f;
+  cursor: pointer;
+}
+
+/* 벽지나 가구 위에서도 잘 읽히게 글자에 흰 테두리를 두른다 */
+.home-shortcut__name {
+  font-size: 14px;
+  font-family: Jua, sans-serif;
+  line-height: 1;
+  white-space: nowrap;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #fffaf1;
+}
+
+/* 달력 그림 위에 겹쳐 쓰는 글자 */
+.home-shortcut__d-day {
+  position: absolute;
+  top: 22px;
+  color: var(--mif-text-purple, #5b41b0);
+  font-weight: 700;
+  font-size: 12px;
+  font-family: 'IBM Plex Sans KR', sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.home-shortcut__alert {
+  position: absolute;
+  top: -6px;
+  right: 0;
+}
+
+.home-shortcut:hover {
+  filter: brightness(0.98);
+}
+
+.home-shortcut:focus-visible {
+  border-radius: 12px;
+  outline: 3px solid var(--mif-text-accent, #b04a0a);
+}
