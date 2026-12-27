@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Button } from '../src/components/common/Button'
-import { Card } from '../src/components/common/Card'
+import Button from '../src/components/common/Button'
+import Card from '../src/components/common/Card'
 import './common-preview.css'
 
 function Preview() {

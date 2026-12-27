@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Button } from '../src/components/common/Button'
+import Button from '../src/components/common/Button'
 import './figma-buttons.css'
 
 function Preview() {

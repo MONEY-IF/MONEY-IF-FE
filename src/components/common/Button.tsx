@@ -7,7 +7,7 @@ export type ButtonProps = ComponentPropsWithRef<'button'> & {
   loading?: boolean
 }
 
-export function Button({
+export default function Button({
   type = 'button',
   variant = 'primary',
   fullWidth = false,

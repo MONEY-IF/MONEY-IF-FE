@@ -3,7 +3,7 @@ import './common.css'
 
 export type CardProps = ComponentPropsWithRef<'div'>
 
-export function Card({ className, ...props }: CardProps) {
+export default function Card({ className, ...props }: CardProps) {
   const classes = ['common-card', className].filter(Boolean).join(' ')
 
   return <div className={classes} {...props} />

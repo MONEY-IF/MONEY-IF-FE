@@ -3,8 +3,8 @@
 디자인 확정 전 기본 구조입니다. 버튼 스타일은 와이어프레임의 공통 부품을 참고한 임시 값이며, 색상과 폰트, 크기와 모양은 공통 디자인을 받은 뒤 조정합니다.
 
 ```tsx
-import { Button } from './Button'
-import { Card } from './Card'
+import Button from './Button'
+import Card from './Card'
 
 <Card className="savings-card">
   <p>저축 기록</p>
