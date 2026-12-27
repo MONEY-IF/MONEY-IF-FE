@@ -1,0 +1,89 @@
+# 모아 캐릭터
+
+모아를 화면에 띄우고 동작을 바꾸는 컴포넌트입니다. 디자인 팀의 「모아 움직임」 샘플 엔진을 그대로 옮겨 썼습니다. 배경이 투명해서 어느 화면 위에든 올릴 수 있습니다.
+
+```tsx
+// src/pages/home/ 안의 파일에서 불러올 때
+import Moa, { type MoaMotion } from '../../components/moa/Moa'
+
+// 숨 쉬는 모아
+<Moa stage="kid" />
+
+// 지친 청소년 모아
+<Moa stage="teen" condition="tired" />
+
+// 동작 한 번 재생하고, 끝나면 비우기
+const [motion, setMotion] = useState<MoaMotion>()
+
+<Moa stage="adult" motion={motion} onMotionEnd={() => setMotion(undefined)} />
+<Button onClick={() => setMotion('celebrate')}>만세</Button>
+```
+
+## props
+
+| 이름 | 값 | 설명 |
+| --- | --- | --- |
+| `stage` | `'baby'` `'kid'` `'teen'` `'adult'` | 성장 단계입니다. 기본값은 `'adult'`이고, 바꾸면 그 단계의 숨쉬기로 돌아갑니다. |
+| `condition` | `'healthy'` `'tired'` `'dirty'` | 상태(건강, 지침, 꼬질)입니다. 기본값은 `'healthy'`입니다. 지침·꼬질이면 숨쉬기 대신 그 상태의 동작을 하고, 다른 동작이 끝나도 그 상태로 돌아갑니다. 꼬질은 어떤 동작을 하든 얼룩이 붙어 있습니다. |
+| `motion` | 아래 동작 이름 | 바뀔 때마다 그 동작을 재생합니다. 비우면(`undefined`) 기본 동작으로 돌아갑니다. |
+| `onMotionEnd` | `(motion) => void` | 한 번만 하는 동작이 끝났을 때 불립니다. 반복 동작은 끝나지 않습니다. |
+| `className` | 문자열 | 크기나 위치를 바꿀 때 씁니다. |
+
+- 같은 동작을 다시 재생하려면 `onMotionEnd`에서 `motion`을 비운 뒤 다시 넣습니다. 값이 그대로면 바뀐 것이 없어서 재생하지 않습니다.
+- 지금 단계에 없는 동작(예: 아기에게 `celebrate`)은 재생하지 않고 콘솔에 경고를 남깁니다.
+
+## 동작
+
+| 단계 | 동작 |
+| --- | --- |
+| 아기 `baby` | `b-idle` 기본 대기, `b-look` 두리번 탐험, `b-suck` 쪽쪽이 쪽쪽(반복), `b-crawl` 아장아장 걷기(반복), `b-play` 씰룩 폴짝, `b-roll` 까르르 웃기, `b-tap` 배 톡톡, `b-sleep` 새근새근 잠(반복) |
+| 꼬마 `kid` | `k-idle` 기본 대기, `k-greet` 인사하기, `k-hero` 히어로 포즈, `k-run` 망토 달리기(반복), `k-fly` 슈퍼 점프, `k-badge` 방패 자랑, `k-try` 끙차 도전, `k-cheer` 해냈다!, `k-sleep` 잠자기(반복) |
+| 청소년 `teen` | `s-idle` 기본 대기, `s-greet` 인사하기, `s-walk` 등교하기(반복), `s-write` 용돈 기입장 쓰기, `s-think` 계획 세우기, `s-raise` 저요! 손들기, `s-coin` 동전 톡 받기, `s-ribbon` 리본 고쳐 매기, `s-cheer` 목표 달성!, `s-sleep` 꾸벅꾸벅(반복) |
+| 어른 `adult` | `idle` 기본 대기, `greet` 인사하기, `walk` 통통 걷기(반복), `jump` 점프, `hug` 도토리 꼭 안기, `collect` 도토리 줍기, `celebrate` 저축 성공!, `sleep` 잠자기(반복), `wake` 일어나기, `tail` 꼬리 살랑, `ears` 귀 쫑긋 |
+
+- 목표 달성 만세는 어른 `celebrate`, 청소년 `s-cheer`, 꼬마 `k-cheer`를 씁니다. 아기는 만세 동작이 없습니다.
+- 목록은 `Moa.tsx`의 `MOA_MOTIONS`에도 있습니다. 동작 이름은 자동완성됩니다.
+
+## 그림 파일
+
+모아 그림은 이 저장소에 올리지 않습니다 (`src/assets/moa/.gitignore`). 담당자(욱)에게 받은 파츠 그림 35장을 `src/assets/moa/`에 넣으면 모아가 보입니다.
+
+- 그림이 한 장이라도 없으면 모아 자리가 빈 칸으로 보이고, 개발 중에는 콘솔에 안내가 나옵니다. 빌드는 그대로 됩니다.
+- 그림이 없어도 `onMotionEnd`는 제때 불립니다. 그래서 모아 동작이 끝나기를 기다리는 화면도 멈추지 않습니다.
+
+## 크기
+
+- 감싸는 칸의 너비를 채우고, 높이는 가로 1420 : 세로 1600 비율로 정해집니다. 크기는 감싸는 칸이나 `className`으로 조절합니다.
+- 모아는 칸 아래쪽 바닥에 서 있습니다. 어릴수록 작게 그려집니다.
+
+## 알아둘 점
+
+- 모아 하나가 WebGL 캔버스 하나를 씁니다. 브라우저마다 동시에 쓸 수 있는 수가 정해져 있어서, 한 화면에 여러 마리를 띄우지 않습니다.
+- WebGL을 쓸 수 없는 브라우저에서는 모아가 그려지지 않습니다.
+- 기기에서 '동작 줄이기'를 켜면 숨쉬기는 멈춰 있고, `motion`으로 넣은 동작은 재생합니다.
+- 화면에서 사라지면 애니메이션과 그래픽 메모리를 스스로 정리합니다.
+
+## 미리보기
+
+`pnpm dev`를 켜고 `/examples/moa-preview.html`을 엽니다. 단계와 동작을 버튼으로 바꿔볼 수 있고, 주소로 처음 상태를 고를 수도 있습니다 (예: `/examples/moa-preview.html?stage=kid&motion=k-cheer`). 개발용 페이지라 실제 앱에는 들어가지 않습니다.
+
+## 파일
+
+| 파일 | 내용 |
+| --- | --- |
+| `Moa.tsx` | 컴포넌트와 동작 목록 |
+| `moaEngine.js` | 움직임 엔진 (샘플 원본에서 연습장 화면만 뺐습니다. 바꾼 곳은 파일 맨 위에 적었습니다) |
+| `moaEngine.d.ts` | 엔진 사용법 (TypeScript용) |
+| `moaArt.ts` | 파츠 그림 35장이 놓이는 자리 |
+| `../../assets/moa/` | 파츠 그림 파일 (저장소에는 없음) |
+| `examples/moa-preview.html`, `.tsx` | 미리보기 페이지 (저장소 맨 바깥 `examples/` 폴더) |
+
+디자인 팀이 새 버전을 주면 `moaEngine.js`의 원본 부분과 그림을 바꿔 끼웁니다.
+
+## 아직 없는 것
+
+- 배포할 때 그림을 넣는 방법
+- 아기 단계의 만세 동작
+- 도토리 항아리 채우기 동작
+- 누르면 반응하기, 눈으로 따라보기 (원본에는 있지만 홈 동작이 정해지면 넣습니다)
+- 서버의 모아 상태(성장 단계, 하트)와 연결
