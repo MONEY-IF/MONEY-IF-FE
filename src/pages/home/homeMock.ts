@@ -18,3 +18,6 @@ export const mockSavingGoal: SavingGoal = {
   remaining: 120_000,
   percent: 60,
 }
+
+/** 도토리 개수와 지금까지 모은 경험치(하트) */
+export const mockCounters = { acorns: 120, experience: 244 }

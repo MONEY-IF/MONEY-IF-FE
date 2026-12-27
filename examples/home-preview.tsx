@@ -3,7 +3,12 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../src/index.css'
 import GoalCard from '../src/pages/home/GoalCard'
-import { mockSavingGoal, type SavingGoal } from '../src/pages/home/homeMock'
+import HomeCounters from '../src/pages/home/HomeCounters'
+import {
+  mockCounters,
+  mockSavingGoal,
+  type SavingGoal,
+} from '../src/pages/home/homeMock'
 
 const goal = (saved: number, total: number, percent: number): SavingGoal => ({
   month: 11,
@@ -26,6 +31,13 @@ const CASES: [string, SavingGoal][] = [
   ['10억 바로 아래', goal(999_990_000, 999_990_000, 100)],
 ]
 
+const COUNTERS: [string, typeof mockCounters][] = [
+  ['기본', mockCounters],
+  ['처음', { acorns: 0, experience: 0 }],
+  ['네 자리', { acorns: 1_250, experience: 1_200 }],
+  ['여섯 자리', { acorns: 123_456, experience: 12_345 }],
+]
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <main
@@ -37,6 +49,16 @@ createRoot(document.getElementById('root')!).render(
         background: '#fbf2d2',
       }}
     >
+      {COUNTERS.map(([label, value]) => (
+        <section key={label}>
+          <p style={{ margin: '0 0 8px' }}>도토리·하트 {label}</p>
+          <HomeCounters
+            {...value}
+            onOpenStorage={() => console.log('도토리 저장고로')}
+            onOpenAcornGuide={() => console.log('도토리 얻는 법으로')}
+          />
+        </section>
+      ))}
       {CASES.map(([label, value]) => (
         <section key={label}>
           <p style={{ margin: '0 0 8px' }}>{label}</p>
