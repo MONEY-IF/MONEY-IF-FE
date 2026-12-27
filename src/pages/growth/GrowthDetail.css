@@ -1,0 +1,193 @@
+/* 기준: Figma UI 「모아 성장 (2-15)」의 내용 시트 (폭 342) */
+.growth {
+  color: var(--mif-text-default, #4a3024);
+  font-family: 'IBM Plex Sans KR', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* 나무 틀 안의 종이. 테두리 두 줄을 배경 두 겹으로 그린다 */
+.growth__now {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  height: 108px;
+  padding: 24px 24px 0;
+  border: 2.2px solid var(--mif-border-wood, #8b5e3c);
+  border-radius: 20px;
+  background: #d9a577;
+}
+
+.growth__now::before {
+  position: absolute;
+  z-index: -1;
+  inset: 5.8px;
+  border: 1.6px solid #b98058;
+  border-radius: 13px;
+  background: var(--mif-bg-paper, #fffdf8);
+  content: '';
+}
+
+.growth__experience {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  margin: 0;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.growth__experience strong {
+  margin-left: 8px;
+  color: var(--mif-text-accent, #b04a0a);
+  font-weight: 700;
+  font-size: 26px;
+}
+
+.growth__experience span {
+  margin-left: auto;
+}
+
+.growth__bar {
+  height: 12px;
+  margin-top: 16px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #f0e2d2;
+}
+
+.growth__bar::before {
+  display: block;
+  width: min(var(--growth-percent), 100%);
+  height: 100%;
+  border-radius: 6px;
+  background: var(--mif-progress-saving, #f5913e);
+  content: '';
+}
+
+.growth__stages {
+  isolation: isolate; /* 길이 메달 뒤로는 가되 카드 밑으로는 내려가지 않게 */
+  margin: 20px 0 0;
+  padding: 10px 20px 10px 18px;
+  border-radius: var(--mif-radius-card, 26px);
+  background: var(--mif-bg-surface, #fff);
+  box-shadow:
+    0 1px 4px rgb(107 69 41 / 6%),
+    0 8px 24px rgb(107 69 41 / 11%);
+  list-style: none;
+}
+
+.growth__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 84px;
+}
+
+/* 메달과 메달을 잇는 길. 지나온 만큼만 색이 진하다 */
+.growth__stage + .growth__stage::before {
+  position: absolute;
+  z-index: -1;
+  top: -16px;
+  left: 30px;
+  width: 4px;
+  height: 30px;
+  border-radius: 2px;
+  background: #f5b06e;
+  content: '';
+}
+
+.growth__stage--later + .growth__stage::before,
+.growth__stage.growth__stage--later::before {
+  background: #eadfd3;
+}
+
+.growth__medal {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  margin-right: 16px;
+  overflow: hidden;
+  border: 3.6px solid #f0cfa8;
+  border-radius: 50%;
+  background: var(--mif-bg-field, #fbf4ec);
+}
+
+.growth__name {
+  margin: 0;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 18px;
+}
+
+.growth__from {
+  margin: 8px 0 0;
+  color: var(--mif-text-sub, #7a5f50);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 14px;
+}
+
+.growth__state {
+  margin-left: auto;
+  color: var(--mif-text-success, #3a6b33);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 14px;
+}
+
+.growth__stage--now .growth__medal {
+  border-color: var(--mif-action-money, #f5913e);
+  background: #fff1df;
+}
+
+.growth__stage--now .growth__name {
+  font-weight: 400;
+  font-size: 18px;
+  font-family: Jua, sans-serif;
+  letter-spacing: 0;
+}
+
+.growth__stage--now .growth__state {
+  padding: 7px 13.5px;
+  border-radius: 14px;
+  background: var(--mif-action-money, #f5913e);
+  color: inherit;
+}
+
+.growth__stage--later .growth__medal {
+  border-color: #e3d7ca;
+}
+
+.growth__stage--later .growth__name,
+.growth__stage--later .growth__state {
+  color: var(--mif-text-sub, #7a5f50);
+}
+
+.growth__stage--later .growth__state {
+  font-weight: 500;
+}
+
+.growth__note {
+  margin: 26px 0 32px;
+  color: var(--mif-text-sub, #7a5f50);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1;
+  text-align: center;
+}
+
+.growth .growth__record {
+  --common-button-primary-bg: var(--mif-action-money, #f5913e);
+  --common-button-primary-border: transparent;
+  --common-button-primary-text: var(--mif-text-default, #4a3024);
+
+  min-height: 54px;
+  border-radius: var(--mif-radius-button, 26px);
+  font-weight: 400;
+  font-size: 18px;
+  font-family: Jua, sans-serif;
+  letter-spacing: 0;
+}
