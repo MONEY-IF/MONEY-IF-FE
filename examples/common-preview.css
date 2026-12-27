@@ -1,0 +1,30 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff3e1;
+  color: #4e2a16;
+  font-family: system-ui, sans-serif;
+}
+
+.preview {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.preview-card {
+  margin-top: 16px;
+}
+
+.preview-card h2 {
+  margin-top: 0;
+}
+
+.preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
