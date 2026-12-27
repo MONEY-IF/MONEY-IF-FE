@@ -1,0 +1,60 @@
+import { useEffect, useId, useRef, type ReactNode } from 'react'
+import './Dialog.css'
+
+type DialogProps = {
+  open: boolean
+  title: string
+  children: ReactNode
+  onClose: () => void
+  closeOnBackdrop?: boolean
+  closeOnEscape?: boolean
+}
+
+/** 공통 팝업의 임시 동작. 표시 여부와 닫기는 호출 화면에서 관리한다. */
+export default function Dialog({
+  open,
+  title,
+  children,
+  onClose,
+  closeOnBackdrop = false,
+  closeOnEscape = true,
+}: DialogProps) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return
+    if (open && !dialog.open) dialog.showModal()
+    if (!open && dialog.open) dialog.close()
+    return () => {
+      if (dialog.open) dialog.close()
+    }
+  }, [open])
+
+  return (
+    <dialog
+      ref={ref}
+      className="common-dialog"
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault()
+        if (closeOnEscape) onClose()
+      }}
+      onClick={(event) => {
+        if (!closeOnBackdrop || event.target !== event.currentTarget) return
+        const bounds = event.currentTarget.getBoundingClientRect()
+        if (
+          event.clientX < bounds.left ||
+          event.clientX > bounds.right ||
+          event.clientY < bounds.top ||
+          event.clientY > bounds.bottom
+        )
+          onClose()
+      }}
+    >
+      <h2 id={titleId}>{title}</h2>
+      {children}
+    </dialog>
+  )
+}

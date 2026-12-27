@@ -1,0 +1,19 @@
+.common-dialog {
+  box-sizing: border-box;
+  width: min(90vw, 420px);
+  max-height: 90dvh;
+  padding: 24px;
+  color: #333;
+  background: white;
+  border: 0;
+  border-radius: 16px;
+}
+
+.common-dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.common-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
