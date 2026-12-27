@@ -4,9 +4,12 @@ import { createRoot } from 'react-dom/client'
 import '../src/index.css'
 import GoalCard from '../src/pages/home/GoalCard'
 import HomeCounters from '../src/pages/home/HomeCounters'
+import LevelSign from '../src/pages/home/LevelSign'
 import {
   mockCounters,
+  mockMoaGrowth,
   mockSavingGoal,
+  type MoaGrowth,
   type SavingGoal,
 } from '../src/pages/home/homeMock'
 
@@ -38,6 +41,14 @@ const COUNTERS: [string, typeof mockCounters][] = [
   ['여섯 자리', { acorns: 123_456, experience: 12_345 }],
 ]
 
+const GROWTHS: MoaGrowth[] = [
+  mockMoaGrowth,
+  { stage: 'baby', percent: 0, condition: 'healthy' },
+  { stage: 'kid', percent: 1, condition: 'tired' },
+  { stage: 'teen', percent: 14, condition: 'dirty' },
+  { stage: 'adult', percent: 100, condition: 'tired' },
+]
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <main
@@ -58,6 +69,13 @@ createRoot(document.getElementById('root')!).render(
             onOpenAcornGuide={() => console.log('도토리 얻는 법으로')}
           />
         </section>
+      ))}
+      {GROWTHS.map((value) => (
+        <LevelSign
+          key={value.stage + value.percent}
+          {...value}
+          onClick={() => console.log('성장 단계로')}
+        />
       ))}
       {CASES.map(([label, value]) => (
         <section key={label}>

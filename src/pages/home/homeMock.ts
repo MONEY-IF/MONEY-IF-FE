@@ -21,3 +21,17 @@ export const mockSavingGoal: SavingGoal = {
 
 /** 도토리 개수와 지금까지 모은 경험치(하트) */
 export const mockCounters = { acorns: 120, experience: 244 }
+
+/** 모아의 성장 단계와 상태. 정산 때만 바뀌고, 저축을 기록해도 바로 오르지 않는다 */
+export type MoaGrowth = {
+  stage: 'baby' | 'kid' | 'teen' | 'adult'
+  /** 다음 단계까지 얼마나 왔는지(%). 어른 모아는 100 */
+  percent: number
+  condition: 'healthy' | 'tired' | 'dirty'
+}
+
+export const mockMoaGrowth: MoaGrowth = {
+  stage: 'kid',
+  percent: 72,
+  condition: 'healthy',
+}

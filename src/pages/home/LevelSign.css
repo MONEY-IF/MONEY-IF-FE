@@ -1,0 +1,112 @@
+/* 기준: Figma UI 「상태별 레벨 간판」 (160 x 64, 위 20px은 끈) */
+.level-sign {
+  --sign-line: var(--mif-border-wood, #8b5e3c);
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  min-width: 160px;
+  height: 44px;
+  margin: 20px 0 0; /* 끈 자리 */
+  padding: 0;
+  border: 2.2px solid var(--sign-line);
+  border-radius: 12px;
+  background: var(--mif-wood-sign, #9a6440);
+  box-shadow: 0 3px 4px rgb(201 156 116 / 18%);
+  color: #fffaf1;
+  font-family: Jua, sans-serif;
+  line-height: 1;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 카드에 매달린 끈 두 개 */
+.level-sign::before,
+.level-sign::after {
+  position: absolute;
+  top: -22.2px;
+  width: 4px;
+  height: 21px;
+  border-radius: 2px;
+  background: var(--sign-line);
+  content: '';
+}
+
+.level-sign::before {
+  left: 17.8px;
+}
+
+.level-sign::after {
+  right: 17.8px;
+}
+
+.level-sign__growth {
+  flex: 1;
+  padding: 5.8px 4px 0 10px;
+}
+
+.level-sign__stage {
+  display: block;
+  padding-right: 8px;
+  font-size: 14px;
+}
+
+.level-sign__progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-weight: 700;
+  font-size: 12px;
+  font-family: 'IBM Plex Sans KR', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.level-sign__bar {
+  width: 50px;
+  height: 7px;
+  border-radius: 3.5px;
+  background: var(--sign-line);
+}
+
+/* 1%여도 동그라미 하나는 보이게 7px부터 시작한다 */
+.level-sign__fill {
+  display: block;
+  width: max(7px, var(--level-percent));
+  height: 100%;
+  border-radius: 3.5px;
+  background: #ffd9a0;
+}
+
+.level-sign__condition {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 51.8px;
+  padding-top: 2.8px;
+  font-size: 12px;
+}
+
+/* 가운데 세로선 */
+.level-sign__condition::before {
+  position: absolute;
+  top: 5.8px;
+  left: 0;
+  width: 1.5px;
+  height: 28px;
+  border-radius: 1px;
+  background: rgb(255 250 241 / 55%);
+  content: '';
+}
+
+.level-sign:hover {
+  filter: brightness(1.04);
+}
+
+.level-sign:focus-visible {
+  outline: 3px solid var(--mif-text-accent, #b04a0a);
+  outline-offset: 2px;
+}
