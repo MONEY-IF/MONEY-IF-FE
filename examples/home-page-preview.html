@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>홈 전체 미리보기</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Jua&display=swap"
+    />
+    <style>
+      /* 상태를 바꿔 보는 칸. 휴대폰 너비에서는 화면을 가리지 않게 숨긴다 */
+      .preview-panel {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        z-index: 20;
+        display: grid;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      @media (max-width: 799px) {
+        .preview-panel {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/examples/home-page-preview.tsx"></script>
+  </body>
+</html>

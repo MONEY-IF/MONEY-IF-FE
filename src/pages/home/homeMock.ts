@@ -51,3 +51,21 @@ export const mockHomeNews: HomeNews = {
   hasNewLetter: true,
   hasMission: false,
 }
+
+/** 홈 화면에 필요한 값을 모두 모은 것 */
+export type HomeData = {
+  goal: SavingGoal
+  counters: typeof mockCounters
+  growth: MoaGrowth
+  news: HomeNews
+  /** 오늘 소비 상담을 더 할 수 있는지 (하루 3번) */
+  canConsult: boolean
+}
+
+export const mockHome: HomeData = {
+  goal: mockSavingGoal,
+  counters: mockCounters,
+  growth: mockMoaGrowth,
+  news: mockHomeNews,
+  canConsult: true,
+}
