@@ -12,7 +12,31 @@
     var(--nav-bar-height) - 8px + env(safe-area-inset-bottom, 0px)
   );
 
+  /* 맨 윗줄부터 레벨 간판 아래까지 + 말풍선 72 + 사이 2 */
+  --status-height: 322px;
+  /* 모아 말풍선의 꼬리 끝 높이. 모아가 클수록 위로 올라간다 */
+  --talk-y: 478;
+  /* 메뉴 바로 위에 놓이는 것(상담 안내)의 높이 */
+  --above-menu: 42px;
+
   background: #fbf2d2;
+}
+
+.home--baby {
+  --talk-y: 514;
+}
+
+.home--teen {
+  --talk-y: 472;
+}
+
+.home--adult {
+  --talk-y: 462;
+}
+
+/* 시작 가이드 카드 56 + 메뉴와의 사이 22 + 모아 발과의 사이 4 */
+.home--guide {
+  --above-menu: 82px;
 }
 
 .home__screen {
@@ -22,10 +46,11 @@
   align-items: flex-start;
   justify-content: flex-end;
   max-width: 480px;
-  /* 레벨 간판, 모아, 상담 안내가 서로 안 겹치는 가장 작은 높이. 더 낮은 화면은 스크롤한다 */
+  /* 레벨 간판, 말풍선, 모아, 메뉴 위 안내가 안 겹치는 가장 작은 높이. 더 낮으면 스크롤한다 */
   min-height: max(
     100dvh,
-    var(--home-top) + 364px + 180 * var(--u) + var(--home-bottom)
+    var(--home-top) + var(--status-height) + (658 - var(--talk-y)) * var(--u) +
+      var(--above-menu) + var(--home-bottom)
   );
   margin: 0 auto;
   overflow: clip;
@@ -33,11 +58,18 @@
 
 /*
  * 방, 모아, 모아 말풍선이 한 덩어리로 움직인다.
- * 화면 아래에 맞추되, 낮은 화면에서는 말풍선이 레벨 간판에 닿기 전에 멈춘다.
+ * 화면 아래에 맞추되, 메뉴 위 안내가 모아 발을 가리면 그만큼 올린다.
+ * 낮은 화면에서는 말풍선이 레벨 간판에 닿기 전에 멈춘다.
  */
 .home__scene {
   position: absolute;
-  top: max(100% - 844 * var(--u), var(--home-top) + 322px - 478 * var(--u));
+  top: max(
+    min(
+      100% - 844 * var(--u),
+      100% - var(--home-bottom) - var(--above-menu) - 658 * var(--u)
+    ),
+    var(--home-top) + var(--status-height) - var(--talk-y) * var(--u)
+  );
   right: 0;
   left: 0;
   height: calc(844 * var(--u));
@@ -55,7 +87,7 @@
 .home__talk {
   position: absolute;
   right: 0;
-  bottom: calc(366 * var(--u));
+  bottom: calc((844 - var(--talk-y)) * var(--u));
   left: 0;
   display: flex;
   justify-content: center;
@@ -95,6 +127,15 @@
   bottom: var(--home-bottom);
   margin: 0 0 var(--home-bottom) calc(177 * var(--u));
   transform: translateX(-50%);
+}
+
+.home__guide {
+  position: sticky;
+  bottom: calc(var(--home-bottom) + 22px);
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: calc(var(--home-bottom) + 22px);
+  padding: 0 24px;
 }
 
 /* PC 홈은 아직 시안대로 만들지 않았다. 왼쪽 메뉴에 가려지지 않게만 한다 */

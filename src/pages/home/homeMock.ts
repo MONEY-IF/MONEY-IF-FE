@@ -52,14 +52,25 @@ export const mockHomeNews: HomeNews = {
   hasMission: false,
 }
 
+/** 처음 온 사람이 할 일 두 가지. 끝냈으면 true */
+export type StartGuide = {
+  /** 첫 저축 기록하기 */
+  recorded: boolean
+  /** 모아에게 물어보기 (첫 소비 상담) */
+  consulted: boolean
+}
+
 /** 홈 화면에 필요한 값을 모두 모은 것 */
 export type HomeData = {
-  goal: SavingGoal
+  /** 저축 목표를 아직 정하지 않았으면 null */
+  goal: SavingGoal | null
   counters: typeof mockCounters
   growth: MoaGrowth
   news: HomeNews
   /** 오늘 소비 상담을 더 할 수 있는지 (하루 3번) */
   canConsult: boolean
+  /** 시작 가이드를 다 끝냈으면 null */
+  startGuide: StartGuide | null
 }
 
 export const mockHome: HomeData = {
@@ -68,4 +79,23 @@ export const mockHome: HomeData = {
   growth: mockMoaGrowth,
   news: mockHomeNews,
   canConsult: true,
+  startGuide: null,
+}
+
+/** 가입하고 처음 들어온 홈 */
+export const mockFirstHome: HomeData = {
+  goal: { month: 11, goal: 190_000, saved: 0, remaining: 190_000, percent: 0 },
+  counters: { acorns: 0, experience: 0 },
+  growth: { stage: 'baby', percent: 0, condition: 'healthy' },
+  news: { ...mockHomeNews, hasNewNotification: false, hasNewLetter: false },
+  canConsult: true,
+  startGuide: { recorded: false, consulted: false },
+}
+
+/** 저축 목표를 정하지 않은 홈 */
+export const mockNoGoalHome: HomeData = {
+  ...mockFirstHome,
+  goal: null,
+  news: { ...mockFirstHome.news, daysUntilSaving: null },
+  startGuide: null,
 }

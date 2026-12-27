@@ -23,19 +23,22 @@ function fitAmount(row: HTMLElement) {
     row.style.setProperty('--goal-total-size', '12px')
 }
 
-function message({ percent, remaining }: SavingGoal) {
+function message({ goal, percent, remaining }: SavingGoal, isFirst: boolean) {
+  if (isFirst) return `이번 달은 ${formatAmount(goal)}부터!`
   if (percent > 100) return '목표를 넘게 모았어!'
   if (remaining <= 0) return '이번 달 목표를 다 모았어!'
   return `목표까지 ${formatAmount(remaining)} 남았어!`
 }
 
 type GoalCardProps = SavingGoal & {
+  /** 아직 한 번도 저축을 기록하지 않았으면 true. 아래 글이 첫인사로 바뀐다 */
+  isFirst?: boolean
   /** 카드를 눌렀을 때 (이번 달 목표 화면으로 이동) */
   onClick?: () => void
 }
 
 /** 홈의 이번 달 저축 목표 카드. 받은 값을 보여주기만 하고 계산하지 않는다 */
-function GoalCard({ onClick, ...savingGoal }: GoalCardProps) {
+function GoalCard({ isFirst = false, onClick, ...savingGoal }: GoalCardProps) {
   const { month, goal, saved, percent } = savingGoal
   const rowRef = useRef<HTMLSpanElement>(null)
 
@@ -67,7 +70,7 @@ function GoalCard({ onClick, ...savingGoal }: GoalCardProps) {
         </span>
         <strong className="goal-card__percent">{percent}%</strong>
       </span>
-      <span className="goal-card__message">{message(savingGoal)}</span>
+      <span className="goal-card__message">{message(savingGoal, isFirst)}</span>
     </button>
   )
 }

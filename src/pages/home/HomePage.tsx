@@ -6,7 +6,9 @@ import type { HomeData } from './homeMock'
 import HomeRoom from './HomeRoom'
 import HomeShortcuts from './HomeShortcuts'
 import LevelSign from './LevelSign'
-import { CONSULT_HINT, MOA_LINES } from './moaLines'
+import { CONSULT_HINT, MOA_LINES, NO_GOAL_LINE, WELCOME_LINE } from './moaLines'
+import NoGoalCard from './NoGoalCard'
+import StartGuideCard from './StartGuideCard'
 import { useHomeBubble } from './useHomeBubble'
 import './HomePage.css'
 
@@ -16,11 +18,13 @@ export type HomeLink =
   | 'storage'
   | 'acorn-guide'
   | 'goal'
+  | 'set-goal'
   | 'growth'
   | 'notifications'
   | 'letters'
   | 'missions'
   | 'record'
+  | 'start-guide'
 
 type HomePageProps = {
   data: HomeData
@@ -30,22 +34,30 @@ type HomePageProps = {
 
 /** 모아의 집. 방 위에 저축 목표, 레벨 간판, 바로가기, 말풍선을 놓는다 */
 function HomePage({ data, onOpen }: HomePageProps) {
-  const { goal, counters, growth, news, canConsult } = data
-  const { showMoa, showHint, holdProps } = useHomeBubble(canConsult)
+  const { goal, counters, growth, news, canConsult, startGuide } = data
+  // 상담 안내는 시작 가이드와 자리가 겹쳐서, 가이드가 끝난 뒤부터 보여준다
+  const { showMoa, showHint, holdProps } = useHomeBubble(
+    canConsult && !startGuide,
+  )
+  const isFirst = startGuide !== null && !startGuide.recorded
+
+  let line = MOA_LINES[growth.condition]
+  if (isFirst) line = WELCOME_LINE
+  if (!goal) line = NO_GOAL_LINE
 
   return (
     <>
-      <main className="home" aria-label="모아의 집">
+      <main
+        className={`home home--${growth.stage}${startGuide ? ' home--guide' : ''}`}
+        aria-label="모아의 집"
+      >
         <div className="home__screen">
           <div className="home__scene">
             <HomeRoom condition={growth.condition} />
             {/* 모아 자리. 모아 컴포넌트(#16)가 병합되면 이 안에 넣는다 */}
             <div className="home__moa" />
             <div className="home__talk">
-              <SpeechBubble
-                text={MOA_LINES[growth.condition]}
-                visible={showMoa}
-              />
+              <SpeechBubble text={line} visible={showMoa} />
             </div>
           </div>
 
@@ -55,7 +67,15 @@ function HomePage({ data, onOpen }: HomePageProps) {
               onOpenStorage={() => onOpen('storage')}
               onOpenAcornGuide={() => onOpen('acorn-guide')}
             />
-            <GoalCard {...goal} onClick={() => onOpen('goal')} />
+            {goal ? (
+              <GoalCard
+                {...goal}
+                isFirst={isFirst}
+                onClick={() => onOpen('goal')}
+              />
+            ) : (
+              <NoGoalCard onSetGoal={() => onOpen('set-goal')} />
+            )}
             <LevelSign {...growth} onClick={() => onOpen('growth')} />
           </div>
 
@@ -69,19 +89,28 @@ function HomePage({ data, onOpen }: HomePageProps) {
             />
           </div>
 
-          <div className="home__hint" {...holdProps}>
-            <SpeechBubble
-              text={CONSULT_HINT}
-              visible={showHint}
-              onClick={() => onOpen('consult')}
-            />
-          </div>
+          {startGuide ? (
+            <div className="home__guide">
+              <StartGuideCard
+                {...startGuide}
+                onClick={() => onOpen('start-guide')}
+              />
+            </div>
+          ) : (
+            <div className="home__hint" {...holdProps}>
+              <SpeechBubble
+                text={CONSULT_HINT}
+                visible={showHint}
+                onClick={() => onOpen('consult')}
+              />
+            </div>
+          )}
         </div>
       </main>
       <NavMenu
         current="home"
         onSelect={(tab) => tab !== 'home' && onOpen(tab)}
-        onRecord={() => onOpen('record')}
+        onRecord={() => onOpen(goal ? 'record' : 'set-goal')}
       />
     </>
   )

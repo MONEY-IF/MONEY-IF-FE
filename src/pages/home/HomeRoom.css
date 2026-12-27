@@ -8,16 +8,16 @@
   isolation: isolate; /* 방 분위기 색이 방 안에서만 섞이게 한다 */
 }
 
-/* 벽지와 바닥색. 시안보다 긴 화면의 위쪽을 채우고, 방 그림이 없을 때도 보인다 */
+/* 벽지와 바닥색. 방 그림이 안 닿는 위쪽과 아래쪽 40을 채우고, 그림이 없을 때도 보인다 */
 .home-room::before {
   position: absolute;
-  inset: -100dvh 0 0;
+  inset: -100dvh 0 calc(-40 * var(--u));
   background:
     linear-gradient(
       to top,
-      #d7e1cd calc(270 * var(--u)),
-      #c99c74 0 calc(284 * var(--u)),
-      #e7c8a6 0 calc(374 * var(--u)),
+      #d7e1cd calc(310 * var(--u)),
+      #c99c74 0 calc(324 * var(--u)),
+      #e7c8a6 0 calc(414 * var(--u)),
       transparent 0
     ),
     repeating-linear-gradient(
@@ -64,7 +64,7 @@
 .home-room--tired::after,
 .home-room--dirty::after {
   position: absolute;
-  inset: -100dvh 0 0;
+  inset: -100dvh 0 calc(-40 * var(--u));
   mix-blend-mode: multiply;
   content: '';
 }

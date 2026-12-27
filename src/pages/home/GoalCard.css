@@ -123,7 +123,37 @@
   line-height: 1;
 }
 
-.goal-card:hover {
+/* 저축 목표가 없을 때. 카드 전체가 아니라 안의 버튼만 누를 수 있다 */
+.goal-card--empty {
+  align-items: center;
+  padding: 36px 0 0;
+  cursor: default;
+}
+
+.goal-card__question {
+  margin: 0;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.goal-card .goal-card__set {
+  --common-button-primary-bg: var(--mif-action-money, #f5913e);
+  --common-button-primary-border: transparent;
+  --common-button-primary-text: var(--mif-text-default, #4a3024);
+
+  width: 180px;
+  min-height: 40px;
+  margin-top: 10px;
+  padding: 0;
+  border-radius: 20px;
+  font-weight: 400;
+  font-size: 16px;
+  font-family: Jua, sans-serif;
+  letter-spacing: 0;
+}
+
+button.goal-card:hover {
   filter: brightness(0.98);
 }
 
