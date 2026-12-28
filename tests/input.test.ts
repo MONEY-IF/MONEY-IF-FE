@@ -5,6 +5,7 @@ import {
   formatAmountInput,
   isCalendarDate,
   isDateInRange,
+  savingsDateRange,
 } from '../src/utils/input.ts'
 
 test('금액을 정밀도 손실 없이 입력하고 표시한다', () => {
@@ -15,6 +16,19 @@ test('금액을 정밀도 손실 없이 입력하고 표시한다', () => {
     '12,345,678,901,234,567,890',
   )
   assert.equal(formatAmountInput(''), '')
+})
+
+test('저축일 종료일과 오늘 중 빠른 날까지만 기록한다', () => {
+  assert.deepEqual(savingsDateRange('2026-12-26', '2027-01-25', '2027-01-10'), {
+    min: '2026-12-26',
+    max: '2027-01-10',
+  })
+  assert.deepEqual(savingsDateRange('2026-12-26', '2027-01-25', '2027-01-30'), {
+    min: '2026-12-26',
+    max: '2027-01-25',
+  })
+  assert.equal(savingsDateRange('2026-12-26', '2027-01-25', '2026-12-25'), null)
+  assert.equal(savingsDateRange('2026-12-26', 'bad', '2027-01-10'), null)
 })
 
 test('윤년과 실제 달력 날짜를 확인한다', () => {

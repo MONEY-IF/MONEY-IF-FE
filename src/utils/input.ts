@@ -21,6 +21,13 @@ export function isCalendarDate(value: string): boolean {
   return day <= days[month - 1]
 }
 
+/** 기록 가능한 기간. 서버가 정한 기간과 오늘을 모두 확인한 뒤 사용한다. */
+export function savingsDateRange(start: string, end: string, today: string) {
+  if (![start, end, today].every(isCalendarDate) || start > end) return null
+  const max = end < today ? end : today
+  return start <= max ? { min: start, max } : null
+}
+
 /** 서버가 정한 허용 기간을 양 끝 날짜를 포함해 적용한다. */
 export function isDateInRange(
   value: string,
