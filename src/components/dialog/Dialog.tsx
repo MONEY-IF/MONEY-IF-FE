@@ -11,6 +11,7 @@ type DialogProps = {
   closeOnEscape?: boolean
   variant?: 'center' | 'sheet'
   showClose?: boolean
+  className?: string
 }
 
 /** 표시 여부와 닫기는 호출 화면에서 관리한다. */
@@ -23,6 +24,7 @@ export default function Dialog({
   closeOnEscape = true,
   variant = 'center',
   showClose = false,
+  className = '',
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -40,7 +42,7 @@ export default function Dialog({
   return (
     <dialog
       ref={ref}
-      className={`common-dialog common-dialog--${variant}`}
+      className={`common-dialog common-dialog--${variant} ${className}`}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault()

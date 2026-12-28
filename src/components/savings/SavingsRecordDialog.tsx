@@ -1,0 +1,148 @@
+import { useState } from 'react'
+import Dialog from '../dialog/Dialog'
+import AmountDateInput from '../input/AmountDateInput'
+import { isDateInRange, savingsDateRange } from '../../utils/input'
+import acornMarker from '../../assets/home/acorn-marker.svg'
+import './SavingsRecordDialog.css'
+
+type SavingsRecordDialogProps = {
+  open: boolean
+  onClose: () => void
+  periodStartDate: string
+  periodEndDate: string
+  today: string
+  initialAmount?: string
+  initialDate?: string
+  savedAmount: number
+  goalAmount: number | null
+  onSave: (record: { amount: string; date: string }) => Promise<void>
+}
+
+/** 홈에서 불러 쓰는 저축 기록 입력. 저장과 보상 계산은 호출 화면이 담당한다. */
+export default function SavingsRecordDialog({
+  open,
+  onClose,
+  periodStartDate,
+  periodEndDate,
+  today,
+  initialAmount = '',
+  initialDate = today,
+  savedAmount,
+  goalAmount,
+  onSave,
+}: SavingsRecordDialogProps) {
+  const range = savingsDateRange(periodStartDate, periodEndDate, today)
+  const [amount, setAmount] = useState(initialAmount)
+  const [date, setDate] = useState(initialDate)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const numericAmount = Number(amount)
+  const validAmount = Number.isSafeInteger(numericAmount) && numericAmount > 0
+  const validDate = !!range && isDateInRange(date, range)
+  const progress =
+    goalAmount && goalAmount > 0
+      ? Math.floor(
+          ((savedAmount + (validAmount ? numericAmount : 0)) / goalAmount) *
+            100,
+        )
+      : null
+
+  async function submit() {
+    if (!validAmount || !validDate || saving) return
+    setSaving(true)
+    setError('')
+    try {
+      await onSave({ amount, date })
+      setAmount('')
+    } catch {
+      setError('기록을 저장하지 못했어. 다시 시도해 줘.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="저축 기록하기"
+      variant="sheet"
+      showClose={!saving}
+      closeOnEscape={!saving}
+    >
+      <div className="savings-record">
+        <AmountDateInput
+          amount={amount}
+          onAmountChange={setAmount}
+          date={date}
+          onDateChange={setDate}
+          minDate={range?.min}
+          maxDate={range?.max}
+          today={today}
+          disabled={!range || saving}
+        />
+        <div className="savings-record__quick" aria-label="빠른 금액 선택">
+          {[10000, 50000, 100000].map((value) => (
+            <button
+              key={value}
+              type="button"
+              disabled={saving}
+              onClick={() => {
+                const next = (validAmount ? numericAmount : 0) + value
+                if (Number.isSafeInteger(next)) setAmount(String(next))
+              }}
+            >
+              +{value / 10000}만
+            </button>
+          ))}
+          <button
+            type="button"
+            disabled={saving || !goalAmount || savedAmount >= goalAmount}
+            onClick={() =>
+              goalAmount &&
+              setAmount(String(Math.max(0, goalAmount - savedAmount)))
+            }
+          >
+            목표 채우기
+          </button>
+        </div>
+        {progress !== null && (
+          <div className="savings-record__progress">
+            <div>
+              <span>이번 달</span>
+              <strong>{progress}%</strong>
+            </div>
+            <div
+              className="savings-record__track"
+              role="progressbar"
+              aria-label="기록 후 목표 달성률"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.min(progress, 100)}
+            >
+              <div style={{ width: `${Math.min(progress, 100)}%` }} />
+              <img
+                src={acornMarker}
+                alt=""
+                style={{ left: `${Math.min(progress, 100)}%` }}
+              />
+            </div>
+          </div>
+        )}
+        {!range && <p role="alert">지금은 기록할 수 있는 기간이 없어.</p>}
+        {range && !validDate && (
+          <p role="alert">기록 가능한 기간 안에서 날짜를 골라 줘.</p>
+        )}
+        {error && <p role="alert">{error}</p>}
+        <button
+          className="savings-record__submit"
+          type="button"
+          disabled={!validAmount || !validDate || saving}
+          onClick={submit}
+        >
+          {saving ? '기록 중이야' : validAmount ? '기록하기' : '금액을 골라 줘'}
+        </button>
+      </div>
+    </Dialog>
+  )
+}
