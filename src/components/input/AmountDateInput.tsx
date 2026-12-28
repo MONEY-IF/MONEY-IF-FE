@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef } from 'react'
+import { useId, useLayoutEffect, useReducer, useRef } from 'react'
 import { amountDigits, formatAmountInput } from '../../utils/input'
 import dateArrow from './date-arrow.svg'
 import './AmountDateInput.css'
@@ -35,6 +35,7 @@ export default function AmountDateInput({
   const errorId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const caretRef = useRef<number | null>(null)
+  const [, refreshCaret] = useReducer((revision: number) => revision + 1, 0)
   const formatted = formatAmountInput(amount)
 
   useLayoutEffect(() => {
@@ -45,7 +46,7 @@ export default function AmountDateInput({
       inputRef.current?.setSelectionRange(caretRef.current, caretRef.current)
     }
     caretRef.current = null
-  }, [formatted])
+  })
 
   const displayDate =
     date && date === today
@@ -92,6 +93,8 @@ export default function AmountDateInput({
               }
               caretRef.current = position
               onAmountChange(next)
+              // 쉼표만 지워 숫자 값이 그대로여도 커서를 복원한다.
+              refreshCaret()
             }}
           />
           <div className="amount-date-field__date">
