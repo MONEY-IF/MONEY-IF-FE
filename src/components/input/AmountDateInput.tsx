@@ -34,7 +34,6 @@ export default function AmountDateInput({
   const dateId = useId()
   const errorId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
-  const dateRef = useRef<HTMLInputElement>(null)
   const caretRef = useRef<number | null>(null)
   const formatted = formatAmountInput(amount)
 
@@ -99,23 +98,14 @@ export default function AmountDateInput({
             <label className="amount-date-field__sr-only" htmlFor={dateId}>
               저축한 날짜
             </label>
-            <button
-              type="button"
-              disabled={disabled}
-              aria-label={`저축한 날짜 선택, ${displayDate}`}
-              onClick={() => {
-                try {
-                  dateRef.current?.showPicker()
-                } catch {
-                  dateRef.current?.focus()
-                }
-              }}
+            <span
+              className="amount-date-field__date-display"
+              aria-hidden="true"
             >
               <span>{displayDate}</span>
               <img src={dateArrow} alt="" />
-            </button>
+            </span>
             <input
-              ref={dateRef}
               id={dateId}
               type="date"
               value={date}
