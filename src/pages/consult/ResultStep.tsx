@@ -45,8 +45,13 @@ function Face({ level }: { level: Verdict['level'] }) {
   )
 }
 
+type ResultStepProps = {
+  verdict: Verdict
+  onOpenOthers: () => void
+}
+
 /** 3-6 판정 결과. 네 가지 판정은 색과 글만 다르다 */
-export default function ResultStep({ verdict }: { verdict: Verdict }) {
+export default function ResultStep({ verdict, onOpenOthers }: ResultStepProps) {
   const { level, item, amount, available } = verdict
   const [sheet, setSheet] = useState<'graph' | 'values' | null>(null)
   const gap = available - amount
@@ -107,10 +112,12 @@ export default function ResultStep({ verdict }: { verdict: Verdict }) {
         </div>
       </section>
 
-      {/* 다른 방법, 결정하기는 다음 작업에서 연결한다 */}
+      {/* 결정하기는 다음 작업에서 연결한다 */}
       <div className="consult-actions consult-bottom">
         {level !== 'safe' && (
-          <Button variant="secondary">다른 방법 보기</Button>
+          <Button variant="secondary" onClick={onOpenOthers}>
+            다른 방법 보기
+          </Button>
         )}
         <Button>결정하기</Button>
       </div>

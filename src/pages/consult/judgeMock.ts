@@ -33,6 +33,16 @@ export type Verdict = {
   moneyOut: UsedValue[]
   /** low 다음에 들어오는 돈 */
   nextIncome: { label: string; date: string }
+  /** 다른 방법. 안전이면 비어 있다 */
+  others: Other[]
+}
+
+export type Other = {
+  title: string
+  detail: string
+  /** 줄어드는 저축. 0이면 저축 그대로 */
+  savingCut: number
+  effects: Verdict['effects']
 }
 
 const [INCOME, SAVING, TRIP, LIVING] = FUNDS.plans.map((p) =>
@@ -73,6 +83,7 @@ function balances({ balance, saving, trip, buy }: Plan): number[] {
 function effectsOf(
   level: VerdictLevel,
   low: Verdict['low'],
+  over: number,
 ): Verdict['effects'] {
   const [, month, day] = low.date.split('-').map(Number)
   const lowText = `${month}/${day}에 ${formatWon(Math.abs(low.left))}`
@@ -85,7 +96,10 @@ function effectsOf(
     ]
   if (level === 'savings')
     return [
-      { label: '11월 저축', value: '30만에서 20만으로' },
+      {
+        label: '11월 저축',
+        value: `30만에서 ${formatWon(Math.max(0, SAVING - over)).replace(/ 원$/, '')}으로`,
+      },
       { label: '노트북 목표', value: '12/15에서 1/15로' },
       { label: '다음 달 모아', value: '지금 그대로' },
     ]
@@ -100,7 +114,11 @@ function effectsOf(
 }
 
 /** same이면 적어둔 일정과 같은 소비라서 한 번만 계산한다 */
-export function calculate(ask: Ask, balance: number, same: boolean): Verdict {
+export function calculate(
+  ask: Ask,
+  balance: number,
+  same: boolean,
+): Omit<Verdict, 'others'> {
   const amount = ask.amount ?? 0
   const { keep } = FUNDS
   // 그래프보다 먼 날에 사면 마지막 날에 사는 것으로 계산한다
@@ -122,6 +140,7 @@ export function calculate(ask: Ask, balance: number, same: boolean): Verdict {
   const result = saving ? kept : paused
   const lowDay = result.indexOf(lowest(result), buyDay)
   const low = { date: DAYS[lowDay], left: result[lowDay] }
+  const available = Math.max(0, lowest(skip) - keep)
   const emptyDay = result.findIndex((left) => left <= 0)
 
   const until = DAYS.slice(0, lowDay + 1)
@@ -148,9 +167,9 @@ export function calculate(ask: Ask, balance: number, same: boolean): Verdict {
     date: TODAY,
     item: ask.item,
     amount,
-    available: Math.max(0, lowest(skip) - keep),
+    available,
     keep,
-    effects: effectsOf(level, low),
+    effects: effectsOf(level, low, amount - available),
     forecast: { buyDate: buy.date, skip, buy: result },
     low,
     emptyDate: emptyDay < 0 ? null : DAYS[emptyDay],
@@ -169,11 +188,58 @@ export function calculate(ask: Ask, balance: number, same: boolean): Verdict {
   }
 }
 
+/** 저축을 지키며 살 수 있는 금액, 안전해지는 첫 알바비 날, 저축을 줄이는 방법 순서 */
+export function findOthers(ask: Ask, balance: number, same: boolean): Other[] {
+  const { level, available, low, amount, effects } = calculate(
+    ask,
+    balance,
+    same,
+  )
+  if (level === 'safe') return []
+  const kept = { savingCut: 0, effects: effectsOf('safe', low, 0) }
+  const others: Other[] = []
+
+  if (available > 0)
+    others.push({
+      title: `${formatWon(available)} 안에서 사기`,
+      detail: '조금 더 싼 걸로 골라 봐',
+      ...kept,
+    })
+  // ponytail: 그래프와 같은 3개월만 본다. 그 뒤의 잔액까지는 서버가 판단한다
+  const payday = DAYS.find(
+    (date) =>
+      date > ask.date &&
+      isPayday(date) &&
+      calculate({ ...ask, date }, balance, same).level === 'safe',
+  )
+  if (payday)
+    others.push({
+      title: `${monthDay(payday)}에 사기`,
+      detail: '알바비가 들어온 다음이야',
+      ...kept,
+    })
+  // 마지노선 침범과 잔고 부족은 저축을 멈춰도 안 되니 권하지 않는다
+  if (level === 'savings')
+    others.push({
+      title: '저축을 줄이고 사기',
+      detail:
+        ask.date === TODAY
+          ? '오늘 바로 살 수 있어'
+          : `${monthDay(ask.date)}에 살 수 있어`,
+      savingCut: amount - available,
+      effects,
+    })
+  return others
+}
+
 export async function judge(
   ask: Ask,
   balance: number,
   same: boolean,
 ): Promise<Verdict> {
   await new Promise((resolve) => setTimeout(resolve, 1500))
-  return calculate(ask, balance, same)
+  return {
+    ...calculate(ask, balance, same),
+    others: findOthers(ask, balance, same),
+  }
 }
