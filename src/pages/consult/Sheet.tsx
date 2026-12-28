@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import Button from '../../components/common/Button'
+import BackButton from '../../components/screen/BackButton'
 
 type SheetProps = {
   /** 왼쪽 위 이름표 */
@@ -43,19 +44,7 @@ export default function Sheet({
       <strong className="consult-sheet__tag">{tag}</strong>
       <div className="consult-sheet__panel">
         <header>
-          {onBack && (
-            <button type="button" aria-label="뒤로" onClick={onBack}>
-              <svg width="10" height="17" viewBox="0 0 10 17" fill="none">
-                <path
-                  d="M8.5 1.5L1.5 8.5L8.5 15.5"
-                  stroke="#4a3024"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-          )}
+          {onBack && <BackButton onClick={onBack} />}
           <div>
             <h2>{title}</h2>
             {subtitle && <p>{subtitle}</p>}
