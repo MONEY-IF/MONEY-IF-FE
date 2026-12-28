@@ -68,11 +68,7 @@ function HomePage({ data, onOpen }: HomePageProps) {
               onOpenAcornGuide={() => onOpen('acorn-guide')}
             />
             {goal ? (
-              <GoalCard
-                {...goal}
-                isFirst={isFirst}
-                onClick={() => onOpen('goal')}
-              />
+              <GoalCard {...goal} onClick={() => onOpen('goal')} />
             ) : (
               <NoGoalCard onSetGoal={() => onOpen('set-goal')} />
             )}

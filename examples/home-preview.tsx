@@ -20,11 +20,11 @@ import {
   mockSavingGoal,
   type HomeNews,
   type MoaGrowth,
+  type SavingDay,
   type SavingGoal,
 } from '../src/pages/home/homeMock'
 
 const goal = (saved: number, total: number, percent: number): SavingGoal => ({
-  month: 11,
   goal: total,
   saved,
   remaining: Math.max(total - saved, 0),
@@ -34,9 +34,10 @@ const goal = (saved: number, total: number, percent: number): SavingGoal => ({
 const CASES: [string, SavingGoal][] = [
   ['기본', mockSavingGoal],
   ['0%', goal(0, 300_000, 0)],
-  ['만 원보다 적게 남음', goal(295_000, 300_000, 98)],
+  ['소수로 올 때', goal(100_000, 300_000, 33.33)],
+  ['만 원보다 적게 남음', goal(299_900, 300_000, 99.97)],
   ['100%', goal(300_000, 300_000, 100)],
-  ['100% 넘음', goal(360_000, 300_000, 120)],
+  ['100% 넘음', goal(360_000, 300_000, 100)],
   ['백만', goal(2_800_000, 5_000_000, 56)],
   ['천만', goal(12_500_000, 30_000_000, 42)],
   ['억', goal(125_000_000, 300_000_000, 42)],
@@ -60,13 +61,19 @@ const GROWTHS: MoaGrowth[] = [
 ]
 
 const quiet = { hasNewNotification: false, hasNewLetter: false }
+const day = (status: SavingDay['status'], daysLeft: number): HomeNews => ({
+  ...mockHomeNews,
+  ...quiet,
+  savingDay: { status, daysLeft },
+})
 const NEWS: [string, HomeNews][] = [
   ['기본', mockHomeNews],
   ['미션', { ...mockHomeNews, hasMission: true }],
-  ['목표 없음', { ...mockHomeNews, ...quiet, daysUntilSaving: null }],
-  ['당일', { ...mockHomeNews, ...quiet, daysUntilSaving: 0 }],
-  ['지남', { ...mockHomeNews, ...quiet, daysUntilSaving: -1 }],
-  ['30일', { ...mockHomeNews, ...quiet, daysUntilSaving: 30 }],
+  ['목표 없음', { ...mockHomeNews, ...quiet, savingDay: null }],
+  ['당일', day('TODAY', 0)],
+  ['다 채움', day('COMPLETED', 3)],
+  ['쉬는 기간', day('HIDDEN', 3)],
+  ['30일', day('COUNTDOWN', 30)],
 ]
 
 const LINES = [...Object.values(MOA_LINES), NO_GOAL_LINE, '보고 싶었어!']

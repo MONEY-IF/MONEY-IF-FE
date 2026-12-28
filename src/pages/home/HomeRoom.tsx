@@ -16,11 +16,11 @@ type Item = [name: string, x: number, y: number, width: number, height: number]
 const ROOM: Record<MoaGrowth['condition'], Item[]> = {
   healthy: [
     ['wall-floor', 0, 0, 390, 844],
-    ['window-sunny', 21.5, 253, 133, 156],
+    ['window-sunny', 22, 253, 132, 156],
   ],
   tired: [
     ['wall-floor-dim', 0, 0, 390, 844],
-    ['window-cloudy', 21.5, 253, 133, 156],
+    ['window-cloudy', 22, 253, 132, 156],
     ['dust-tired', 88, 696, 30, 6],
   ],
   dirty: [
