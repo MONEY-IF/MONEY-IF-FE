@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import closeIcon from './close.svg'
 import './Dialog.css'
 
 type DialogProps = {
@@ -8,9 +9,11 @@ type DialogProps = {
   onClose: () => void
   closeOnBackdrop?: boolean
   closeOnEscape?: boolean
+  variant?: 'center' | 'sheet'
+  showClose?: boolean
 }
 
-/** 공통 팝업의 임시 동작. 표시 여부와 닫기는 호출 화면에서 관리한다. */
+/** 표시 여부와 닫기는 호출 화면에서 관리한다. */
 export default function Dialog({
   open,
   title,
@@ -18,6 +21,8 @@ export default function Dialog({
   onClose,
   closeOnBackdrop = false,
   closeOnEscape = true,
+  variant = 'center',
+  showClose = false,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -35,7 +40,7 @@ export default function Dialog({
   return (
     <dialog
       ref={ref}
-      className="common-dialog"
+      className={`common-dialog common-dialog--${variant}`}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault()
@@ -53,8 +58,22 @@ export default function Dialog({
           onClose()
       }}
     >
-      <h2 id={titleId}>{title}</h2>
-      {children}
+      <div className="common-dialog__content">
+        <h2 id={titleId} className="common-dialog__title">
+          {title}
+        </h2>
+        {showClose && (
+          <button
+            type="button"
+            className="common-dialog__close"
+            onClick={onClose}
+            aria-label="닫기"
+          >
+            <img src={closeIcon} alt="" />
+          </button>
+        )}
+        {children}
+      </div>
     </dialog>
   )
 }

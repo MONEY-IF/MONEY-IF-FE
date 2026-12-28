@@ -20,6 +20,8 @@ function Preview() {
         title="저축 기록 예시"
         onClose={close}
         closeOnBackdrop
+        variant="sheet"
+        showClose
       >
         <p>바깥 클릭과 Escape로 닫을 수 있습니다.</p>
         <label>

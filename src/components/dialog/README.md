@@ -1,6 +1,6 @@
 # 공통 팝업
 
-브라우저의 모달 dialog를 사용한 기본 동작입니다. 스타일은 임시입니다.
+브라우저의 모달 dialog를 사용합니다. `variant="center"`는 가운데 팝업, `variant="sheet"`는 하단 시트입니다.
 
 ```tsx
 import Dialog from './Dialog'
@@ -18,4 +18,4 @@ import Dialog from './Dialog'
 - 지난달 기록 확인(2-19): 노션 기준 바깥을 눌러도 닫히지 않습니다. `closeOnBackdrop`을 지정하지 않습니다.
 - Escape 허용 여부는 화면별로 정합니다. 예시의 정산 팝업에서 Escape를 막은 것은 동작 확인용이며, 정책 확정은 아닙니다.
 
-최종 디자인과 실제 화면 연결은 추후 진행합니다.
+`showClose`를 지정하면 닫기 버튼이 보입니다. `variant` 기본값은 `center`이며 시트와 가운데 팝업은 호출 화면이 선택합니다. 화면별 버튼과 내용, 실제 화면 연결은 각 담당 화면에서 구성합니다.
