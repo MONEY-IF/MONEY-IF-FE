@@ -29,6 +29,7 @@
 
 .growth__experience {
   display: flex;
+  gap: 8px;
   align-items: center;
   height: 28px;
   margin: 0;
@@ -38,7 +39,6 @@
 }
 
 .growth__experience strong {
-  margin-left: 8px;
   color: var(--mif-text-accent, #b04a0a);
   font-weight: 700;
   font-size: 26px;
@@ -46,6 +46,9 @@
 
 .growth__experience span {
   margin-left: auto;
+  line-height: 1.2;
+  text-align: right;
+  word-break: keep-all;
 }
 
 .growth__bar {
@@ -115,6 +118,31 @@
   background: var(--mif-bg-field, #fbf4ec);
 }
 
+/* 단계가 오를수록 모아가 커지고, 발 높이는 같다 */
+.growth__medal img {
+  position: absolute;
+  bottom: 3.4px;
+  left: 50%;
+  width: var(--medal-moa);
+  translate: -50%;
+}
+
+.growth__medal--baby {
+  --medal-moa: 40.3px;
+}
+
+.growth__medal--kid {
+  --medal-moa: 47.5px;
+}
+
+.growth__medal--teen {
+  --medal-moa: 51px;
+}
+
+.growth__medal--adult {
+  --medal-moa: 54.5px;
+}
+
 .growth__name {
   margin: 0;
   font-weight: 600;
@@ -154,11 +182,15 @@
   padding: 7px 13.5px;
   border-radius: 14px;
   background: var(--mif-action-money, #f5913e);
-  color: inherit;
+  color: var(--mif-text-inverse, #fff);
 }
 
 .growth__stage--later .growth__medal {
   border-color: #e3d7ca;
+}
+
+.growth__stage--later .growth__medal img {
+  opacity: 0.3;
 }
 
 .growth__stage--later .growth__name,
@@ -182,7 +214,7 @@
 .growth .growth__record {
   --common-button-primary-bg: var(--mif-action-money, #f5913e);
   --common-button-primary-border: transparent;
-  --common-button-primary-text: var(--mif-text-default, #4a3024);
+  --common-button-primary-text: var(--mif-text-inverse, #fff);
 
   min-height: 54px;
   border-radius: var(--mif-radius-button, 26px);

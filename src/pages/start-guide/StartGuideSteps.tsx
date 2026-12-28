@@ -27,7 +27,9 @@ function StartGuideSteps({
   const steps = [
     {
       title: '첫 저축 기록하기',
-      detail: '얼마든 좋아',
+      detail: recorded
+        ? '얼마든 좋아'
+        : '이번 달에 이미 저축한\n돈도 기록할 수 있어',
       done: recorded,
       action: hasGoal ? '기록하기' : '저축 목표 정하기',
       onClick: hasGoal ? onRecord : onSetGoal,
@@ -55,7 +57,7 @@ function StartGuideSteps({
       <ol className="guide-steps__list">
         {steps.map(({ title, detail, done, action, onClick }) => (
           <li key={title} className="guide-steps__step">
-            <div>
+            <div className="guide-steps__text">
               <h2 className="guide-steps__title">{title}</h2>
               <p className="guide-steps__detail">{detail}</p>
             </div>

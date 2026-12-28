@@ -1,4 +1,4 @@
-/* 기준: Figma UI 「시작 가이드 (1-10)」의 시작 가이드 카드 (342 x 222) */
+/* 기준: Figma UI 「시작 가이드 (1-10)」의 시작 가이드 카드 (342 x 236) */
 .guide-steps {
   box-sizing: border-box;
   padding: 22px 18px 4px;
@@ -57,13 +57,13 @@
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  height: 68px;
+  min-height: 68px;
   padding-bottom: 2px;
 }
 
 /* 점선은 두 줄 사이에만 넣는다 */
 .guide-steps__step + .guide-steps__step {
-  height: 72px;
+  min-height: 72px;
   padding-top: 4px;
   background: repeating-linear-gradient(
       90deg,
@@ -71,6 +71,11 @@
       transparent 4px 8px
     )
     top / 100% 1.5px no-repeat;
+}
+
+/* 글은 버튼보다 3px 아래에 놓인다 */
+.guide-steps__text {
+  padding: 14px 0 8px;
 }
 
 .guide-steps__title {
@@ -81,11 +86,13 @@
 }
 
 .guide-steps__detail {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   color: var(--mif-text-sub, #7a5f50);
   font-weight: 500;
   font-size: 14px;
-  line-height: 1;
+  line-height: 18px;
+  white-space: pre-line; /* 글 안의 줄바꿈을 그대로 보여준다 */
+  word-break: keep-all;
 }
 
 .guide-steps .guide-steps__button {

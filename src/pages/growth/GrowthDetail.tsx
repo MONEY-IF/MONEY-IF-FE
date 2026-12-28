@@ -4,6 +4,12 @@ import Button from '../../components/common/Button'
 import type { MoaGrowth } from '../home/homeMock'
 import './GrowthDetail.css'
 
+// 모아 그림은 저장소에 없다 (src/assets/moa-still/.gitignore). 파일이 없으면 메달만 보인다
+const moaImages = import.meta.glob<string>(
+  '../../assets/moa-still/growth-*.png',
+  { eager: true, import: 'default' },
+)
+
 /** 단계마다 필요한 경험치 (정책 4-06) */
 const STAGES: { id: MoaGrowth['stage']; name: string; from: number }[] = [
   { id: 'baby', name: '아기 모아', from: 0 },
@@ -54,6 +60,7 @@ function GrowthDetail({
 
       <ol className="growth__stages" aria-label="성장 단계">
         {STAGES.map(({ id, name, from }, i) => {
+          const moa = moaImages[`../../assets/moa-still/growth-${id}.png`]
           const state = i < current ? 'past' : i === current ? 'now' : 'later'
           return (
             <li
@@ -61,8 +68,9 @@ function GrowthDetail({
               className={`growth__stage growth__stage--${state}`}
               aria-current={state === 'now' ? 'step' : undefined}
             >
-              {/* 모아 자리. 모아 컴포넌트(#16)가 병합되면 이 안에 넣는다 */}
-              <span className="growth__medal" />
+              <span className={`growth__medal growth__medal--${id}`}>
+                {moa && <img src={moa} alt="" />}
+              </span>
               <div>
                 <h2 className="growth__name">{name}</h2>
                 <p className="growth__from">
