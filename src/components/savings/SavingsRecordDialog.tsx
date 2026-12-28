@@ -69,6 +69,7 @@ export default function SavingsRecordDialog({
       variant="sheet"
       showClose={!saving}
       closeOnEscape={!saving}
+      className="savings-record-dialog"
     >
       <div className="savings-record">
         <AmountDateInput
@@ -109,7 +110,7 @@ export default function SavingsRecordDialog({
         {progress !== null && (
           <div className="savings-record__progress">
             <div>
-              <span>이번 달</span>
+              <span>기록하면 이번 달</span>
               <strong>{progress}%</strong>
             </div>
             <div
@@ -120,7 +121,16 @@ export default function SavingsRecordDialog({
               aria-valuemax={100}
               aria-valuenow={Math.min(progress, 100)}
             >
-              <div style={{ width: `${Math.min(progress, 100)}%` }} />
+              <div
+                className="savings-record__projected"
+                style={{ width: `${Math.min(progress, 100)}%` }}
+              />
+              <div
+                className="savings-record__current"
+                style={{
+                  width: `${Math.min(Math.max((savedAmount / (goalAmount || 1)) * 100, 0), 100)}%`,
+                }}
+              />
               <img
                 src={acornMarker}
                 alt=""
@@ -140,7 +150,11 @@ export default function SavingsRecordDialog({
           disabled={!validAmount || !validDate || saving}
           onClick={submit}
         >
-          {saving ? '기록 중이야' : validAmount ? '기록하기' : '금액을 골라 줘'}
+          {saving
+            ? '기록 중이야'
+            : validAmount
+              ? `${numericAmount.toLocaleString('ko-KR')}원 기록하기`
+              : '금액을 골라 줘'}
         </button>
       </div>
     </Dialog>

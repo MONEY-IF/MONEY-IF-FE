@@ -65,9 +65,20 @@
   transform: translateX(-50%);
 }
 .savings-record__track > div {
+  position: absolute;
+  top: 0;
+  left: 0;
   height: 100%;
   border-radius: inherit;
+}
+.savings-record__track .savings-record__projected {
+  background: #ffc893;
+}
+.savings-record__track .savings-record__current {
   background: #f5913e;
+}
+.savings-record__track img {
+  z-index: 1;
 }
 .savings-record p {
   margin: 0;
@@ -79,11 +90,26 @@
   border: 0;
   border-radius: 26px;
   background: #f5913e;
-  color: #fff;
+  color: #4a3024;
   font:
     18px Jua,
     sans-serif;
   cursor: pointer;
+}
+
+@media (min-width: 1024px) {
+  .common-dialog--sheet.savings-record-dialog {
+    inset: 0;
+    margin: auto;
+    border-radius: 32px;
+    background: #fffaf1;
+  }
+  .savings-record__quick button {
+    height: 42px;
+  }
+  .savings-record__submit {
+    height: 48px;
+  }
 }
 .savings-record__submit:disabled {
   background: #e6d6c5;
