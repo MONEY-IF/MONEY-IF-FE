@@ -5,7 +5,7 @@
 //  2. 전역 window.MoA 대신 createMoaEngine()으로 만들고, destroy()로 정리한다
 //  3. 그림은 moaArt.ts에서 받는다
 //  4. 배경은 투명하다 (캔버스 3장을 stage 안에 겹쳐 넣는다)
-//  5. 그림이 없으면 그리지 않고 시간만 흐르게 한다 (동작이 끝났다는 신호는 그대로 온다)
+//  5. 그림이 없거나 불러오지 못하면 그리지 않고 시간만 흐르게 한다 (동작이 끝났다는 신호는 그대로 온다)
 
 export function createMoaEngine(stageEl, art) {
   const A = { ...art }
@@ -2935,7 +2935,7 @@ export function createMoaEngine(stageEl, art) {
     dead = false,
     last = 0,
     ro = null
-  const hasArt = Object.keys(art).length > 0
+  let hasArt = Object.keys(art).length > 0
   function loop(t) {
     if (dead) return
     const d = Math.min(0.05, (t - last) / 1000 || 0)
@@ -2948,7 +2948,7 @@ export function createMoaEngine(stageEl, art) {
   }
   let ok
   const ready = new Promise((r) => (ok = r))
-  ;(async () => {
+  async function load() {
     if (gl) initGL()
     await Promise.all(
       Object.keys(A).map(async (k) => {
@@ -2980,6 +2980,9 @@ export function createMoaEngine(stageEl, art) {
       ])
         gl.texParameteri(gl.TEXTURE_2D, a, b)
     }
+  }
+  function start() {
+    if (dead) return
     size()
     ro = new ResizeObserver(() => {
       size()
@@ -2988,7 +2991,15 @@ export function createMoaEngine(stageEl, art) {
     ro.observe(stageEl)
     ok()
     raf = requestAnimationFrame(loop)
-  })().catch((e) => console.error('모아를 불러오지 못했어요', e))
+  }
+  load()
+    .catch((e) => {
+      if (dead) return
+      console.error('모아를 불러오지 못했어요', e)
+      // 한 장이라도 못 불러오면 그리지 않는다. 시간은 흘러서 끝났다는 신호는 온다
+      hasArt = false
+    })
+    .then(start)
 
   return {
     ready,
