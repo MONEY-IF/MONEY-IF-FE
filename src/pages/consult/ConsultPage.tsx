@@ -4,8 +4,9 @@ import NavMenu from '../../components/nav/NavMenu'
 import Screen from '../../components/screen/Screen'
 import AskStep from './AskStep'
 import ConfirmStep from './ConfirmStep'
-import { findSamePlan, understand, type Ask } from './consultMock'
+import { findSamePlan, FUNDS, understand, type Ask } from './consultMock'
 import DuplicateStep from './DuplicateStep'
+import FundsStep from './FundsStep'
 import { moaImage } from './moaImages'
 import './ConsultPage.css'
 
@@ -17,6 +18,7 @@ export default function ConsultPage() {
   const [step, setStep] = useState<Step>('ask')
   const [question, setQuestion] = useState('')
   const [ask, setAsk] = useState<Ask | null>(null)
+  const [balance, setBalance] = useState(FUNDS.balance)
   const samePlan = ask && findSamePlan(ask)
   const moa = moaImage('header')
 
@@ -52,6 +54,15 @@ export default function ConsultPage() {
               ask={ask}
               plan={samePlan}
               onAnswer={() => setStep('funds')}
+            />
+          )}
+          {step === 'funds' && (
+            <FundsStep
+              balance={balance}
+              keep={FUNDS.keep}
+              plans={FUNDS.plans}
+              onChangeBalance={setBalance}
+              onJudge={() => {}}
             />
           )}
         </main>
