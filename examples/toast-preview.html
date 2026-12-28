@@ -7,6 +7,65 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>토스트 미리보기</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Jua&display=swap"
+    />
+    <style>
+      .preview {
+        display: flex;
+        gap: 32px;
+        justify-content: center;
+        height: 100vh;
+        overflow: hidden;
+        padding: 24px;
+        box-sizing: border-box;
+        background: var(--mif-sand-300);
+        color: var(--mif-text-default);
+        font: var(--mif-paragraph-16);
+      }
+
+      .preview__panel {
+        display: grid;
+        gap: 16px;
+        align-content: start;
+        flex: none;
+        width: 300px;
+      }
+
+      .preview__panel h1 {
+        margin: 0;
+        font: var(--mif-title-28);
+      }
+
+      .preview__panel p {
+        margin: 0;
+      }
+
+      .preview__panel div {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .preview__panel button {
+        height: 48px;
+        border: 0;
+        border-radius: var(--mif-radius-button);
+        background: var(--mif-brown-800);
+        color: var(--mif-text-inverse);
+        font: var(--mif-title-18);
+        cursor: pointer;
+      }
+
+      .preview iframe {
+        transform-origin: 0 0;
+        border: 0;
+        border-radius: var(--mif-radius-dialog);
+        background: var(--mif-sand-0);
+        box-shadow: var(--mif-elevation-card);
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

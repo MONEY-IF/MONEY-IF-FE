@@ -1,14 +1,24 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import acorn from '../../assets/toast/acorn.svg'
+import check from '../../assets/toast/check.svg'
+import fail from '../../assets/toast/fail.svg'
 import {
   getToasts,
   removeToast,
   subscribeToasts,
   type ToastItem,
+  type ToastKind,
 } from './toast'
 import './Toaster.css'
 
 /** 사라지는 움직임 시간(ms). Toaster.css의 toast-out과 맞춘다 */
 const EXIT_MS = 200
+
+const ICONS: Record<ToastKind, string> = {
+  reward: acorn,
+  done: check,
+  fail,
+}
 
 type ToasterProps = {
   /** 하단 메뉴가 없는 화면이면 true. 토스트를 메뉴 위가 아니라 화면 아래에 띄운다 */
@@ -51,5 +61,12 @@ function Toast({ item }: { item: ToastItem }) {
   }, [item])
 
   const className = `toast toast--${item.kind}${leaving ? ' toast--leaving' : ''}`
-  return <p className={className}>{item.message}</p>
+  return (
+    <p className={className}>
+      <span className="toast__icon">
+        <img src={ICONS[item.kind]} alt="" />
+      </span>
+      <span className="toast__message">{item.message}</span>
+    </p>
+  )
 }
