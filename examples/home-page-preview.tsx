@@ -7,6 +7,7 @@ import HomePage from '../src/pages/home/HomePage'
 import {
   mockFirstHome,
   mockHome,
+  mockHomeNews,
   mockNoGoalHome,
   type HomeData,
   type MoaGrowth,
@@ -14,6 +15,16 @@ import {
 
 const SCREENS: [string, HomeData][] = [
   ['기본', mockHome],
+  [
+    '저축일 당일',
+    {
+      ...mockHome,
+      news: {
+        ...mockHomeNews,
+        savingDay: { status: 'TODAY', daysLeft: 0, endDate: '2026-11-15' },
+      },
+    },
+  ],
   ['저축 목표 없음', mockNoGoalHome],
   ['첫 방문 0/2', mockFirstHome],
   [

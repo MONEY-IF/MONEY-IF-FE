@@ -6,7 +6,13 @@ import type { HomeData } from './homeMock'
 import HomeRoom from './HomeRoom'
 import HomeShortcuts from './HomeShortcuts'
 import LevelSign from './LevelSign'
-import { CONSULT_HINT, MOA_LINES, NO_GOAL_LINE, WELCOME_LINE } from './moaLines'
+import {
+  CONSULT_HINT,
+  MOA_LINES,
+  NO_GOAL_LINE,
+  savingDayLine,
+  WELCOME_LINE,
+} from './moaLines'
 import NoGoalCard from './NoGoalCard'
 import StartGuideCard from './StartGuideCard'
 import { useHomeBubble } from './useHomeBubble'
@@ -39,9 +45,12 @@ function HomePage({ data, onOpen }: HomePageProps) {
   const { showMoa, showHint, holdProps } = useHomeBubble(
     canConsult && !startGuide,
   )
+  const { savingDay } = news
   const isFirst = startGuide !== null && !startGuide.recorded
 
+  // 뒤에 적은 것이 먼저다
   let line = MOA_LINES[growth.condition]
+  if (savingDay?.status === 'TODAY') line = savingDayLine(savingDay.endDate)
   if (isFirst) line = WELCOME_LINE
   if (!goal) line = NO_GOAL_LINE
 
