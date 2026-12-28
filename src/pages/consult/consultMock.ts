@@ -34,3 +34,33 @@ const UNDERSTOOD: Record<string, Ask> = {
 export function understand(text: string): Ask {
   return UNDERSTOOD[text] ?? { item: text, amount: null, date: TODAY }
 }
+
+/** 계산에 쓰는 일정. 들어오는 돈은 +, 나가는 돈은 - */
+export type Plan = {
+  kind: 'income' | 'saving' | 'trip' | 'living'
+  name: string
+  when: string
+  amount: number
+}
+
+export const FUNDS = {
+  balance: 900_000,
+  /** 마지노선. 통장에 꼭 남길 돈 */
+  keep: 100_000,
+  plans: [
+    { kind: 'income', name: '알바비', when: '매달 10일', amount: 700_000 },
+    {
+      kind: 'saving',
+      name: '노트북 모으기',
+      when: '15일 · 이번 달은 12만',
+      amount: -300_000,
+    },
+    { kind: 'trip', name: '여행', when: '12/20', amount: -300_000 },
+    { kind: 'living', name: '생활비', when: '매일', amount: -10_000 },
+  ] satisfies Plan[] as Plan[],
+}
+
+/** 예정지출(날짜가 정해진 지출) 중 금액이 같은 것. 무엇을 같은 소비로 볼지는 서버가 정한다 */
+export function findSamePlan(ask: Ask): Plan | undefined {
+  return FUNDS.plans.find((p) => p.kind === 'trip' && p.amount === -ask.amount!)
+}

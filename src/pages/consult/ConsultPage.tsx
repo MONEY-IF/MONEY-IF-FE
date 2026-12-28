@@ -4,11 +4,12 @@ import NavMenu from '../../components/nav/NavMenu'
 import Screen from '../../components/screen/Screen'
 import AskStep from './AskStep'
 import ConfirmStep from './ConfirmStep'
-import { understand, type Ask } from './consultMock'
+import { findSamePlan, understand, type Ask } from './consultMock'
+import DuplicateStep from './DuplicateStep'
 import { moaImage } from './moaImages'
 import './ConsultPage.css'
 
-type Step = 'ask' | 'confirm'
+type Step = 'ask' | 'confirm' | 'duplicate' | 'funds'
 
 /** 소비 상담. 물어보기부터 판정 결과까지 한 화면에서 단계만 바뀐다 */
 export default function ConsultPage() {
@@ -16,6 +17,7 @@ export default function ConsultPage() {
   const [step, setStep] = useState<Step>('ask')
   const [question, setQuestion] = useState('')
   const [ask, setAsk] = useState<Ask | null>(null)
+  const samePlan = ask && findSamePlan(ask)
   const moa = moaImage('header')
 
   return (
@@ -41,7 +43,15 @@ export default function ConsultPage() {
               question={question}
               ask={ask}
               onChange={setAsk}
-              onConfirm={() => {}}
+              onConfirm={() => setStep(samePlan ? 'duplicate' : 'funds')}
+            />
+          )}
+          {step === 'duplicate' && ask && samePlan && (
+            // 같다/다르다는 판정 API가 나오면 함께 보낸다
+            <DuplicateStep
+              ask={ask}
+              plan={samePlan}
+              onAnswer={() => setStep('funds')}
             />
           )}
         </main>
