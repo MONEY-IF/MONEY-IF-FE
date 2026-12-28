@@ -27,15 +27,23 @@ export default function Dialog({
   className = '',
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const programmaticCloses = useRef(0)
+  const pointerStartedOutside = useRef(false)
   const titleId = useId()
+
+  function closeDialog(dialog: HTMLDialogElement) {
+    if (!dialog.open) return
+    programmaticCloses.current += 1
+    dialog.close()
+  }
 
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
     if (open && !dialog.open) dialog.showModal()
-    if (!open && dialog.open) dialog.close()
+    if (!open && dialog.open) closeDialog(dialog)
     return () => {
-      if (dialog.open) dialog.close()
+      closeDialog(dialog)
     }
   }, [open])
 
@@ -48,8 +56,37 @@ export default function Dialog({
         event.preventDefault()
         if (closeOnEscape) onClose()
       }}
+      onClose={(event) => {
+        if (programmaticCloses.current > 0) {
+          programmaticCloses.current -= 1
+          return
+        }
+        if (!open) return
+        // 브라우저가 닫기를 허용하지 않은 팝업을 자체적으로 닫으면 다시 연다.
+        if (!closeOnEscape) event.currentTarget.showModal()
+        else onClose()
+      }}
+      onPointerDown={(event) => {
+        const bounds = event.currentTarget.getBoundingClientRect()
+        pointerStartedOutside.current =
+          event.target === event.currentTarget &&
+          (event.clientX < bounds.left ||
+            event.clientX > bounds.right ||
+            event.clientY < bounds.top ||
+            event.clientY > bounds.bottom)
+      }}
+      onPointerCancel={() => {
+        pointerStartedOutside.current = false
+      }}
       onClick={(event) => {
-        if (!closeOnBackdrop || event.target !== event.currentTarget) return
+        const startedOutside = pointerStartedOutside.current
+        pointerStartedOutside.current = false
+        if (
+          !closeOnBackdrop ||
+          !startedOutside ||
+          event.target !== event.currentTarget
+        )
+          return
         const bounds = event.currentTarget.getBoundingClientRect()
         if (
           event.clientX < bounds.left ||
