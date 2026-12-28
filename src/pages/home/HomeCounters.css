@@ -1,0 +1,106 @@
+/* 기준: Figma UI 「02 홈 (2-0)」의 Top HUD (AcornCounter, 하트) */
+.home-counters {
+  display: flex;
+  gap: 5px;
+}
+
+.home-counter {
+  position: relative;
+  height: 40px;
+}
+
+.home-counter__main {
+  position: relative;
+  isolation: isolate; /* 뒤에 깐 알약 칸이 화면 배경 밑으로 내려가지 않게 */
+  box-sizing: border-box;
+  height: 100%;
+  padding: 4px 12px 0 46px;
+  border: 0;
+  background: none;
+  color: #6b4f3f;
+  font-weight: 700;
+  font-size: 16px;
+  font-family: 'IBM Plex Sans KR', sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 오른쪽 + 버튼 자리 */
+.home-counter--acorn .home-counter__main {
+  padding-right: 32px;
+}
+
+/* 숫자 뒤의 알약 칸 */
+.home-counter__main::before {
+  position: absolute;
+  z-index: -1;
+  inset: 6px 0 4px 15px;
+  border: 2.2px solid var(--mif-border-outline, #8b6a55);
+  border-radius: 15px;
+  background: var(--mif-bg-nav, #fffaf1);
+  box-shadow: 0 3px 4px rgb(201 156 116 / 18%);
+  content: '';
+}
+
+.home-counter__icon,
+.home-counter__face {
+  position: absolute;
+}
+
+.home-counter__icon {
+  top: 1px;
+  left: 0;
+}
+
+.home-counter__face {
+  top: 26.7px;
+  left: 12.1px;
+}
+
+.home-counter--heart .home-counter__icon {
+  top: 2px;
+}
+
+.home-counter--heart .home-counter__face {
+  top: 18.7px;
+  left: 13.2px;
+}
+
+/* 보이는 높이는 40이지만 누르는 칸은 44로 잡는다 */
+.home-counter__main::after {
+  position: absolute;
+  inset: -2px 0;
+  content: '';
+}
+
+/* 그림은 22px이지만 손가락으로 누르기 쉽게 버튼은 44 x 44로 잡는다 */
+.home-counter__plus {
+  position: absolute;
+  top: -2px;
+  right: -5px; /* 옆의 하트 칸과의 사이까지 */
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.home-counter__plus img {
+  position: absolute;
+  top: 12px;
+  right: 9px;
+}
+
+.home-counter__main:hover,
+.home-counter__plus:hover {
+  filter: brightness(0.98);
+}
+
+.home-counter__main:focus-visible,
+.home-counter__plus:focus-visible {
+  border-radius: 12px;
+  outline: 3px solid var(--mif-text-accent, #b04a0a);
+}
