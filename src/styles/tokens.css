@@ -11,19 +11,27 @@
  */
 :root {
   /* ── 원본 색 ── */
+  --mif-primary-50: #fff6e6; /* 꾸미기 서랍 바탕 */
+  --mif-primary-100: #fdebd2; /* 꾸미기 보조 버튼 */
+  --mif-primary-200: #fee2b8;
   --mif-primary-300: #ffd9a0;
   --mif-primary-400: #ff9138;
   --mif-primary-500: #f5913e; /* 대표색 */
-  --mif-primary-550: #df8438; /* 저축 기록 버튼 테두리 */
+  --mif-primary-550: #df8438; /* 연필 버튼 테두리, 고른 카드 테두리 */
   --mif-primary-600: #e5701e;
   --mif-primary-700: #b04a0a;
   --mif-primary-900: #9a4a0e;
 
+  --mif-secondary-50: #f8f4ff; /* 보라 목록 바탕 */
   --mif-secondary-100: #ebe2fd;
+  --mif-secondary-200: #dccff8;
   --mif-secondary-300: #c2b0f0;
   --mif-secondary-400: #a893e8;
   --mif-secondary-500: #9b83e0; /* 대표색 */
+  --mif-secondary-550: #7d62cd; /* 보라 테두리, 고른 카드 테두리 */
+  --mif-secondary-600: #6a4fc4;
   --mif-secondary-700: #5b41b0;
+  --mif-secondary-900: #48318f;
 
   --mif-brown-300: #d9a577;
   --mif-brown-400: #9a6440;
@@ -32,6 +40,7 @@
   --mif-brown-650: #7a6555;
   --mif-brown-700: #7a5f50;
   --mif-brown-800: #77573f;
+  --mif-brown-850: #664833;
   --mif-brown-900: #4a3024;
   --mif-brown-950: #3a2418;
 
@@ -46,8 +55,12 @@
   --mif-sand-700: #d9c3ac;
 
   --mif-red-100: #fdebec;
+  --mif-red-200: #fad9d5; /* 연한 지우기 버튼 */
+  --mif-red-250: #f6c7c2;
+  --mif-red-300: #f0b3ad;
   --mif-red-400: #f26e6e;
   --mif-red-600: #cf4545;
+  --mif-red-700: #b93b43;
   --mif-red-800: #a8344a;
   --mif-green-700: #3f7a4a;
   --mif-yellow-400: #ffd76b;
@@ -61,6 +74,7 @@
   --mif-text-accent: var(--mif-primary-700); /* 금액, 보상 */
   --mif-text-accent-strong: var(--mif-primary-900); /* 오렌지 안내 글 */
   --mif-text-purple: var(--mif-secondary-700); /* 추천, 연속 기록 */
+  --mif-text-purple-strong: var(--mif-secondary-900); /* 보라 안내 글 */
   --mif-text-danger: var(--mif-red-800); /* 마지노선 */
   --mif-text-success: var(--mif-green-700); /* 완료 */
 
