@@ -1,0 +1,81 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #fbf4ec;
+  color: #4a3024;
+  font-family: 'IBM Plex Sans KR', sans-serif;
+}
+main {
+  max-width: 640px;
+  margin: 10vh auto;
+  padding: 32px;
+}
+h1 {
+  font-family: Jua, sans-serif;
+  font-size: 30px;
+}
+main p {
+  line-height: 1.6;
+  color: #765a48;
+}
+.eyebrow {
+  color: #a96c40;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+main button,
+.preview-primary {
+  border: 0;
+  border-radius: 14px;
+  background: #d97836;
+  color: white;
+  padding: 14px 20px;
+  font:
+    700 15px 'IBM Plex Sans KR',
+    sans-serif;
+  cursor: pointer;
+}
+main button + button {
+  background: #8b5e3c;
+}
+.preview-label {
+  font-weight: 700;
+}
+.preview-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  border: 5px solid #d9a577;
+  border-radius: 18px;
+  background: #fffdf8;
+}
+.preview-input input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+}
+.preview-input span:last-child {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.preview-primary {
+  width: 100%;
+  margin-top: 22px;
+}
+.preview-message {
+  text-align: center;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
