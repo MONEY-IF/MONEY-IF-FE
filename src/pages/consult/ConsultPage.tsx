@@ -1,13 +1,21 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import NavMenu from '../../components/nav/NavMenu'
 import Screen from '../../components/screen/Screen'
 import AskStep from './AskStep'
+import ConfirmStep from './ConfirmStep'
+import { understand, type Ask } from './consultMock'
 import { moaImage } from './moaImages'
 import './ConsultPage.css'
+
+type Step = 'ask' | 'confirm'
 
 /** 소비 상담. 물어보기부터 판정 결과까지 한 화면에서 단계만 바뀐다 */
 export default function ConsultPage() {
   const navigate = useNavigate()
+  const [step, setStep] = useState<Step>('ask')
+  const [question, setQuestion] = useState('')
+  const [ask, setAsk] = useState<Ask | null>(null)
   const moa = moaImage('header')
 
   return (
@@ -19,7 +27,23 @@ export default function ConsultPage() {
         mascot={moa && <img className="consult__moa" src={moa} alt="" />}
       >
         <main className="consult__steps">
-          <AskStep onAsk={() => {}} />
+          {step === 'ask' && (
+            <AskStep
+              onAsk={(text) => {
+                setQuestion(text)
+                setAsk(understand(text))
+                setStep('confirm')
+              }}
+            />
+          )}
+          {step === 'confirm' && ask && (
+            <ConfirmStep
+              question={question}
+              ask={ask}
+              onChange={setAsk}
+              onConfirm={() => {}}
+            />
+          )}
         </main>
       </Screen>
       <NavMenu
