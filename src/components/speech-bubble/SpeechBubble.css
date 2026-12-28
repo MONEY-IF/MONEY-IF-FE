@@ -1,0 +1,71 @@
+/* 기준: Figma UI 「컴포넌트 모음」의 MoaTooltip, HintTooltip */
+.speech-bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  color: #5a4034;
+  filter: drop-shadow(0 2px 4px rgb(90 64 52 / 25%));
+  transition:
+    opacity 0.3s ease-out,
+    transform 0.3s ease-out,
+    visibility 0.3s;
+}
+
+/* visibility까지 숨겨야 안 보이는 말풍선이 눌리지 않는다 */
+.speech-bubble--hidden {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.speech-bubble__talk {
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 20px;
+  background: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  font-family: 'IBM Plex Sans KR', sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 14px;
+  text-align: center;
+  white-space: pre;
+}
+
+/* 두 줄부터는 줄 사이를 넓힌다 */
+.speech-bubble__talk--lines {
+  line-height: 20px;
+}
+
+.speech-bubble__hint {
+  position: relative;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 17px;
+  background: #fff;
+  color: inherit;
+  font-size: 14px;
+  font-family: Jua, sans-serif;
+  line-height: 14px;
+  white-space: pre;
+  cursor: pointer;
+}
+
+/* 보이는 크기는 그대로 두고 누르는 영역만 위아래로 넓힌다 */
+.speech-bubble__hint::after {
+  position: absolute;
+  inset: -8px 0;
+  content: '';
+}
+
+.speech-bubble__hint:focus-visible {
+  outline: 3px solid var(--mif-text-accent, #b04a0a);
+}
+
+/* 움직임을 줄이는 설정이면 움직이지 않고 서서히 바뀌기만 한다 */
+@media (prefers-reduced-motion: reduce) {
+  .speech-bubble--hidden {
+    transform: none;
+  }
+}
