@@ -1,0 +1,24 @@
+/* 기준: Figma 소비 상담 결제 방법 칩(한번에/할부). 임시 값 */
+.chip {
+  min-height: 28px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4a3024;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid #8b6a55;
+  border-radius: 14px;
+}
+
+.chip[aria-pressed='true'] {
+  color: #fff;
+  background: #7a5f50;
+  border-color: #7a5f50;
+}
+
+.chip:focus-visible {
+  outline: 3px solid #7a5f50;
+  outline-offset: 2px;
+}

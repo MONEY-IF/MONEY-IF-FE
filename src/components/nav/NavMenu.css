@@ -1,0 +1,223 @@
+/*
+ * 메뉴 스타일. 지금 값은 와이어프레임 수준의 임시 값이다.
+ * 디자인이 확정되면 아래 변수 값만 바꾼다. 공통 변수 파일이 생기면 그쪽으로 옮긴다.
+ * 크기 기준: 와이어프레임 공통 부품 하단 탭 (390 x 90, 막대 300 x 60, 저축 기록 버튼 64 x 64)
+ */
+:root {
+  --nav-bar-height: 90px; /* 모바일 하단 메뉴가 차지하는 높이 */
+  --nav-side-width: 240px; /* PC 왼쪽 메뉴 너비 */
+  --nav-bg: #f2f2f2;
+  --nav-line: #dddddd;
+  --nav-ink: #333333;
+  --nav-muted: #777777;
+  --nav-hover-bg: #e4e4e4;
+  --nav-active-bg: #3a3a3a;
+  --nav-active-ink: #ffffff;
+  --nav-record-bg: #ffd9a8;
+  --nav-record-line: #f0a050;
+  --nav-focus: #3a3a3a;
+}
+
+/* 너비와 높이에 안쪽 여백과 테두리를 포함해서 계산한다 */
+.nav,
+.nav * {
+  box-sizing: border-box;
+}
+
+/* ---------- 모바일: 하단 탭 ---------- */
+.nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  /* 위 8 + 저축 기록 버튼 64 + 아래 18 = 90 (--nav-bar-height) */
+  padding: 8px 10px calc(18px + env(safe-area-inset-bottom, 0px));
+  /* 막대 바깥 빈 곳은 뒤의 화면을 누를 수 있게 한다 */
+  pointer-events: none;
+}
+
+.nav > * {
+  pointer-events: auto;
+}
+
+.nav__logo,
+.nav__side,
+.nav__record-full {
+  display: none;
+}
+
+.nav__tabs {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 300px;
+  height: 60px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  background: var(--nav-bg);
+  border: 1px solid var(--nav-line);
+  border-radius: 30px;
+}
+
+.nav__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--nav-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 22px;
+}
+
+.nav__tab:hover:not([aria-current='page']) {
+  background: var(--nav-hover-bg);
+}
+
+.nav__tab[aria-current='page'] {
+  color: var(--nav-active-ink);
+  background: var(--nav-active-bg);
+}
+
+/* 모바일에서 고르지 않은 탭은 짧은 글자만 보이고, 전체 이름은 화면 읽기 프로그램만 읽는다 */
+.nav__tab:not([aria-current='page']) .nav__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nav__tab[aria-current='page'] .nav__short {
+  display: none;
+}
+
+.nav__record {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--nav-ink);
+  cursor: pointer;
+  background: var(--nav-record-bg);
+  border: 2px solid var(--nav-record-line);
+  border-radius: 50%;
+}
+
+.nav__tab:focus-visible,
+.nav__record:focus-visible {
+  outline: 3px solid var(--nav-focus);
+  outline-offset: 2px;
+}
+
+/* 메뉴에 가려지지 않도록 화면 내용을 감싸는 칸에 붙인다 */
+.nav-offset {
+  padding-bottom: calc(
+    var(--nav-bar-height) + env(safe-area-inset-bottom, 0px)
+  );
+}
+
+/* ---------- PC (1024px부터): 왼쪽 메뉴 ---------- */
+@media (min-width: 1024px) {
+  .nav {
+    top: 0;
+    right: auto;
+    flex-direction: column;
+    gap: 0;
+    align-items: stretch;
+    justify-content: flex-start;
+    width: var(--nav-side-width);
+    padding: 28px 14px 24px;
+    pointer-events: auto;
+    background: var(--nav-bg);
+    border-right: 1px solid var(--nav-line);
+  }
+
+  .nav__logo {
+    display: block;
+    margin: 0 0 24px 14px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--nav-ink);
+  }
+
+  .nav__tabs {
+    flex: none;
+    flex-direction: column;
+    gap: 4px;
+    align-items: stretch;
+    max-width: none;
+    height: auto;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .nav__tab {
+    justify-content: flex-start;
+    width: 100%;
+    padding: 0 14px;
+    font-size: 15px;
+  }
+
+  /* PC에서는 모든 탭의 전체 이름이 보인다 */
+  .nav__tab:not([aria-current='page']) .nav__label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .nav__short {
+    display: none;
+  }
+
+  .nav__side {
+    display: block;
+    margin-top: auto;
+    padding-top: 16px;
+  }
+
+  .nav__record {
+    width: 100%;
+    height: 48px;
+    margin-top: auto;
+    font-size: 15px;
+    border-radius: 24px;
+  }
+
+  .nav__side + .nav__record {
+    margin-top: 12px;
+  }
+
+  .nav__record-short {
+    display: none;
+  }
+
+  .nav__record-full {
+    display: inline;
+  }
+
+  .nav-offset {
+    padding-bottom: 0;
+    padding-left: var(--nav-side-width);
+  }
+}

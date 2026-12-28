@@ -1,0 +1,80 @@
+/*
+ * 화면 틀. 기준: Figma "소비 상담 · 배경 테마 4종 (홈 벽지와 동일)" (390 x 844)
+ * 벽지는 56px 세로 줄무늬, 줄마다 2px 선. 값은 시안에서 읽은 것이고 디자인이 바뀌면 여기만 고친다.
+ */
+.screen {
+  --wp-a: #eee8fb; /* 바탕 */
+  --wp-b: #e7dff8; /* 번갈아 나오는 줄 */
+  --wp-line: #d9cef1; /* 줄 사이 선 */
+  --screen-ink: #3a2a22;
+  --screen-sub: #8b6a55;
+
+  min-height: 100dvh;
+  color: var(--screen-ink);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--wp-a) 0 54px,
+    var(--wp-line) 54px 56px,
+    var(--wp-b) 56px 110px,
+    var(--wp-line) 110px 112px
+  );
+  background-repeat: repeat-x;
+  background-size: auto 470px;
+  background-color: var(--wp-a);
+}
+
+.screen[data-theme='blue'] {
+  --wp-a: #e3f1fb;
+  --wp-b: #d8eaf7;
+  --wp-line: #c3deee;
+}
+
+.screen[data-theme='green'] {
+  --wp-a: #e6f1e2;
+  --wp-b: #dbead6;
+  --wp-line: #c6dcc0;
+}
+
+.screen[data-theme='pink'] {
+  --wp-a: #fdeaea;
+  --wp-b: #fadfe0;
+  --wp-line: #f2ccce;
+}
+
+.screen__header {
+  position: relative;
+  height: 148px;
+  padding: 56px 20px 0;
+  box-sizing: border-box;
+}
+
+.screen__title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.screen__subtitle {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--screen-sub);
+}
+
+/* 모아가 본문 패널 위로 살짝 걸친다 */
+.screen__mascot {
+  position: absolute;
+  right: 16px;
+  bottom: -24px;
+  z-index: 1;
+}
+
+.screen__body {
+  position: relative;
+  min-height: calc(100dvh - 148px);
+  padding: 20px 16px;
+  box-sizing: border-box;
+  background: linear-gradient(#fff, #efe7e2);
+  border-radius: 36px 36px 0 0;
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06);
+}
