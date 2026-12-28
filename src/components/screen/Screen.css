@@ -51,7 +51,7 @@
 .screen__header {
   position: relative;
   height: 148px;
-  padding: 56px 28px 0;
+  padding: 58px 28px 0;
   box-sizing: border-box;
 }
 
@@ -64,7 +64,7 @@
 }
 
 .screen__subtitle {
-  margin: 4px 0 0;
+  margin: 1px 0 0;
   font-size: 14px;
   line-height: 1.4;
   color: var(--screen-sub);
@@ -74,7 +74,7 @@
 .screen__mascot {
   position: absolute;
   right: 32px;
-  bottom: -2px;
+  bottom: -3px;
   z-index: 1;
 }
 
