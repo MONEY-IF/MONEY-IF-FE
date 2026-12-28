@@ -68,13 +68,20 @@
   left: 13.2px;
 }
 
-/* 그림은 22px이지만 손가락으로 누르기 쉽게 버튼은 더 크게 잡는다 */
+/* 보이는 높이는 40이지만 누르는 칸은 44로 잡는다 */
+.home-counter__main::after {
+  position: absolute;
+  inset: -2px 0;
+  content: '';
+}
+
+/* 그림은 22px이지만 손가락으로 누르기 쉽게 버튼은 44 x 44로 잡는다 */
 .home-counter__plus {
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 32px;
-  height: 40px;
+  top: -2px;
+  right: -5px; /* 옆의 하트 칸과의 사이까지 */
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -83,8 +90,8 @@
 
 .home-counter__plus img {
   position: absolute;
-  top: 10px;
-  right: 4px;
+  top: 12px;
+  right: 9px;
 }
 
 .home-counter__main:hover,

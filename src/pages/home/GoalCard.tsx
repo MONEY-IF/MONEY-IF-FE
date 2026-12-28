@@ -23,9 +23,10 @@ function fitAmount(row: HTMLElement) {
     row.style.setProperty('--goal-total-size', '12px')
 }
 
-function message({ goal, percent, remaining }: SavingGoal, isFirst: boolean) {
+function message({ goal, saved, remaining }: SavingGoal, isFirst: boolean) {
   if (isFirst) return `이번 달은 ${formatAmount(goal)}부터!`
-  if (percent > 100) return '목표를 넘게 모았어!'
+  // 퍼센트는 서버가 100에서 멈춰 줄 수도 있어서 금액으로 비교한다
+  if (saved > goal) return '목표를 넘게 모았어!'
   if (remaining <= 0) return '이번 달 목표를 다 모았어!'
   return `목표까지 ${formatAmount(remaining)} 남았어!`
 }

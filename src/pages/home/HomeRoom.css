@@ -42,22 +42,13 @@
   height: calc(250 * var(--u));
 }
 
-/* 불빛과 가랜드에는 아래의 어두운 색을 씌우지 않는다 */
-.home-room__glow,
-.home-room__garland {
+/* 불빛에는 아래의 어두운 색을 씌우지 않는다 */
+.home-room__glow {
   z-index: 1;
 }
 
 .home-room--dirty .home-room__glow {
   opacity: 0.45;
-}
-
-.home-room--dirty .home-room__garland {
-  opacity: 0.85;
-}
-
-.home-room__frame-dirty {
-  transform: rotate(7deg);
 }
 
 /* 지침·꼬질이면 방 전체가 조금 어두워진다 */
