@@ -38,7 +38,7 @@
   padding: 11px 20px 11px 15px;
   border-radius: 27px; /* 높이의 반. 두 줄이 되면 둥근 네모가 된다 */
   /* 뒤 화면이 살짝 비치는 아이보리 (불투명도 85%) */
-  background: color-mix(in srgb, var(--mif-sand-100) 85%, transparent);
+  background: color-mix(in srgb, var(--mif-sand-50) 85%, transparent);
   font: var(--mif-body-16-semibold);
   line-height: 22px;
   letter-spacing: -0.02em;
