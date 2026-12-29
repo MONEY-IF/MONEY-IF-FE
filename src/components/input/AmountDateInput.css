@@ -23,25 +23,46 @@
   background: #fffdf8;
 }
 
-.amount-date-field__amount {
-  box-sizing: border-box;
-  width: 0;
-  height: 100%;
+.amount-date-field__amount-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) auto;
+  align-items: center;
+  justify-content: start;
   flex: 1;
+  min-width: 0;
   padding: 0 18px;
-  border: 0;
-  border-radius: 12px;
-  outline-offset: -4px;
-  background: transparent;
-  color: #4a3024;
+  color: #b04a0a;
   font:
-    600 20px/1 'IBM Plex Sans KR',
+    700 32px/1 'IBM Plex Sans KR',
     sans-serif;
   letter-spacing: -0.02em;
 }
 
+.amount-date-field__measure {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+.amount-date-field__amount {
+  box-sizing: border-box;
+  grid-area: 1 / 1;
+  width: 0;
+  min-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  outline-offset: -4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
 .amount-date-field__amount::placeholder {
   color: #7a5f50;
+  font-size: 20px;
+  font-weight: 600;
   opacity: 1;
 }
 .amount-date-field__date {

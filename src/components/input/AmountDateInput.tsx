@@ -62,41 +62,48 @@ export default function AmountDateInput({
           <label className="amount-date-field__sr-only" htmlFor={amountId}>
             저축 금액
           </label>
-          <input
-            ref={inputRef}
-            id={amountId}
-            className="amount-date-field__amount"
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="눌러서 적기"
-            value={formatted}
-            disabled={disabled}
-            aria-invalid={!!error || undefined}
-            aria-describedby={error ? errorId : undefined}
-            onChange={(event) => {
-              const value = event.currentTarget.value
-              const cursor = event.currentTarget.selectionStart ?? value.length
-              const digitsBeforeCursor = value
-                .slice(0, cursor)
-                .replace(/[^0-9]/g, '').length
-              const next = amountDigits(value)
-              const nextFormatted = formatAmountInput(next)
-              let position = 0
-              let digitsSeen = 0
-              while (
-                position < nextFormatted.length &&
-                digitsSeen < digitsBeforeCursor
-              ) {
-                if (/\d/.test(nextFormatted[position])) digitsSeen += 1
-                position += 1
-              }
-              caretRef.current = position
-              onAmountChange(next)
-              // 쉼표만 지워 숫자 값이 그대로여도 커서를 복원한다.
-              refreshCaret()
-            }}
-          />
+          <div className="amount-date-field__amount-wrap">
+            <span className="amount-date-field__measure" aria-hidden="true">
+              {formatted || '눌러서 적기'}
+            </span>
+            <input
+              ref={inputRef}
+              id={amountId}
+              className="amount-date-field__amount"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="눌러서 적기"
+              value={formatted}
+              disabled={disabled}
+              aria-invalid={!!error || undefined}
+              aria-describedby={error ? errorId : undefined}
+              onChange={(event) => {
+                const value = event.currentTarget.value
+                const cursor =
+                  event.currentTarget.selectionStart ?? value.length
+                const digitsBeforeCursor = value
+                  .slice(0, cursor)
+                  .replace(/[^0-9]/g, '').length
+                const next = amountDigits(value)
+                const nextFormatted = formatAmountInput(next)
+                let position = 0
+                let digitsSeen = 0
+                while (
+                  position < nextFormatted.length &&
+                  digitsSeen < digitsBeforeCursor
+                ) {
+                  if (/\d/.test(nextFormatted[position])) digitsSeen += 1
+                  position += 1
+                }
+                caretRef.current = position
+                onAmountChange(next)
+                // 쉼표만 지워 숫자 값이 그대로여도 커서를 복원한다.
+                refreshCaret()
+              }}
+            />
+            {formatted && <span aria-hidden="true">원</span>}
+          </div>
           <div className="amount-date-field__date">
             <label className="amount-date-field__sr-only" htmlFor={dateId}>
               저축한 날짜
