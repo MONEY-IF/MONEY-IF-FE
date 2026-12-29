@@ -33,7 +33,9 @@
   --mif-secondary-700: #5b41b0;
   --mif-secondary-900: #48318f;
 
+  --mif-brown-200: #efcfb8;
   --mif-brown-300: #d9a577;
+  --mif-brown-350: #b98058;
   --mif-brown-400: #9a6440;
   --mif-brown-500: #8b6a55;
   --mif-brown-600: #8b5e3c;
@@ -52,18 +54,32 @@
   --mif-sand-400: #f3e8dc;
   --mif-sand-500: #e9dccb;
   --mif-sand-600: #e6d6c5;
+  --mif-sand-650: #e3cdb8;
   --mif-sand-700: #d9c3ac;
+  --mif-sand-800: #cbb59f;
 
   --mif-red-100: #fdebec;
   --mif-red-200: #fad9d5; /* 연한 지우기 버튼 */
   --mif-red-250: #f6c7c2;
   --mif-red-300: #f0b3ad;
   --mif-red-400: #f26e6e;
+  --mif-red-500: #e0605a;
   --mif-red-600: #cf4545;
   --mif-red-700: #b93b43;
   --mif-red-800: #a8344a;
+
+  --mif-green-100: #eef6ea;
+  --mif-green-400: #7fb765;
+  --mif-green-500: #69a84f;
   --mif-green-700: #3f7a4a;
+
   --mif-yellow-400: #ffd76b;
+  --mif-yellow-500: #ffc84a;
+  --mif-yellow-550: #f6be3b;
+  --mif-yellow-600: #f0a81c;
+
+  --mif-pink-300: #ff9c8c;
+  --mif-pink-400: #ee7f92;
 
   /* ── 역할별 색 ── */
   /* 글자 */
@@ -87,6 +103,7 @@
   --mif-bg-track: var(--mif-sand-400); /* 진행 막대 바탕 */
   --mif-bg-purple: var(--mif-secondary-100); /* 추천 칩 */
   --mif-bg-danger: var(--mif-red-100); /* 마지노선 줄 */
+  --mif-bg-tab: var(--mif-brown-200); /* PC 수첩의 안 고른 탭 */
 
   /* 행동 */
   --mif-action-default: var(--mif-brown-800); /* 확인, 고른 칩 */
@@ -96,10 +113,12 @@
 
   /* 선 */
   --mif-border-default: var(--mif-sand-700); /* 칩 테두리 */
-  --mif-border-divider: var(--mif-sand-500); /* 점선 구분 */
+  --mif-border-divider: var(--mif-sand-500); /* 구분선 */
   --mif-border-strong: var(--mif-brown-800); /* 보조 버튼, 고른 카드 */
-  --mif-border-outline: var(--mif-brown-500); /* 아이콘, 라디오 테두리 */
+  --mif-border-outline: var(--mif-brown-500); /* 아이콘, 탭, 라디오 테두리 */
   --mif-border-wood: var(--mif-brown-600); /* 나무 간판 테두리 */
+  --mif-border-dashed: var(--mif-sand-650); /* 점선 구분 */
+  --mif-border-paper: var(--mif-brown-350); /* 종이와 나무판 테두리 */
 
   /* 나무, 진행 막대, 상태 */
   --mif-wood-frame: var(--mif-brown-300); /* 금액 틀, 게시판 */
@@ -113,6 +132,12 @@
   --mif-overlay-dim: var(
     --mif-brown-950
   ); /* 팝업 뒤 어두운 막. 투명도 42%로 쓴다 */
+
+  /* 그래프 */
+  --mif-graph-before: var(--mif-sand-800); /* 안 살 때 */
+  --mif-graph-safe: var(--mif-green-500); /* 살 때, 안전 */
+  --mif-graph-warning: var(--mif-yellow-600); /* 살 때, 저축 침범 */
+  --mif-graph-danger: var(--mif-primary-600); /* 살 때, 마지노선 침범 */
 
   /* ── 간격 ── */
   --mif-space-4: 4px; /* 아이콘과 짧은 글 사이 */
