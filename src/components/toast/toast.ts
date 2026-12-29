@@ -50,7 +50,7 @@ function push(kind: ToastKind, message: string, options?: ToastOptions) {
 }
 
 export const toast = {
-  /** 보상 토스트. 「도토리 +개수 · 이유」 형태로 만든다. 예: toast.reward(20, '이번 주 첫 저축') */
+  /** 보상 토스트. 「도토리 +개수 · 이유」 형태로 만든다. 예: toast.reward(20, '목표 25% 달성') */
   reward(count: number, reason: string, options?: ToastOptions) {
     push(
       'reward',

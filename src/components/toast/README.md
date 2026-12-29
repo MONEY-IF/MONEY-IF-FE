@@ -19,7 +19,7 @@ import Toaster from './components/toast/Toaster'
 ```ts
 import { toast } from '../components/toast/toast'
 
-toast.reward(20, '이번 주 첫 저축') // 도토리 +20 · 이번 주 첫 저축
+toast.reward(20, '목표 25% 달성') // 도토리 +20 · 목표 25% 달성
 toast.done('기록을 지웠어')
 toast.fail('저장을 못 했어. 다시 해볼까?')
 

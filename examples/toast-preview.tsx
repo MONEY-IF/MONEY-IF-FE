@@ -10,11 +10,11 @@ import HomePage from '../src/pages/home/HomePage'
 import { mockHome } from '../src/pages/home/homeMock'
 
 const ACTIONS = {
-  보상: () => toast.reward(20, '이번 주 첫 저축'),
+  보상: () => toast.reward(20, '목표 25% 달성'),
   완료: () => toast.done('기록을 지웠어'),
   실패: () => toast.fail('저장을 못 했어. 다시 해볼까?'),
   '3개 연달아': () => {
-    toast.reward(20, '이번 주 첫 저축')
+    toast.reward(20, '목표 25% 달성')
     toast.done('예정지출을 지웠어')
     toast.fail('지금은 살 수 없어. 다시 해볼까?')
   },
@@ -22,7 +22,7 @@ const ACTIONS = {
     toast.done(
       '아주 긴 문구가 들어와도 화면 밖으로 넘치지 않고 줄이 바뀌는지 확인하는 토스트예요',
     ),
-  '10초 동안': () => toast.reward(20, '이번 주 첫 저축', { duration: 10_000 }),
+  '10초 동안': () => toast.reward(20, '목표 25% 달성', { duration: 10_000 }),
 }
 
 type Action = keyof typeof ACTIONS
