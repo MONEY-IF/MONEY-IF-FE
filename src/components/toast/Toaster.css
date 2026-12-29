@@ -2,13 +2,6 @@
  * 토스트 스타일. 기준: Figma 토스트 컴포넌트(1220:93653), 토스트가 뜬 홈(1220:110534)
  * 색, 글자, 그림자는 src/styles/tokens.css의 공통 변수를 쓴다.
  */
-:root {
-  /* 시안의 글자색. 공통 변수와 조금 달라서 여기에 둔다 */
-  --toast-ink-reward: #a84300;
-  --toast-ink-done: #3f7a35;
-  --toast-ink-fail: #b83232;
-}
-
 /* 토스트를 띄우는 자리. 화면을 가로질러 놓고, 토스트는 가운데에 둔다 */
 .toaster {
   position: fixed;
@@ -54,15 +47,15 @@
 }
 
 .toast--reward {
-  color: var(--toast-ink-reward);
+  color: var(--mif-text-accent);
 }
 
 .toast--done {
-  color: var(--toast-ink-done);
+  color: var(--mif-text-success);
 }
 
 .toast--fail {
-  color: var(--toast-ink-fail);
+  color: var(--mif-text-danger);
 }
 
 /* 도토리(32px)와 체크·느낌표(26px)의 크기가 달라도 글자 시작 위치가 같다 */
