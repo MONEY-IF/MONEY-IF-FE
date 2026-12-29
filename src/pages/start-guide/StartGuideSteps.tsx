@@ -36,7 +36,7 @@ function StartGuideSteps({
     },
     {
       title: '모아에게 물어보기',
-      detail: consulted ? '첫 판정으로 끝냈어' : '사고 싶은 게 있을 때',
+      detail: consulted ? '첫 소비 상담을 마쳤어!' : '사고 싶은 게 있을 때',
       done: consulted,
       action: '물어보기',
       onClick: onConsult,
@@ -46,7 +46,7 @@ function StartGuideSteps({
   return (
     <section className="guide-steps" aria-label="시작 가이드">
       <p className="guide-steps__reward">
-        2개를 다 하면 <strong>도토리 +20</strong>
+        미션 2개를 모두 완료하면 <strong>도토리 +20</strong>
       </p>
       <div
         className="guide-steps__bar"
