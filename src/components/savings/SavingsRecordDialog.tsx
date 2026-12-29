@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Dialog from '../dialog/Dialog'
 import AmountDateInput from '../input/AmountDateInput'
 import { isDateInRange, savingsDateRange } from '../../utils/input'
+import { savingsProgress } from '../../utils/savings'
 import acornMarker from '../../assets/home/acorn-marker.svg'
 import './SavingsRecordDialog.css'
 
@@ -41,9 +42,9 @@ export default function SavingsRecordDialog({
   const validDate = !!range && isDateInRange(date, range)
   const progress =
     goalAmount && goalAmount > 0
-      ? Math.floor(
-          ((savedAmount + (validAmount ? numericAmount : 0)) / goalAmount) *
-            100,
+      ? savingsProgress(
+          savedAmount + (validAmount ? numericAmount : 0),
+          goalAmount,
         )
       : null
 

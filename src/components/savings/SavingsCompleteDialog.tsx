@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Dialog from '../dialog/Dialog'
+import { savingsProgress } from '../../utils/savings'
 import acornMarker from '../../assets/home/acorn-marker.svg'
 import confetti from './confetti.svg'
 import './SavingsCompleteDialog.css'
@@ -27,7 +28,7 @@ export default function SavingsCompleteDialog({
   const [error, setError] = useState('')
   const percent =
     result && result.goalAmount > 0
-      ? Math.floor((result.savedAmount / result.goalAmount) * 100)
+      ? savingsProgress(result.savedAmount, result.goalAmount)
       : 0
   const achieved = percent >= 100
   const remaining = result
