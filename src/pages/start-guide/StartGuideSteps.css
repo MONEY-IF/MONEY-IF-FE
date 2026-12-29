@@ -70,7 +70,7 @@
       var(--mif-border-divider, #e9dccb) 0 4px,
       transparent 4px 8px
     )
-    top / 100% 1.5px no-repeat;
+    top / 100% 1px no-repeat;
 }
 
 /* 글은 버튼보다 3px 아래에 놓인다 */

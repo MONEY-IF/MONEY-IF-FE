@@ -47,7 +47,7 @@ function GrowthDetail({
           <img src={heart} alt="경험치" />
           <strong>{experience.toLocaleString('ko-KR')}</strong>
           <span>
-            {next ? `${next.name}까지 ${left(next.from)}` : '다 자랐어!'}
+            {next ? `${next.name}까지 경험치 ${left(next.from)}` : '다 자랐어!'}
           </span>
         </p>
         <div

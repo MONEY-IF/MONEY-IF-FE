@@ -35,7 +35,7 @@ function Frame({
 }) {
   const moa = moaImages[`../src/assets/moa-still/growth-${stage}.png`]
   return (
-    <div className={guide ? 'frame frame--green' : 'frame'}>
+    <div className={guide ? 'frame frame--green' : 'frame frame--growth'}>
       <header>
         <svg width="10" height="18" viewBox="0 0 10 18" fill="none">
           <path
@@ -48,7 +48,9 @@ function Frame({
         </svg>
         <h1>{guide ? '미션' : '모아 성장'}</h1>
         <p>
-          {guide ? '모아와 친해지는 첫걸음이야' : '저축한 만큼 무럭무럭 자라'}
+          {guide
+            ? '모아와 친해지는 첫걸음이야'
+            : '저축을 기록하고 경험치를 모으면\n모아가 무럭무럭 자라'}
         </p>
         {moa && <img src={moa} width={LEVELS[stage].width} alt="" />}
         <strong>{guide ? '시작 가이드' : LEVELS[stage].sign}</strong>
