@@ -3,6 +3,9 @@
   gap: 18px;
   font-family: 'IBM Plex Sans KR', sans-serif;
 }
+.common-dialog--sheet.savings-record-dialog .common-dialog__content {
+  padding-bottom: max(40px, env(safe-area-inset-bottom));
+}
 .savings-record__quick {
   display: flex;
   gap: 8px;
@@ -12,14 +15,18 @@
   min-width: 0;
   height: 48px;
   padding: 0 4px;
-  border: 1.5px solid #d9c3ac;
+  border: 0;
   border-radius: 24px;
-  background: #fff;
+  background: #f5e8da;
   color: #4a3024;
   font:
     600 14px 'IBM Plex Sans KR',
     sans-serif;
   cursor: pointer;
+}
+.savings-record__quick button.is-recent {
+  background: #77573f;
+  color: #fff;
 }
 .savings-record__quick button:last-child {
   flex: 1.3;
@@ -32,6 +39,8 @@
   cursor: default;
 }
 .savings-record__progress {
+  box-sizing: border-box;
+  min-height: 110px;
   padding: 18px;
   border-radius: 26px;
   background: #fff;
@@ -72,7 +81,7 @@
   border-radius: inherit;
 }
 .savings-record__track .savings-record__projected {
-  background: #ffc893;
+  background: #ffd9a0;
 }
 .savings-record__track .savings-record__current {
   background: #f5913e;
@@ -90,7 +99,7 @@
   border: 0;
   border-radius: 26px;
   background: #f5913e;
-  color: #4a3024;
+  color: #fff;
   font:
     18px Jua,
     sans-serif;
@@ -104,11 +113,20 @@
     border-radius: 32px;
     background: #fffaf1;
   }
+  .common-dialog--sheet.savings-record-dialog .common-dialog__content {
+    padding-bottom: 24px;
+  }
   .savings-record__quick button {
     height: 42px;
   }
   .savings-record__submit {
     height: 48px;
+  }
+  .savings-record__submit:not(:disabled):hover {
+    background: #df8438;
+  }
+  .savings-record__submit:not(:disabled):active {
+    background: #e5701e;
   }
 }
 .savings-record__submit:disabled {

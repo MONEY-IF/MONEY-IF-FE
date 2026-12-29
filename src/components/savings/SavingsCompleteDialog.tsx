@@ -79,7 +79,7 @@ export default function SavingsCompleteDialog({
               <img
                 src={acornMarker}
                 alt=""
-                style={{ left: `${Math.min(percent, 100)}%` }}
+                style={{ left: `clamp(15px, ${percent}%, 100% - 8px)` }}
               />
             </div>
             <strong>{percent}%</strong>

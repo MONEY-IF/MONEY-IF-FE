@@ -35,6 +35,7 @@ export default function SavingsRecordDialog({
   const range = savingsDateRange(periodStartDate, periodEndDate, today)
   const [amount, setAmount] = useState(initialAmount)
   const [date, setDate] = useState(initialDate)
+  const [lastQuickAmount, setLastQuickAmount] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const numericAmount = Number(amount)
@@ -75,7 +76,10 @@ export default function SavingsRecordDialog({
       <div className="savings-record">
         <AmountDateInput
           amount={amount}
-          onAmountChange={setAmount}
+          onAmountChange={(value) => {
+            setLastQuickAmount(null)
+            setAmount(value)
+          }}
           date={date}
           onDateChange={setDate}
           minDate={range?.min}
@@ -88,10 +92,14 @@ export default function SavingsRecordDialog({
             <button
               key={value}
               type="button"
+              className={lastQuickAmount === value ? 'is-recent' : undefined}
               disabled={saving}
               onClick={() => {
                 const next = (validAmount ? numericAmount : 0) + value
-                if (Number.isSafeInteger(next)) setAmount(String(next))
+                if (Number.isSafeInteger(next)) {
+                  setAmount(String(next))
+                  setLastQuickAmount(value)
+                }
               }}
             >
               +{value / 10000}만
@@ -100,10 +108,11 @@ export default function SavingsRecordDialog({
           <button
             type="button"
             disabled={saving || !goalAmount || savedAmount >= goalAmount}
-            onClick={() =>
-              goalAmount &&
-              setAmount(String(Math.max(0, goalAmount - savedAmount)))
-            }
+            onClick={() => {
+              setLastQuickAmount(null)
+              if (goalAmount)
+                setAmount(String(Math.max(0, goalAmount - savedAmount)))
+            }}
           >
             목표 채우기
           </button>
@@ -111,7 +120,7 @@ export default function SavingsRecordDialog({
         {progress !== null && (
           <div className="savings-record__progress">
             <div>
-              <span>기록하면 이번 달</span>
+              <span>{validAmount ? '기록하면 이번 달' : '이번 달'}</span>
               <strong>{progress}%</strong>
             </div>
             <div
@@ -135,7 +144,7 @@ export default function SavingsRecordDialog({
               <img
                 src={acornMarker}
                 alt=""
-                style={{ left: `${Math.min(progress, 100)}%` }}
+                style={{ left: `clamp(15px, ${progress}%, 100% - 8px)` }}
               />
             </div>
           </div>

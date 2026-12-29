@@ -4,15 +4,17 @@
   color: #7a5f50;
 }
 .savings-complete p {
-  margin: 0 0 22px;
+  margin: 0 0 12px;
   font-size: 14px;
+  line-height: 14px;
   font-weight: 600;
 }
 .savings-complete__progress {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 0 0 22px;
+  height: 30px;
+  margin: 0 0 18px;
 }
 .savings-complete__progress strong {
   color: #b04a0a;
@@ -38,8 +40,12 @@
   transform: translateX(-50%);
 }
 .savings-complete__reward {
-  margin-bottom: 24px;
-  padding: 15px;
+  box-sizing: border-box;
+  display: grid;
+  min-height: 50px;
+  place-items: center;
+  margin-bottom: 26px;
+  padding: 8px;
   border-radius: 18px;
   background: #fbf4ec;
   color: #b04a0a;
@@ -59,6 +65,7 @@
 }
 .savings-complete__undo {
   min-height: 44px;
+  margin-top: 6px;
   padding: 8px;
   border: 0;
   background: transparent;
@@ -74,11 +81,26 @@
   line-height: 28px;
   margin-bottom: 14px;
 }
+.savings-complete-dialog .common-dialog__content {
+  padding: 36px 30px 14px;
+}
 .savings-complete__confetti {
   position: absolute;
   top: 0;
   left: 0;
-  width: 100%;
+  max-width: 100%;
   height: 90px;
   pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .savings-complete__confirm {
+    height: 48px;
+  }
+  .savings-complete__confirm:not(:disabled):hover {
+    background: #664833;
+  }
+  .savings-complete__confirm:not(:disabled):active {
+    background: #4a3024;
+  }
 }
