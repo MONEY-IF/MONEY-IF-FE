@@ -8,7 +8,6 @@ import GraphSheet from './GraphSheet'
 import type { Verdict } from './judgeMock'
 import { moaImage } from './moaImages'
 import Stamp from './Stamp'
-import ValuesSheet from './ValuesSheet'
 
 const LEVELS = {
   safe: { name: '안전', line: '저축 그대로 지키면서 살 수 있어!' },
@@ -48,12 +47,17 @@ function Face({ level }: { level: Verdict['level'] }) {
 type ResultStepProps = {
   verdict: Verdict
   onOpenOthers: () => void
+  onDecide: () => void
 }
 
 /** 3-6 판정 결과. 네 가지 판정은 색과 글만 다르다 */
-export default function ResultStep({ verdict, onOpenOthers }: ResultStepProps) {
+export default function ResultStep({
+  verdict,
+  onOpenOthers,
+  onDecide,
+}: ResultStepProps) {
   const { level, item, amount, available } = verdict
-  const [sheet, setSheet] = useState<'graph' | 'values' | null>(null)
+  const [graphOpen, setGraphOpen] = useState(false)
   const gap = available - amount
 
   return (
@@ -103,7 +107,7 @@ export default function ResultStep({ verdict, onOpenOthers }: ResultStepProps) {
           <button
             type="button"
             className="consult-receipt__graph"
-            onClick={() => setSheet('graph')}
+            onClick={() => setGraphOpen(true)}
           >
             <img src={chart} alt="" />
             판정 그래프 확인하기
@@ -112,29 +116,20 @@ export default function ResultStep({ verdict, onOpenOthers }: ResultStepProps) {
         </div>
       </section>
 
-      {/* 결정하기는 다음 작업에서 연결한다 */}
       <div className="consult-actions consult-bottom">
         {level !== 'safe' && (
           <Button variant="secondary" onClick={onOpenOthers}>
             다른 방법 보기
           </Button>
         )}
-        <Button>결정하기</Button>
+        <Button onClick={onDecide}>결정하기</Button>
       </div>
 
-      {sheet === 'graph' && (
+      {graphOpen && (
         <GraphSheet
           verdict={verdict}
-          onOpenValues={() => setSheet('values')}
-          onClose={() => setSheet(null)}
-        />
-      )}
-      {sheet === 'values' && (
-        <ValuesSheet
-          verdict={verdict}
           face={<Face level={level} />}
-          onBack={() => setSheet('graph')}
-          onClose={() => setSheet(null)}
+          onClose={() => setGraphOpen(false)}
         />
       )}
     </div>

@@ -20,7 +20,6 @@ export default function DuplicateStep({
 
   return (
     <>
-      <Bubble mine>맞아, 계산해 줘</Bubble>
       <Bubble>잠깐, 하나만 더 확인할게!</Bubble>
 
       <section className="consult-card consult-duplicate">
