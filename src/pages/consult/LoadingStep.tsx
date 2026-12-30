@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import Button from '../../components/common/Button'
 import Bubble from './Bubble'
 import { formatWon } from './formatWon'
@@ -22,6 +23,40 @@ function Check() {
   )
 }
 
+type CheckListProps = LoadingStepProps & {
+  /** 남는 돈 줄의 아이콘과 상태 */
+  icon: ReactNode
+  status: string
+}
+
+/** 계산에 쓰는 것과 남는 돈. 계산 중과 계산을 못 끝냈을 때 같이 쓴다 */
+export function CheckList({
+  balance,
+  planCount,
+  icon,
+  status,
+}: CheckListProps) {
+  return (
+    <ul>
+      <li className="consult-dash">
+        <Check />
+        <b>통장 잔액</b>
+        <span>{formatWon(balance)}</span>
+      </li>
+      <li className="consult-dash">
+        <Check />
+        <b>계산에 쓰는 일정</b>
+        <span>{planCount}개</span>
+      </li>
+      <li className="consult-dash">
+        {icon}
+        <b>남는 돈</b>
+        <span>{status}</span>
+      </li>
+    </ul>
+  )
+}
+
 /** 계산 중 */
 export default function LoadingStep({ balance, planCount }: LoadingStepProps) {
   return (
@@ -35,23 +70,12 @@ export default function LoadingStep({ balance, planCount }: LoadingStepProps) {
           <i />
           <i />
         </div>
-        <ul>
-          <li className="consult-dash">
-            <Check />
-            <b>통장 잔액</b>
-            <span>{formatWon(balance)}</span>
-          </li>
-          <li className="consult-dash">
-            <Check />
-            <b>계산에 쓰는 일정</b>
-            <span>{planCount}개</span>
-          </li>
-          <li className="consult-dash">
-            <i className="consult-loading__spinner" />
-            <b>남는 돈</b>
-            <span>계산하는 중</span>
-          </li>
-        </ul>
+        <CheckList
+          balance={balance}
+          planCount={planCount}
+          icon={<i className="consult-loading__spinner" />}
+          status="계산하는 중"
+        />
       </div>
       <div className="consult-actions consult-bottom">
         <Button disabled>계산하는 중</Button>

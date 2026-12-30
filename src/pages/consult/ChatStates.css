@@ -1,0 +1,109 @@
+/* 상담 중에 나오는 상태. 색과 말풍선은 ConsultPage.css의 것을 쓴다 */
+
+/* ---------- 30분 안에 다시 왔을 때 ---------- */
+.consult-resume {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 4px 0 18px;
+  font: var(--mif-body-14-medium);
+  color: var(--mif-text-sub);
+  background: var(--mif-bg-track);
+  border-radius: var(--mif-radius-full);
+}
+
+.consult-resume button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 15px;
+  font: var(--mif-label-14);
+  letter-spacing: 0;
+  color: var(--mif-text-default);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--mif-radius-full);
+}
+
+/* ---------- 모아가 답을 쓰는 중 ---------- */
+.consult-thinking {
+  display: flex;
+}
+
+.consult-thinking .consult-bubble {
+  display: flex;
+  align-items: center;
+  min-height: 45px;
+  padding-right: 28px;
+}
+
+.consult-thinking span {
+  display: flex;
+  gap: 8px;
+  margin-left: 14px;
+}
+
+.consult-thinking i {
+  width: 5px;
+  height: 5px;
+  background: var(--mif-primary-300);
+  border-radius: 50%;
+  animation: consult-thinking 1.2s infinite;
+}
+
+.consult-thinking i:nth-child(2) {
+  animation-delay: 0.4s;
+}
+
+.consult-thinking i:nth-child(3) {
+  animation-delay: 0.8s;
+}
+
+@keyframes consult-thinking {
+  0%,
+  33% {
+    background: var(--mif-primary-600);
+    transform: scale(1.7);
+  }
+
+  50%,
+  100% {
+    background: var(--mif-primary-300);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .consult-thinking i {
+    animation: none;
+  }
+}
+
+/* ---------- 밤 12시가 지났을 때, 계산을 끝내지 못했을 때 ---------- */
+.consult-day,
+.consult-failed__say {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.consult-day p:first-child {
+  margin: 0;
+  font: var(--mif-body-14-medium);
+  color: var(--mif-text-sub);
+  text-align: center;
+}
+
+.consult-loading.consult-failed {
+  padding: 7px 22px;
+}
+
+.consult-loading.consult-failed li:first-child {
+  background: none;
+}
+
+.consult-loading.consult-failed li:last-child span {
+  color: var(--mif-text-danger);
+}
