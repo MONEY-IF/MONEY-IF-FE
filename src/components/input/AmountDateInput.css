@@ -31,7 +31,7 @@
   flex: 1;
   min-width: 0;
   padding: 0 18px;
-  color: #b04a0a;
+  color: var(--mif-text-accent, #b04a0a);
   font:
     700 32px/1 'IBM Plex Sans KR',
     sans-serif;
