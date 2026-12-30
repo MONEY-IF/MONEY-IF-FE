@@ -70,6 +70,36 @@
   color: var(--screen-sub);
 }
 
+/* 뒤로 버튼이 있으면 제목을 작게 하고 오른쪽으로 민다 */
+.screen__header[data-back] {
+  padding-left: 54px;
+}
+
+.screen__header[data-back] .screen__title {
+  padding-top: 3px;
+  font-size: 24px;
+  line-height: 34px;
+}
+
+.back-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+.screen__header .back-button {
+  position: absolute;
+  top: 54px;
+  left: 9px;
+}
+
 /* 모아가 본문 패널 위로 살짝 걸친다 */
 .screen__mascot {
   position: absolute;
@@ -86,4 +116,27 @@
   background: linear-gradient(#fff, #efe7e2 575px);
   border-radius: 36px 36px 0 0;
   box-shadow: 0 -3px 10px var(--screen-glow);
+}
+
+/*
+ * 제목과 모아는 고정하고 본문만 스크롤한다.
+ * 휴대폰을 가로로 눕히면 본문 볼 자리가 너무 좁아서 페이지 전체가 스크롤된다.
+ */
+@media (min-height: 500px), (orientation: portrait) {
+  .screen {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  .screen__header {
+    flex: none;
+  }
+
+  .screen__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }
