@@ -34,6 +34,11 @@
   --talk-space: calc(var(--screen-top) + 40px + var(--talk-height));
 }
 
+/* 말풍선이 없으면 그 자리도 모아가 쓴다 */
+.room-screen.room-screen--quiet {
+  --talk-height: 0px;
+}
+
 /* 남는 높이를 방이 다 쓴다. 모아가 절반까지 작아져도 모자라면 스크롤한다 */
 .room-screen__scene {
   position: relative;
@@ -62,6 +67,14 @@
   height: calc(844 * var(--u));
 }
 
+/* 벽이 낮아서 창문이 진행 단계에 닿으면 창문과 액자를 숨긴다 */
+@container (min-aspect-ratio: 81 / 100) {
+  .room-screen .room__window-curtain,
+  .room-screen .room__frame {
+    display: none;
+  }
+}
+
 /* 다 보일 때는 홈과 같은 자리(77, 383)와 크기(251.5). 작아질 때는 발밑을 중심으로 줄어든다 */
 .room-screen__moa {
   position: absolute;
@@ -84,7 +97,7 @@
   position: relative;
   padding: var(--sheet-top) 24px var(--sheet-bottom);
   border-radius: var(--mif-radius-sheet) var(--mif-radius-sheet) 0 0;
-  background: linear-gradient(var(--mif-bg-surface), #efe7e2 411px);
+  background: linear-gradient(var(--mif-bg-surface), #efe7e2 86%);
 }
 
 .room-screen__title {

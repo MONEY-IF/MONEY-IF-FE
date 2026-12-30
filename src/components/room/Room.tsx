@@ -33,6 +33,7 @@ function Room({ items, className = '' }: RoomProps) {
         return (
           <img
             key={name}
+            className={`room__${name}`}
             src={src}
             alt=""
             style={{
