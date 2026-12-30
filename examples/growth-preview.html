@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>성장 단계 · 시작 가이드 미리보기</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Jua&display=swap"
+    />
+    <style>
+      body {
+        margin: 0;
+        color: #4a3024;
+        font:
+          500 16px/24px 'IBM Plex Sans KR',
+          sans-serif;
+      }
+
+      /* 바깥: 상태를 고르는 칸과 휴대폰 화면 */
+      .preview {
+        display: flex;
+        gap: 32px;
+        justify-content: center;
+        box-sizing: border-box;
+        height: 100vh;
+        padding: 24px;
+        overflow: hidden;
+        background: #f6eadd;
+      }
+
+      .preview nav {
+        display: grid;
+        gap: 8px;
+        align-content: start;
+        flex: none;
+        width: 260px;
+      }
+
+      .preview h1 {
+        margin: 0 0 8px;
+        font:
+          400 24px/28px Jua,
+          sans-serif;
+      }
+
+      .preview nav button {
+        height: 44px;
+        border: 0;
+        border-radius: 22px;
+        background: #fff;
+        color: inherit;
+        font:
+          600 16px/16px 'IBM Plex Sans KR',
+          sans-serif;
+        cursor: pointer;
+      }
+
+      .preview nav button[aria-pressed='true'] {
+        background: #77573f;
+        color: #fff;
+      }
+
+      .preview iframe {
+        flex: none;
+        width: 390px;
+        height: min(844px, 100%);
+        border: 0;
+        border-radius: 32px;
+      }
+
+      /* 안쪽: 화면 틀 흉내. Screen에 뒤로 가기가 들어오면 그걸로 바꾼다 */
+      .frame {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        background: repeating-linear-gradient(
+          90deg,
+          #e3f1fb 0 54px,
+          #c3deee 54px 56px,
+          #d8eaf7 56px 110px,
+          #c3deee 110px 112px
+        );
+      }
+
+      .frame--green {
+        background: repeating-linear-gradient(
+          90deg,
+          #e6f1e2 0 54px,
+          #c6dcc0 54px 56px,
+          #dbead6 56px 110px,
+          #c6dcc0 110px 112px
+        );
+      }
+
+      .frame header {
+        position: relative;
+        z-index: 1;
+        flex: none;
+        height: 148px;
+      }
+
+      .frame header > * {
+        position: absolute;
+        margin: 0;
+      }
+
+      .frame header svg {
+        top: 67px;
+        left: 27px;
+      }
+
+      .frame h1 {
+        top: 66px;
+        left: 54px;
+        font:
+          400 24px/24px Jua,
+          sans-serif;
+      }
+
+      .frame header p {
+        top: 98px;
+        left: 54px;
+        color: #7a5f50;
+        font-size: 14px;
+        line-height: 14px;
+        letter-spacing: -0.02em;
+      }
+
+      /* 부제가 두 줄이라 뒤로 가기와 제목이 조금 위에 있다 */
+      .frame--growth header svg {
+        top: 53px;
+      }
+
+      .frame--growth h1 {
+        top: 52px;
+      }
+
+      .frame--growth header p {
+        top: 82px;
+        line-height: 18px;
+        white-space: pre-line;
+      }
+
+      .frame header img {
+        right: 32px;
+        bottom: -1px;
+      }
+
+      .frame header strong {
+        bottom: -20px;
+        left: 24px;
+        padding: 10px 16px 6px;
+        border: 2px solid #8b5e3c;
+        border-radius: 12px;
+        background: #9a6440;
+        color: #fffaf1;
+        font:
+          400 18px/18px Jua,
+          sans-serif;
+      }
+
+      .frame main {
+        flex: 1;
+        padding: 46px 24px 40px;
+        overflow-y: auto;
+        scrollbar-width: none;
+        border-radius: 36px 36px 0 0;
+        background: linear-gradient(#fff, #efe7e2 575px);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/examples/growth-preview.tsx"></script>
+  </body>
+</html>

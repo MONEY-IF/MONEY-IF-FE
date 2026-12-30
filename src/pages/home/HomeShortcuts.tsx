@@ -4,14 +4,21 @@ import bell from '../../assets/home/bell.svg'
 import calendar from '../../assets/home/calendar.svg'
 import letter from '../../assets/home/letter.svg'
 import mission from '../../assets/home/mission.svg'
-import type { HomeNews } from './homeMock'
+import type { HomeNews, SavingDay } from './homeMock'
 import './HomeShortcuts.css'
 
-/** 저축일까지 남은 날. 3 → D-3, 0 → 오늘, -1 → D+1 */
-function dDay(days: number) {
-  if (days === 0) return { text: '오늘', label: '저축일, 오늘' }
-  if (days > 0) return { text: `D-${days}`, label: `저축일, ${days}일 남음` }
-  return { text: `D+${-days}`, label: `저축일, ${-days}일 지남` }
+/** 달력에 쓸 글자(text)와 화면을 읽어주는 기능에 들려줄 말(label) */
+function dDay({ status, daysLeft }: SavingDay) {
+  switch (status) {
+    case 'COUNTDOWN':
+      return { text: `D-${daysLeft}`, label: `저축일, ${daysLeft}일 남음` }
+    case 'TODAY':
+      return { text: '오늘', label: '저축일, 오늘' }
+    case 'COMPLETED':
+      return { text: '완료', label: '저축일, 이번 달 저축 완료' }
+    case 'HIDDEN':
+      return { text: '', label: '저축일' }
+  }
 }
 
 type ShortcutProps = {
@@ -60,7 +67,7 @@ type HomeShortcutsProps = HomeNews & {
 /** 홈 오른쪽의 바로가기. 저축일은 저축 목표가 있을 때만, 미션은 할 미션이 있을 때만 보인다 */
 function HomeShortcuts({
   hasNewNotification,
-  daysUntilSaving,
+  savingDay,
   hasNewLetter,
   hasMission,
   onOpenNotifications,
@@ -68,7 +75,7 @@ function HomeShortcuts({
   onOpenLetters,
   onOpenMissions,
 }: HomeShortcutsProps) {
-  const savingDay = daysUntilSaving === null ? null : dDay(daysUntilSaving)
+  const day = savingDay && dDay(savingDay)
 
   return (
     <div className="home-shortcuts">
@@ -78,14 +85,14 @@ function HomeShortcuts({
         alert={hasNewNotification}
         onClick={onOpenNotifications}
       />
-      {savingDay && (
+      {day && (
         <Shortcut
           icon={calendar}
           name="저축일"
-          label={savingDay.label}
+          label={day.label}
           onClick={onOpenSavingDay}
         >
-          <span className="home-shortcut__d-day">{savingDay.text}</span>
+          <span className="home-shortcut__d-day">{day.text}</span>
         </Shortcut>
       )}
       <Shortcut

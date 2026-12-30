@@ -22,7 +22,11 @@ const NOTICES: Record<
     detail: '다시 연결되면 눌러 줘',
     line: '와이파이나 데이터를\n확인해 줄래?',
   },
-  server: { title: '우리 쪽에 문제가 생겼어' },
+  server: {
+    title: '우리 쪽에 문제가 생겼어',
+    detail: '잠시 후에 다시 시도해 줘',
+    line: '얼른 고쳐볼게,\n조금만 기다려 줘!',
+  },
 }
 
 // 글꼴은 화면에 나온 글자만 그때그때 받아온다. 인터넷이 끊긴 뒤에는 받을 수 없으니
@@ -31,7 +35,7 @@ const { offline, server } = NOTICES
 document.fonts.load('24px Jua', `${offline.title}${server.title}다시 시도`)
 document.fonts.load(
   "600 14px 'IBM Plex Sans KR'",
-  `${offline.detail}${offline.line}`,
+  `${offline.detail}${offline.line}${server.detail}${server.line}`,
 )
 
 type HomeNoticeProps = {

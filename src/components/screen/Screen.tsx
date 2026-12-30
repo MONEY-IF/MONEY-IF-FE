@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import './Screen.css'
 
-export type ScreenTheme = 'purple' | 'blue' | 'green' | 'pink'
+export type ScreenTheme = 'yellow' | 'purple' | 'blue' | 'green' | 'pink'
 
 type ScreenProps = {
   /** 벽지 색. 홈과 소비 상담이 같이 쓴다 */

@@ -2,17 +2,15 @@
 
 /** 이번 달 저축 목표. 금액은 원 단위이고, 계산은 모두 서버가 한다 */
 export type SavingGoal = {
-  month: number
   goal: number
   saved: number
   /** 목표까지 남은 금액. 다 모았으면 0 */
   remaining: number
-  /** 지킴률(%). 목표를 넘으면 100보다 커진다 */
+  /** 지킴률(%). 33.33처럼 소수로 올 수 있다 */
   percent: number
 }
 
 export const mockSavingGoal: SavingGoal = {
-  month: 11,
   goal: 300_000,
   saved: 180_000,
   remaining: 120_000,
@@ -36,18 +34,27 @@ export const mockMoaGrowth: MoaGrowth = {
   condition: 'healthy',
 }
 
+/**
+ * 다음 저축일. 저축일이 지나면 서버가 바로 다음 저축일로 넘겨줘서 지난 날은 없다.
+ * COUNTDOWN 며칠 남음 / TODAY 오늘 / COMPLETED 목표를 다 채움 / HIDDEN 쉬는 기간
+ */
+export type SavingDay = {
+  status: 'COUNTDOWN' | 'TODAY' | 'COMPLETED' | 'HIDDEN'
+  daysLeft: number
+}
+
 /** 홈 오른쪽 바로가기에 보여줄 소식 */
 export type HomeNews = {
   hasNewNotification: boolean
-  /** 저축일까지 남은 날. 지났으면 음수, 저축 목표가 없으면 null */
-  daysUntilSaving: number | null
+  /** 저축 목표가 없으면 null */
+  savingDay: SavingDay | null
   hasNewLetter: boolean
   hasMission: boolean
 }
 
 export const mockHomeNews: HomeNews = {
   hasNewNotification: true,
-  daysUntilSaving: 3,
+  savingDay: { status: 'COUNTDOWN', daysLeft: 3 },
   hasNewLetter: true,
   hasMission: false,
 }
@@ -84,7 +91,7 @@ export const mockHome: HomeData = {
 
 /** 가입하고 처음 들어온 홈 */
 export const mockFirstHome: HomeData = {
-  goal: { month: 11, goal: 190_000, saved: 0, remaining: 190_000, percent: 0 },
+  goal: { goal: 300_000, saved: 0, remaining: 300_000, percent: 0 },
   counters: { acorns: 0, experience: 0 },
   growth: { stage: 'baby', percent: 0, condition: 'healthy' },
   news: { ...mockHomeNews, hasNewNotification: false, hasNewLetter: false },
@@ -96,6 +103,6 @@ export const mockFirstHome: HomeData = {
 export const mockNoGoalHome: HomeData = {
   ...mockFirstHome,
   goal: null,
-  news: { ...mockFirstHome.news, daysUntilSaving: null },
+  news: { ...mockFirstHome.news, savingDay: null },
   startGuide: null,
 }

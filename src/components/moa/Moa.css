@@ -1,0 +1,8 @@
+/* 모아가 그려지는 칸. 엔진이 이 안에 캔버스 3장을 겹쳐 넣는다 */
+.moa {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1420 / 1600;
+  overflow: hidden;
+  user-select: none;
+}
