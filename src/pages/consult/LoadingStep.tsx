@@ -65,11 +65,6 @@ export default function LoadingStep({ balance, planCount }: LoadingStepProps) {
         <Bubble>계산하고 있어, 잠깐만!</Bubble>
       </div>
       <div className="consult-card consult-loading">
-        <div className="consult-loading__dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
         <CheckList
           balance={balance}
           planCount={planCount}
