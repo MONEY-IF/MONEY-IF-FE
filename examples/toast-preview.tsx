@@ -22,6 +22,7 @@ const ACTIONS = {
     toast.done(
       '아주 긴 문구가 들어와도 화면 밖으로 넘치지 않고 줄이 바뀌는지 확인하는 토스트예요',
     ),
+  '도토리 0개': () => toast.reward(0, '목표 25% 달성'),
   '10초 동안': () => toast.reward(20, '목표 25% 달성', { duration: 10_000 }),
 }
 
@@ -36,6 +37,12 @@ const SIZES = [
 /** 안쪽: 토스트가 뜨는 화면 */
 function ToastScreen() {
   const navHidden = location.search.includes('nohome')
+  const dialog = useRef<HTMLDialogElement>(null)
+  const kind = new URLSearchParams(location.search).get('dialog')
+
+  useEffect(() => {
+    if (!dialog.current?.open) dialog.current?.showModal()
+  }, [])
 
   useEffect(() => {
     const run = (e: MessageEvent<Action>) => {
@@ -50,6 +57,13 @@ function ToastScreen() {
       {/* 시안처럼 상담 안내 말풍선이 없는 홈 */}
       {!navHidden && (
         <HomePage data={{ ...mockHome, canConsult: false }} onOpen={() => {}} />
+      )}
+      {/* 공통 팝업(#26)이 병합되기 전까지 쓰는 가짜 창 */}
+      {kind && (
+        <dialog ref={dialog} className={`fake-dialog fake-dialog--${kind}`}>
+          <h2>{kind === 'sheet' ? '저축 기록하기' : '이 소파를 살까?'}</h2>
+          <button onClick={() => dialog.current?.close()}>창 닫기</button>
+        </dialog>
       )}
       <Toaster navHidden={navHidden} />
     </>
@@ -77,6 +91,7 @@ function Controls() {
   const frame = useRef<HTMLIFrameElement>(null)
   const [size, setSize] = useState(0)
   const [navHidden, setNavHidden] = useState(false)
+  const [dialog, setDialog] = useState('')
   const [, width, height] = SIZES[size]
   const [, redraw] = useReducer((n: number) => n + 1, 0)
   const { frameHeight, scale } = fitScreen(width, height)
@@ -90,7 +105,10 @@ function Controls() {
     <main className="preview">
       <div className="preview__panel">
         <h1>토스트 미리보기</h1>
-        <p>버튼을 누르고 오른쪽 화면의 맨 아래를 보세요.</p>
+        <p>
+          버튼을 누르고 오른쪽 화면을 보세요. 창이 열려 있으면 실패 토스트의
+          자리가 바뀌어요.
+        </p>
         <div>
           {(Object.keys(ACTIONS) as Action[]).map((name) => (
             <button
@@ -124,12 +142,20 @@ function Controls() {
           />{' '}
           메뉴 없는 화면
         </label>
+        <label>
+          열린 창{' '}
+          <select value={dialog} onChange={(e) => setDialog(e.target.value)}>
+            <option value="">없음</option>
+            <option value="sheet">아래에서 올라온 창</option>
+            <option value="popup">가운데 팝업</option>
+          </select>
+        </label>
       </div>
       <div style={{ width: width * scale, height: frameHeight * scale }}>
         <iframe
           ref={frame}
           title="토스트가 뜨는 화면"
-          src={`?screen${navHidden ? '&nohome' : ''}`}
+          src={`?screen${navHidden ? '&nohome' : ''}${dialog && `&dialog=${dialog}`}`}
           width={width}
           height={frameHeight}
           style={{ transform: `scale(${scale})` }}

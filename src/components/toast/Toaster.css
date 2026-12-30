@@ -5,6 +5,7 @@
 /* 토스트를 띄우는 자리. 화면을 가로질러 놓고, 토스트는 가운데에 둔다 */
 .toaster {
   position: fixed;
+  top: auto;
   right: 0;
   /* 모바일: 하단 메뉴(90px + 홈 바 높이) 바로 위 */
   bottom: calc(
@@ -16,7 +17,14 @@
   display: flex;
   justify-content: center;
   box-sizing: border-box;
+  /* popover에 브라우저가 넣는 모양(테두리, 바탕, 크기)을 지운다 */
+  width: auto;
+  height: auto;
+  margin: 0;
   padding: 0 var(--mif-space-24);
+  overflow: visible;
+  border: 0;
+  background: none;
   /* 토스트는 누를 수 없다. 뒤의 화면이 그대로 눌린다 */
   pointer-events: none;
 }
@@ -24,6 +32,25 @@
 /* 하단 메뉴가 없는 화면: 휴대폰 홈 바 위 */
 .toaster--no-nav {
   bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+/* 가운데 팝업이 열려 있을 때의 실패 토스트: 팝업 아래 */
+.toaster--over-popup {
+  bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+}
+
+/* 아래에서 올라온 창이 열려 있을 때의 실패 토스트: 화면 위쪽 (시안은 상태 표시줄 44px 아래 8px) */
+.toaster--over-sheet {
+  --toast-shift: -8px;
+
+  top: max(16px, 8px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+}
+
+/* 뒤의 창 글자가 비치지 않게 바탕을 꽉 채운다 */
+.toaster--over-popup .toast,
+.toaster--over-sheet .toast {
+  background: var(--mif-sand-50);
 }
 
 .toast {
@@ -79,14 +106,14 @@
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(var(--toast-shift, 8px));
   }
 }
 
 @keyframes toast-out {
   to {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(var(--toast-shift, 8px));
   }
 }
 
@@ -114,6 +141,16 @@
   }
 
   .toaster--no-nav {
+    left: 0;
+  }
+
+  /* 창이 화면 가운데에 떠서 토스트도 화면 전체의 가운데 아래에 둔다 */
+  .toaster--over-popup,
+  .toaster--over-sheet {
+    --toast-shift: 8px;
+
+    top: auto;
+    bottom: 34px;
     left: 0;
   }
 }

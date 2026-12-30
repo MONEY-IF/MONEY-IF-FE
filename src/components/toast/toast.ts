@@ -50,8 +50,12 @@ function push(kind: ToastKind, message: string, options?: ToastOptions) {
 }
 
 export const toast = {
-  /** 보상 토스트. 「도토리 +개수 · 이유」 형태로 만든다. 예: toast.reward(20, '목표 25% 달성') */
+  /**
+   * 보상 토스트. 「도토리 +개수 · 이유」 형태로 만든다. 예: toast.reward(20, '목표 25% 달성')
+   * 개수는 서버가 준 숫자를 그대로 넣는다. 0개면 띄우지 않는다 (PM 결정 12/30)
+   */
   reward(count: number, reason: string, options?: ToastOptions) {
+    if (count <= 0) return
     push(
       'reward',
       `도토리 +${count.toLocaleString('ko-KR')} · ${reason}`,
