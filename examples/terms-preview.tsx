@@ -6,6 +6,7 @@ import '../src/index.css'
 import Moa from '../src/components/moa/Moa'
 import SpeechBubble from '../src/components/speech-bubble/SpeechBubble'
 import TermsForm from '../src/pages/terms/TermsForm'
+import UnderAgeDialog from '../src/pages/terms/UnderAgeDialog'
 
 // 방 그림은 저장소에 없다. 파일이 없으면 벽지 색만 보인다
 const roomImages = import.meta.glob<string>('../src/assets/room/*.svg', {
@@ -26,6 +27,8 @@ const ROOM: [name: string, left: number, top: number, width: number][] = [
 const tell = (message: string) => parent.postMessage(message, location.origin)
 
 function Phone() {
+  const [underAge, setUnderAge] = useState(false)
+
   return (
     <div className="phone">
       <div className="phone__room">
@@ -48,15 +51,20 @@ function Phone() {
         <h1>약관 동의</h1>
         <TermsForm
           onOpenDetail={(id) => tell(`[보기] ${id} 전문 열기`)}
-          onSubmit={(agreement) =>
-            tell(
-              agreement.AGE_14
-                ? `가입 진행. 알림·이메일 ${agreement.NOTIFICATION ? '받음' : '안 받음'}`
-                : '만 14세가 빠져서 안내 팝업을 띄울 차례',
-            )
-          }
+          onSubmit={({ AGE_14, NOTIFICATION }) => {
+            if (AGE_14)
+              tell(
+                `가입 진행. 알림·이메일 ${NOTIFICATION ? '받음' : '안 받음'}`,
+              )
+            else setUnderAge(true)
+          }}
         />
       </main>
+      <UnderAgeDialog
+        open={underAge}
+        onRestart={() => tell('[처음으로] 첫 소개 화면으로 이동')}
+        onClose={() => setUnderAge(false)}
+      />
     </div>
   )
 }
