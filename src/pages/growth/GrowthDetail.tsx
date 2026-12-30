@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import heart from '../../assets/growth/heart.svg'
 import Button from '../../components/common/Button'
 import type { MoaGrowth } from '../home/homeMock'
+import { STAGES } from './stages'
 import './GrowthDetail.css'
 
 // 모아 그림은 저장소에 없다 (src/assets/moa-still/.gitignore). 파일이 없으면 메달만 보인다
@@ -9,14 +10,6 @@ const moaImages = import.meta.glob<string>(
   '../../assets/moa-still/growth-*.png',
   { eager: true, import: 'default' },
 )
-
-/** 단계마다 필요한 경험치 (정책 4-06) */
-const STAGES: { id: MoaGrowth['stage']; name: string; from: number }[] = [
-  { id: 'baby', name: '아기 모아', from: 0 },
-  { id: 'kid', name: '꼬마 모아', from: 100 },
-  { id: 'teen', name: '청소년 모아', from: 300 },
-  { id: 'adult', name: '어른 모아', from: 600 },
-]
 
 type GrowthDetailProps = {
   /** 지금 성장 단계 */
@@ -38,14 +31,17 @@ function GrowthDetail({
 }: GrowthDetailProps) {
   const current = STAGES.findIndex(({ id }) => id === stage)
   const next = STAGES[current + 1]
-  const left = (from: number) => (from - experience).toLocaleString('ko-KR')
+  // 서버는 150.50처럼 소수로 줄 수 있고, 화면에는 소수점 아래를 버려서 보여준다
+  const shownExperience = Math.floor(experience)
+  const left = (from: number) =>
+    (from - shownExperience).toLocaleString('ko-KR')
 
   return (
     <div className="growth">
       <section className="growth__now" aria-label="지금 경험치">
         <p className="growth__experience">
           <img src={heart} alt="경험치" />
-          <strong>{experience.toLocaleString('ko-KR')}</strong>
+          <strong>{shownExperience.toLocaleString('ko-KR')}</strong>
           <span>
             {next ? `${next.name}까지 경험치 ${left(next.from)}` : '다 자랐어!'}
           </span>
@@ -53,7 +49,9 @@ function GrowthDetail({
         <div
           className="growth__bar"
           role="img"
-          aria-label={next ? `${next.name}까지 ${percent}%` : '성장 완료'}
+          aria-label={
+            next ? `${next.name}까지 ${Math.floor(percent)}%` : '성장 완료'
+          }
           style={{ '--growth-percent': `${percent}%` } as CSSProperties}
         />
       </section>
