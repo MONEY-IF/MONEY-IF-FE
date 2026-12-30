@@ -1,0 +1,257 @@
+/*
+ * 공통 디자인 변수. 기준: Figma "2.0 디자인 시스템" (이름과 값이 Figma 변수와 같다)
+ * 디자인이 바뀌면 화면 파일이 아니라 여기만 고친다.
+ *
+ * 쓰는 법
+ *   color: var(--mif-text-accent);
+ *   font: var(--mif-title-18);            크기, 굵기, 행간, 글꼴이 한 번에 들어간다
+ *   box-shadow: var(--mif-elevation-card);
+ *
+ * 색은 "역할별 색"에서 고른다. "원본 색"은 역할별 색에 맞는 이름이 없을 때만 쓴다.
+ */
+:root {
+  /* ── 원본 색 ── */
+  --mif-primary-50: #fff6e6; /* 꾸미기 서랍 바탕 */
+  --mif-primary-100: #fdebd2; /* 꾸미기 보조 버튼 */
+  --mif-primary-200: #fee2b8;
+  --mif-primary-300: #ffd9a0;
+  --mif-primary-400: #ff9138;
+  --mif-primary-500: #f5913e; /* 대표색 */
+  --mif-primary-550: #df8438; /* 연필 버튼 테두리, 고른 카드 테두리 */
+  --mif-primary-600: #e5701e;
+  --mif-primary-700: #b04a0a;
+  --mif-primary-900: #9a4a0e;
+
+  --mif-secondary-50: #f8f4ff; /* 보라 목록 바탕 */
+  --mif-secondary-100: #ebe2fd;
+  --mif-secondary-200: #dccff8;
+  --mif-secondary-300: #c2b0f0;
+  --mif-secondary-400: #a893e8;
+  --mif-secondary-500: #9b83e0; /* 대표색 */
+  --mif-secondary-550: #7d62cd; /* 보라 테두리, 고른 카드 테두리 */
+  --mif-secondary-600: #6a4fc4;
+  --mif-secondary-700: #5b41b0;
+  --mif-secondary-900: #48318f;
+
+  --mif-brown-200: #efcfb8;
+  --mif-brown-300: #d9a577;
+  --mif-brown-350: #b98058;
+  --mif-brown-400: #9a6440;
+  --mif-brown-500: #8b6a55;
+  --mif-brown-600: #8b5e3c;
+  --mif-brown-650: #7a6555;
+  --mif-brown-700: #7a5f50;
+  --mif-brown-800: #77573f;
+  --mif-brown-850: #664833;
+  --mif-brown-900: #4a3024;
+  --mif-brown-950: #3a2418;
+
+  --mif-sand-0: #ffffff;
+  --mif-sand-50: #fffdf8;
+  --mif-sand-100: #fffaf1;
+  --mif-sand-200: #fbf4ec;
+  --mif-sand-300: #f6eadd;
+  --mif-sand-400: #f3e8dc;
+  --mif-sand-500: #e9dccb;
+  --mif-sand-600: #e6d6c5;
+  --mif-sand-650: #e3cdb8;
+  --mif-sand-700: #d9c3ac;
+  --mif-sand-800: #cbb59f;
+
+  --mif-red-100: #fdebec;
+  --mif-red-200: #fad9d5; /* 연한 지우기 버튼 */
+  --mif-red-250: #f6c7c2;
+  --mif-red-300: #f0b3ad;
+  --mif-red-400: #f26e6e;
+  --mif-red-500: #e0605a;
+  --mif-red-600: #cf4545;
+  --mif-red-700: #b93b43;
+  --mif-red-800: #a8344a;
+
+  --mif-green-100: #eef6ea;
+  --mif-green-400: #7fb765;
+  --mif-green-500: #69a84f;
+  --mif-green-700: #3f7a4a;
+
+  --mif-yellow-400: #ffd76b;
+  --mif-yellow-500: #ffc84a;
+  --mif-yellow-550: #f6be3b;
+  --mif-yellow-600: #f0a81c;
+
+  --mif-pink-300: #ff9c8c;
+  --mif-pink-400: #ee7f92;
+
+  /* ── 역할별 색 ── */
+  /* 글자 */
+  --mif-text-default: var(--mif-brown-900); /* 제목, 본문 */
+  --mif-text-sub: var(--mif-brown-700); /* 설명, 날짜, 힌트 */
+  --mif-text-disabled: var(--mif-brown-650); /* 꺼진 버튼 글 */
+  --mif-text-inverse: var(--mif-sand-0); /* 진한 버튼 위 글 */
+  --mif-text-accent: var(--mif-primary-700); /* 금액, 보상 */
+  --mif-text-accent-strong: var(--mif-primary-900); /* 오렌지 안내 글 */
+  --mif-text-purple: var(--mif-secondary-700); /* 추천, 연속 기록 */
+  --mif-text-purple-strong: var(--mif-secondary-900); /* 보라 안내 글 */
+  --mif-text-danger: var(--mif-red-800); /* 마지노선 */
+  --mif-text-success: var(--mif-green-700); /* 완료 */
+
+  /* 바탕 */
+  --mif-bg-surface: var(--mif-sand-0); /* 카드, 시트, 팝업 */
+  --mif-bg-paper: var(--mif-sand-50); /* 금액 입력칸 종이 */
+  --mif-bg-nav: var(--mif-sand-100); /* 하단 탭, 상태 표시 */
+  --mif-bg-field: var(--mif-sand-200); /* 카드 안 입력칸 */
+  --mif-bg-bubble: var(--mif-sand-300); /* 모아 말풍선, 고른 답 */
+  --mif-bg-track: var(--mif-sand-400); /* 진행 막대 바탕 */
+  --mif-bg-purple: var(--mif-secondary-100); /* 추천 칩 */
+  --mif-bg-danger: var(--mif-red-100); /* 마지노선 줄 */
+  --mif-bg-tab: var(--mif-brown-200); /* PC 수첩의 안 고른 탭 */
+
+  /* 행동 */
+  --mif-action-default: var(--mif-brown-800); /* 확인, 고른 칩 */
+  --mif-action-money: var(--mif-primary-500); /* 저축 기록하기 버튼 */
+  --mif-action-record: var(--mif-primary-500); /* 연필 버튼 */
+  --mif-action-disabled: var(--mif-sand-600); /* 꺼진 버튼 */
+
+  /* 선 */
+  --mif-border-default: var(--mif-sand-700); /* 칩 테두리 */
+  --mif-border-divider: var(--mif-sand-500); /* 구분선 */
+  --mif-border-strong: var(--mif-brown-800); /* 보조 버튼, 고른 카드 */
+  --mif-border-outline: var(--mif-brown-500); /* 아이콘, 탭, 라디오 테두리 */
+  --mif-border-wood: var(--mif-brown-600); /* 나무 간판 테두리 */
+  --mif-border-dashed: var(--mif-sand-650); /* 점선 구분 */
+  --mif-border-paper: var(--mif-brown-350); /* 종이와 나무판 테두리 */
+
+  /* 나무, 진행 막대, 상태 */
+  --mif-wood-frame: var(--mif-brown-300); /* 금액 틀, 게시판 */
+  --mif-wood-sign: var(--mif-brown-400); /* 간판, 고른 탭 */
+  --mif-message-user: var(--mif-primary-400); /* 내 말풍선 */
+  --mif-progress-saving: var(--mif-primary-500); /* 저축 막대 */
+  --mif-progress-goal: var(--mif-secondary-400); /* 따로 모으는 목표 막대 */
+  --mif-status-warning: var(--mif-yellow-400); /* 판정 경고 */
+  --mif-status-alert: var(--mif-red-400); /* 알림 느낌표 */
+  --mif-status-new: var(--mif-red-600); /* NEW 표시 */
+  --mif-overlay-dim: var(
+    --mif-brown-950
+  ); /* 팝업 뒤 어두운 막. 투명도 42%로 쓴다 */
+
+  /* 그래프 */
+  --mif-graph-before: var(--mif-sand-800); /* 안 살 때 */
+  --mif-graph-safe: var(--mif-green-500); /* 살 때, 안전 */
+  --mif-graph-warning: var(--mif-yellow-600); /* 살 때, 저축 침범 */
+  --mif-graph-danger: var(--mif-primary-600); /* 살 때, 마지노선 침범 */
+
+  /* ── 간격 ── */
+  --mif-space-4: 4px; /* 아이콘과 짧은 글 사이 */
+  --mif-space-6: 6px; /* 작은 칩 사이 */
+  --mif-space-8: 8px; /* 이름과 입력칸 사이 */
+  --mif-space-12: 12px; /* 버튼 사이, 목록 줄 사이 */
+  --mif-space-16: 16px; /* 말풍선과 카드 사이 */
+  --mif-space-20: 20px; /* 화면 좌우 여백 (대화 화면) */
+  --mif-space-24: 24px; /* 화면 좌우 여백 (시트) */
+  --mif-space-32: 32px; /* 팝업 안쪽, 큰 묶음 사이 */
+
+  /* ── 둥글기 ── */
+  --mif-radius-note: 10px; /* 알림 메모지 */
+  --mif-radius-sign: 12px; /* 나무 간판 */
+  --mif-radius-field: 14px; /* 입력칸, 안내 줄 */
+  --mif-radius-info: 18px; /* 팝업 안 정보 상자 */
+  --mif-radius-item: 20px; /* 금액 틀, 아이템, 말풍선 */
+  --mif-radius-option: 22px; /* 고르는 답 */
+  --mif-radius-button: 26px; /* 버튼 */
+  --mif-radius-card: 26px; /* 흰 카드 */
+  --mif-radius-dialog: 32px; /* 팝업 */
+  --mif-radius-sheet: 36px; /* 바닥 시트 위쪽 */
+  --mif-radius-full: 999px; /* 칩처럼 양 끝이 동그란 것 */
+
+  /* ── 그림자 ── */
+  --mif-elevation-card:
+    0 8px 24px #6b45291c, 0 1px 4px #6b45290f; /* 흰 카드, 시트, 팝업 */
+  --mif-elevation-float: 0 2px 8px #5a403440; /* 모아 말풍선, 짧은 안내 */
+  --mif-elevation-wood: 0 4px 4px #ebd5be66; /* 금액 틀, 간판 카드 */
+  --mif-elevation-nav: 0 4px 4px #d9bfa066; /* 하단 탭 */
+  --mif-elevation-record: 0 4px 4px #d98c5666; /* 연필 버튼 */
+  --mif-elevation-note: 0 4px 8px #59331a2e; /* 알림 메모지 */
+
+  /* ── 글자. 이름 뒤의 숫자가 크기(px) ── */
+  --mif-font-title: Jua, sans-serif; /* 제목, 버튼, 간판 */
+  --mif-font-body: 'IBM Plex Sans KR', sans-serif; /* 본문, 금액, 말풍선 */
+
+  /* 제목 */
+  --mif-title-32: 400 32px/32px var(--mif-font-title); /* 메인 화면 제목 */
+  --mif-title-28: 400 28px/28px var(--mif-font-title); /* 완료 팝업 제목 */
+  --mif-title-24: 400 24px/24px var(--mif-font-title); /* 하위 화면 제목, 확인 팝업 */
+  --mif-title-20: 400 20px/20px var(--mif-font-title); /* 카드 질문 */
+  --mif-title-18: 400 18px/18px var(--mif-font-title); /* 버튼, 간판, 카드 제목 */
+  --mif-label-16: 400 16px/16px var(--mif-font-title); /* 고른 탭 */
+  --mif-label-14: 400 14px/14px var(--mif-font-title); /* 작은 간판, 작은 버튼 */
+
+  /* 금액 */
+  --mif-amount-32: 700 32px/32px var(--mif-font-body); /* 입력칸 금액 */
+  --mif-amount-30: 700 30px/30px var(--mif-font-body); /* 홈 목표 금액 */
+  --mif-amount-24: 700 24px/24px var(--mif-font-body); /* 판정 결과 */
+  --mif-amount-20: 700 20px/20px var(--mif-font-body); /* 진행률 */
+  --mif-amount-16: 700 16px/16px var(--mif-font-body); /* 보상, 보유 개수 */
+  --mif-amount-14: 700 14px/14px var(--mif-font-body); /* 목록 금액 */
+
+  /* 본문. 두 줄이 넘는 글은 paragraph를 쓴다 */
+  --mif-body-18-semibold: 600 18px/18px var(--mif-font-body); /* 알림 제목 */
+  --mif-body-16-semibold: 600 16px/16px var(--mif-font-body); /* 말풍선, 고르는 답 */
+  --mif-body-16-medium: 500 16px/16px var(--mif-font-body); /* 읽은 알림, 달력 숫자 */
+  --mif-body-14-semibold: 600 14px/14px var(--mif-font-body); /* 입력한 값, 칩 */
+  --mif-body-14-medium: 500 14px/14px var(--mif-font-body); /* 설명, 날짜 */
+  --mif-paragraph-16: 500 16px/24px var(--mif-font-body); /* 팝업 설명 */
+  --mif-paragraph-14: 500 14px/20px var(--mif-font-body); /* 카드 설명 */
+  --mif-caption-12-bold: 700 12px/12px var(--mif-font-body); /* 레벨 막대 숫자 */
+  --mif-caption-12-semibold: 600 12px/12px var(--mif-font-body); /* 홈 카드 안내 */
+  --mif-caption-12-medium: 500 12px/12px var(--mif-font-body); /* 입력칸 이름 */
+}
+
+/* ── 방 색. 기본은 노랑이고, 감싸는 태그에 data-room-theme을 적으면 그 안쪽이 바뀐다 ── */
+:root,
+[data-room-theme='yellow'] {
+  --mif-room-wall: #fbf2d2;
+  --mif-room-wall-stripe: #f8ecc6;
+  --mif-room-wainscot: #e7c8a6; /* 벽 아래쪽 판 */
+  --mif-room-wainscot-line: #ddb993;
+  --mif-room-floor: #dae4d0;
+  --mif-room-floor-line: #d3dec9;
+}
+
+/* 라벤더 */
+[data-room-theme='purple'] {
+  --mif-room-wall: #eee8fb;
+  --mif-room-wall-stripe: #e7dff8;
+  --mif-room-wainscot: #f7f2fd;
+  --mif-room-wainscot-line: #e0d5f4;
+  --mif-room-floor: #fdebd9;
+  --mif-room-floor-line: #fae3cd;
+}
+
+/* 스카이 */
+[data-room-theme='blue'] {
+  --mif-room-wall: #e3f1fb;
+  --mif-room-wall-stripe: #d8eaf7;
+  --mif-room-wainscot: #f3f9fd;
+  --mif-room-wainscot-line: #d0e4f2;
+  --mif-room-floor: #fdebd9;
+  --mif-room-floor-line: #fae3cd;
+}
+
+/* 세이지 */
+[data-room-theme='green'] {
+  --mif-room-wall: #e6f1e2;
+  --mif-room-wall-stripe: #dbead6;
+  --mif-room-wainscot: #f5faf2;
+  --mif-room-wainscot-line: #d5e6d0;
+  --mif-room-floor: #fdf0dc;
+  --mif-room-floor-line: #f9e6cb;
+}
+
+/* 핑크 */
+[data-room-theme='pink'] {
+  --mif-room-wall: #fdeaea;
+  --mif-room-wall-stripe: #fadfe0;
+  --mif-room-wainscot: #fff6f4;
+  --mif-room-wainscot-line: #f8dcdc;
+  --mif-room-floor: #fff3e2;
+  --mif-room-floor-line: #fbead4;
+}
