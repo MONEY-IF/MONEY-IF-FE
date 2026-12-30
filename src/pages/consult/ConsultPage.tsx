@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import NavMenu from '../../components/nav/NavMenu'
 import Screen from '../../components/screen/Screen'
@@ -31,6 +31,7 @@ export default function ConsultPage() {
   const [verdict, setVerdict] = useState<Verdict | null>(null)
   const samePlan = ask && findSamePlan(ask)
   const moa = moaImage('header')
+  const stepsRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     if (step !== 'loading' || !ask) return
@@ -48,6 +49,8 @@ export default function ConsultPage() {
 
   // 단계가 바뀌면 맨 위부터 보여준다
   useEffect(() => {
+    // 낮은 가로 화면에서는 본문이 아니라 페이지가 스크롤된다
+    stepsRef.current?.parentElement?.scrollTo(0, 0)
     window.scrollTo(0, 0)
   }, [step])
 
@@ -59,7 +62,7 @@ export default function ConsultPage() {
         subtitle="사기 전에 모아에게 물어봐!"
         mascot={moa && <img className="consult__moa" src={moa} alt="" />}
       >
-        <main className="consult__steps">
+        <main ref={stepsRef} className="consult__steps">
           {step === 'ask' && (
             <AskStep
               onAsk={(text) => {

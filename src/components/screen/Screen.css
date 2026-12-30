@@ -117,3 +117,26 @@
   border-radius: 36px 36px 0 0;
   box-shadow: 0 -3px 10px var(--screen-glow);
 }
+
+/*
+ * 제목과 모아는 고정하고 본문만 스크롤한다.
+ * 휴대폰을 가로로 눕히면 본문 볼 자리가 너무 좁아서 페이지 전체가 스크롤된다.
+ */
+@media (min-height: 500px), (orientation: portrait) {
+  .screen {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  .screen__header {
+    flex: none;
+  }
+
+  .screen__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
