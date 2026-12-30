@@ -535,12 +535,20 @@
 /* 시트 안 화면이 바뀔 때 높이가 이어서 늘고 준다 */
 html[data-motion='sheet'] .common-dialog--sheet:has(.plan-editor) {
   view-transition-name: plan-sheet;
-  animation: none;
 }
 
+/* 바뀌는 동안 뒤가 비치지 않게 시트 모양으로 바탕을 깐다. 위 18px은 이름표가 나온 자리라 비운다 */
 ::view-transition-group(plan-sheet) {
+  box-sizing: border-box;
+  background: linear-gradient(#fff, #efe7e2) padding-box;
+  border-top: 18px solid transparent;
+  border-radius: 36px 36px 0 0 / 54px 54px 0 0;
   animation-duration: 320ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-image-pair(plan-sheet) {
+  inset: -18px 0 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

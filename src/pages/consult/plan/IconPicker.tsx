@@ -50,7 +50,9 @@ export function IconStrip({ icons, value, onChange }: IconStripProps) {
   const [seen, setSeen] = useState({ start: 0, size: 1 })
 
   const measure = () => {
-    const strip = ref.current!
+    const strip = ref.current
+    // 시트가 닫히는 중에 스크롤이 끝나면 이미 사라졌을 수 있다
+    if (!strip) return
     setSeen({
       start: strip.scrollLeft / strip.scrollWidth,
       size: strip.clientWidth / strip.scrollWidth,
