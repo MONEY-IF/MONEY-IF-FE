@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>약관 동의 미리보기</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Jua&display=swap"
+    />
+    <style>
+      body {
+        margin: 0;
+        color: #4a3024;
+        font:
+          500 16px/24px 'IBM Plex Sans KR',
+          sans-serif;
+      }
+
+      .preview {
+        display: flex;
+        gap: 32px;
+        justify-content: center;
+        box-sizing: border-box;
+        height: 100vh;
+        padding: 24px;
+        overflow: hidden;
+        background: #f6eadd;
+      }
+
+      .preview section {
+        flex: none;
+        width: 260px;
+      }
+
+      .preview h1 {
+        margin: 0 0 8px;
+        font:
+          400 24px/28px Jua,
+          sans-serif;
+      }
+
+      .preview output {
+        display: block;
+        padding: 16px;
+        border-radius: 14px;
+        background: #fff;
+        font-weight: 600;
+        word-break: break-all;
+      }
+
+      .preview iframe {
+        flex: none;
+        width: 390px;
+        height: min(844px, 100%);
+        border: 0;
+        border-radius: 32px;
+      }
+
+      /* 안쪽: 화면 틀 흉내. 약관 화면을 만들면 그걸로 바꾼다 */
+      .phone {
+        position: relative;
+        box-sizing: border-box;
+        min-height: 844px;
+        padding-top: 366px;
+        overflow: hidden;
+        background: #fbf2d2;
+      }
+
+      .phone__room,
+      .phone__room img,
+      .phone__moa,
+      .phone__talk {
+        position: absolute;
+      }
+
+      .phone__room {
+        top: -300px;
+        left: 50%;
+        width: 390px;
+        margin-left: -195px;
+      }
+
+      .phone__moa {
+        top: 83px;
+        left: calc(50% - 118px);
+        width: 251.5px;
+      }
+
+      .phone__talk {
+        top: 106px;
+        right: 0;
+        left: 0;
+        display: flex;
+        justify-content: center;
+      }
+
+      .phone main {
+        position: relative;
+        box-sizing: border-box;
+        min-height: 478px;
+        padding: 42px 24px 40px;
+        border-radius: 36px 36px 0 0;
+        background: linear-gradient(#fff, #efe7e2 411px);
+      }
+
+      .phone main h1 {
+        position: absolute;
+        top: -18px;
+        left: 24px;
+        margin: 0;
+        padding: 10px 16px 6px;
+        border: 2px solid #8b5e3c;
+        border-radius: 12px;
+        background: #9a6440;
+        color: #fffaf1;
+        font:
+          400 18px/18px Jua,
+          sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/examples/terms-preview.tsx"></script>
+  </body>
+</html>
