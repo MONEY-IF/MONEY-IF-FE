@@ -1,0 +1,555 @@
+/* 수입·지출 추가 시트. 기준: Figma 컴포넌트 「수입·지출 추가 시트」 (390 x 844) */
+.plan-editor {
+  /* 달력이 쓰는 색 */
+  --ink: var(--mif-text-default);
+  --sub: var(--mif-text-sub);
+  --brown: var(--mif-action-default);
+  --beige: var(--mif-bg-track);
+
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding-bottom: 14px;
+  color: var(--mif-text-default);
+  letter-spacing: -0.02em;
+}
+
+.plan-editor * {
+  box-sizing: border-box;
+}
+
+.plan-editor button {
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  transition:
+    color 160ms,
+    background-color 160ms;
+}
+
+.plan-editor button:disabled {
+  cursor: default;
+}
+
+.plan-editor button:focus-visible {
+  outline: 3px solid var(--mif-action-default);
+  outline-offset: 2px;
+}
+
+/* 공통 시트에서 이 시트만 다른 것: 위 여백과 닫기 버튼 자리 */
+.common-dialog--sheet:has(.plan-editor) .common-dialog__close {
+  top: 2px;
+  right: 6px;
+}
+
+.common-dialog--sheet:has(.plan-editor) .common-dialog__content {
+  padding-top: 44px;
+}
+
+.common-dialog--sheet:has(.plan-editor)[open] {
+  animation: plan-slide-up 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes plan-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ---------- 둘 중 하나 고르기 ---------- */
+.plan-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 50px;
+  padding: 5px;
+  background: var(--mif-bg-track);
+  border-radius: var(--mif-radius-full);
+}
+
+.plan-tabs button {
+  font: var(--mif-label-16);
+  color: var(--mif-action-default);
+  border-radius: var(--mif-radius-full);
+}
+
+.plan-tabs button[aria-pressed='true'] {
+  color: var(--mif-text-inverse);
+  background: var(--mif-action-default);
+}
+
+.plan-tabs--small {
+  width: 180px;
+  height: 38px;
+  padding: 4px;
+}
+
+.plan-tabs--small button {
+  font: var(--mif-body-14-semibold);
+}
+
+.plan-tabs--when {
+  flex: none;
+  align-self: center;
+  width: 160px;
+  background: var(--mif-sand-600);
+}
+
+.plan-tabs--when button {
+  font: var(--mif-body-14-semibold);
+  color: var(--mif-text-default);
+}
+
+.plan-tabs--when button[aria-pressed='true'] {
+  color: var(--mif-text-default);
+  background: var(--mif-bg-surface);
+}
+
+/* ---------- 입력칸 ---------- */
+.plan-field {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  padding: 0 17px;
+  font: var(--mif-body-16-semibold);
+  letter-spacing: inherit;
+  color: var(--mif-text-default);
+  background: var(--mif-bg-surface);
+  border: 2px solid var(--mif-border-default);
+  border-radius: var(--mif-radius-item);
+}
+
+.plan-editor .plan-field:is(button) {
+  justify-content: space-between;
+  padding: 0 17px;
+  font: var(--mif-body-16-semibold);
+  color: var(--mif-text-default);
+  background: var(--mif-bg-surface);
+  border: 2px solid var(--mif-border-default);
+}
+
+.plan-editor .plan-field[data-empty],
+.plan-field::placeholder,
+.plan-field input::placeholder {
+  font-weight: 500;
+  color: var(--mif-text-sub);
+  opacity: 1;
+}
+
+.plan-field:is(input):focus,
+.plan-field:focus-within {
+  border-color: var(--mif-border-strong);
+  outline: 0;
+}
+
+.plan-field[data-error],
+.plan-field[data-error]:focus-within {
+  border-color: var(--mif-text-danger);
+}
+
+.plan-field input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+.plan-field input[size='1'] {
+  flex: none;
+  width: auto;
+  max-width: calc(100% - 16px);
+  field-sizing: content;
+}
+
+.plan-name,
+.plan-row {
+  font: var(--mif-body-14-medium);
+  color: var(--mif-text-sub);
+}
+
+.plan-name {
+  display: grid;
+  grid-template-columns: 54px 1fr auto;
+  gap: 8px 12px;
+}
+
+.plan-name > :nth-child(-n + 2) {
+  padding-left: 4px;
+}
+
+.plan-name .plan-field {
+  grid-column: 2 / -1;
+}
+
+.plan-name em,
+.plan-row em {
+  font-style: normal;
+  color: var(--mif-text-danger);
+}
+
+.plan-name__icon {
+  grid-column: 1;
+}
+
+.plan-editor .plan-name__icon {
+  display: grid;
+  place-items: center;
+  height: 54px;
+  background: var(--mif-primary-100);
+  border: 2px solid var(--mif-border-default);
+  border-radius: 18px;
+}
+
+.plan-editor .plan-name__icon[data-empty] {
+  background: var(--mif-sand-50);
+  border: 2px dashed var(--mif-border-paper);
+}
+
+.plan-name__icon img {
+  width: 34px;
+  height: 34px;
+}
+
+.plan-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 0;
+}
+
+.plan-row > :first-child {
+  padding-left: 4px;
+}
+
+.plan-when {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+/* ---------- 아이콘 ---------- */
+.plan-icons {
+  position: relative;
+  padding: 7px;
+  background: var(--mif-bg-surface);
+  border: 2px solid var(--mif-sand-500);
+  border-radius: 22px;
+}
+
+.plan-icons .plan-tabs {
+  margin-left: 3px;
+}
+
+.plan-icons__count {
+  position: absolute;
+  top: 20px;
+  right: 15px;
+  font: var(--mif-body-14-medium);
+  color: var(--mif-text-sub);
+}
+
+.plan-icon {
+  flex: none;
+  text-align: center;
+  scroll-snap-align: start;
+}
+
+.plan-editor .plan-icon {
+  font: var(--mif-caption-12-semibold);
+  color: var(--mif-text-sub);
+  white-space: nowrap;
+}
+
+.plan-icon span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 7px;
+  background: var(--mif-bg-field);
+  border: 2px solid transparent;
+  border-radius: 16px;
+}
+
+.plan-icon img {
+  width: 30px;
+  height: 30px;
+}
+
+.plan-icon svg {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+}
+
+.plan-editor .plan-icon[aria-pressed='true'] {
+  color: var(--mif-text-accent);
+}
+
+.plan-icon[aria-pressed='true'] span {
+  background: var(--mif-primary-100);
+  border-color: var(--mif-primary-600);
+}
+
+.plan-icons__grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  row-gap: 6px;
+  padding: 11px 0 4px;
+}
+
+.plan-icons__grid .plan-icon span {
+  width: 50px;
+  height: 50px;
+}
+
+.plan-strip {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  column-gap: 3px;
+}
+
+.plan-strip__arrow {
+  align-self: start;
+  height: 28px;
+  margin-top: 23px;
+}
+
+.plan-editor .plan-strip__arrow {
+  display: grid;
+  place-items: center;
+  color: var(--mif-action-default);
+  border: 2px solid var(--mif-border-outline);
+  border-radius: 50%;
+}
+
+.plan-editor .plan-strip__arrow:disabled {
+  background: var(--mif-sand-200);
+  opacity: 0.4;
+}
+
+.plan-strip__arrow:first-child svg,
+.plan-question svg {
+  transform: scaleX(-1);
+}
+
+/* 고른 아이콘의 체크가 잘리지 않게 위와 옆에 여유를 둔다 */
+.plan-strip__icons {
+  position: relative;
+  display: flex;
+  gap: 13.5px;
+  padding: 11px 6px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding: 0 6px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.plan-strip__bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  margin: 13px 7px 1px;
+  overflow: hidden;
+  background: var(--mif-bg-track);
+  border-radius: 3px;
+}
+
+.plan-strip__bar i {
+  display: block;
+  height: 100%;
+  background: var(--mif-brown-350);
+  border-radius: 3px;
+}
+
+/* ---------- 아래 버튼 ---------- */
+.plan-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.plan-editor .plan-submit,
+.plan-editor .plan-delete {
+  flex: 1;
+  min-height: 54px;
+  padding: 0 12px;
+  font: var(--mif-title-18);
+  color: var(--mif-text-inverse);
+  background: var(--mif-action-default);
+  border-radius: 27px;
+}
+
+.plan-editor > .plan-submit {
+  flex: none;
+}
+
+.plan-editor .plan-delete {
+  flex: 0 0 104px;
+  color: var(--mif-text-danger);
+  background: var(--mif-red-200);
+}
+
+.plan-editor .plan-delete:disabled {
+  opacity: 0.55;
+}
+
+.plan-editor .plan-submit:disabled {
+  color: var(--mif-text-disabled);
+  background: var(--mif-action-disabled);
+}
+
+.plan-editor .plan-submit[data-saving] {
+  color: var(--mif-text-inverse);
+  background: var(--mif-brown-500);
+}
+
+.plan-submit i {
+  display: inline-flex;
+  gap: 5px;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+.plan-submit b {
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  border-radius: 50%;
+  animation: plan-dot 900ms infinite;
+}
+
+.plan-submit b:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.plan-submit b:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes plan-dot {
+  30% {
+    transform: scale(1.7);
+  }
+
+  60% {
+    transform: none;
+  }
+}
+
+.plan-note {
+  margin: 0;
+  font: var(--mif-paragraph-14);
+  color: var(--mif-text-sub);
+  text-align: center;
+}
+
+/* ---------- 날짜 고르기 ---------- */
+.plan-question {
+  display: flex;
+  align-items: center;
+  margin: -12px 40px -8px -14px;
+}
+
+.plan-question button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+}
+
+.plan-question h3 {
+  margin: 0;
+  font: var(--mif-title-20);
+}
+
+.plan-editor .consult-calendar__month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -2px;
+}
+
+.plan-editor .consult-calendar__month strong {
+  font: var(--mif-title-18);
+}
+
+.plan-editor .consult-calendar button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font: var(--mif-body-16-medium);
+  border-radius: 50%;
+}
+
+.plan-editor .consult-calendar__month button {
+  width: 44px;
+  height: 44px;
+}
+
+.plan-editor .consult-calendar__days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+  justify-items: center;
+}
+
+.plan-editor .consult-calendar__days span {
+  font-size: 14px;
+  line-height: 32px;
+  color: var(--mif-text-sub);
+}
+
+.plan-editor .consult-calendar__days span:first-child,
+.plan-editor .consult-calendar__days button[data-sunday] {
+  color: var(--mif-text-danger);
+}
+
+.plan-editor .consult-calendar__days button:hover:not(:disabled) {
+  background: var(--mif-bg-track);
+}
+
+.plan-editor .consult-calendar__days button[aria-pressed='true'] {
+  color: var(--mif-text-inverse);
+  background: var(--mif-action-default);
+}
+
+.plan-editor .consult-calendar button:disabled {
+  opacity: 0.35;
+}
+
+/* 시트 안 화면이 바뀔 때 높이가 이어서 늘고 준다 */
+html[data-motion='sheet'] .common-dialog--sheet:has(.plan-editor) {
+  view-transition-name: plan-sheet;
+  animation: none;
+}
+
+::view-transition-group(plan-sheet) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .common-dialog--sheet:has(.plan-editor)[open],
+  .plan-submit b {
+    animation: none;
+  }
+
+  ::view-transition-group(plan-sheet) {
+    animation-duration: 1ms;
+  }
+}
