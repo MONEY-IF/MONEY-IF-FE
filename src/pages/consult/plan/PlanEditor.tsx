@@ -1,4 +1,5 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ChangeEvent } from 'react'
+import { flushSync } from 'react-dom'
 import calendarIcon from '../../../assets/consult/calendar.svg'
 import Dialog from '../../../components/dialog/Dialog'
 import Calendar from '../Calendar'
@@ -75,6 +76,19 @@ export default function PlanEditor({
     setDraft((old) => ({ ...old, ...change }))
   const open = (next: NonNullable<typeof picking>) =>
     transition('sheet', () => setPicking(next))
+  // 쉼표가 다시 찍히면 커서가 맨 뒤로 가서, 커서 앞에 있던 숫자 개수로 자리를 되찾는다
+  const changeAmount = ({ target }: ChangeEvent<HTMLInputElement>) => {
+    const { value, selectionStart } = target
+    const before = value.slice(0, selectionStart ?? value.length)
+    let left = before.replace(/\D/g, '').length
+    const digits = value.replace(/\D/g, '').slice(0, 12)
+    flushSync(() => set({ amount: digits ? Number(digits) : null }))
+    let caret = 0
+    while (left > 0 && caret < target.value.length)
+      if (target.value[caret++] !== ',') left--
+    target.setSelectionRange(caret, caret)
+  }
+
   // 폼으로 돌아오면 눌렀던 칸으로 포커스를 돌려준다
   const back = (change: Partial<PlanDraft> = {}) => {
     const opener = picking?.view === 'icon' ? 'icon' : 'date'
@@ -215,6 +229,7 @@ export default function PlanEditor({
               <button
                 type="button"
                 aria-pressed={!isIncome}
+                disabled={saving}
                 onClick={() => set({ direction: 'out' })}
               >
                 나가는 돈
@@ -222,6 +237,7 @@ export default function PlanEditor({
               <button
                 type="button"
                 aria-pressed={isIncome}
+                disabled={saving}
                 onClick={() => set({ direction: 'in' })}
               >
                 들어오는 돈
@@ -308,10 +324,7 @@ export default function PlanEditor({
                 // 글자 폭만큼만 차지해서 '원'이 숫자 바로 뒤에 붙는다
                 size={amount === null ? undefined : 1}
                 value={amount?.toLocaleString('ko-KR') ?? ''}
-                onChange={(e) => {
-                  const digits = e.target.value.replace(/\D/g, '').slice(0, 12)
-                  set({ amount: digits ? Number(digits) : null })
-                }}
+                onChange={changeAmount}
               />
               {amount !== null && '원'}
             </span>
