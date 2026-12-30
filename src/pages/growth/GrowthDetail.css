@@ -1,0 +1,226 @@
+/* 기준: Figma UI 「모아 성장 (2-15)」의 내용 시트 (폭 342) */
+.growth {
+  color: var(--mif-text-default, #4a3024);
+  font-family: 'IBM Plex Sans KR', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* 나무 틀 안의 종이. 테두리 두 줄을 배경 두 겹으로 그린다 */
+.growth__now {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  height: 108px;
+  padding: 24px 24px 0;
+  border: 2px solid var(--mif-border-wood, #8b5e3c);
+  border-radius: 20px;
+  background: var(--mif-wood-frame, #d9a577);
+  box-shadow: 0 3px 8px rgb(201 156 116 / 18%);
+}
+
+.growth__now::before {
+  position: absolute;
+  z-index: -1;
+  inset: 6px;
+  border: 2px solid var(--mif-border-paper, #b98058);
+  border-radius: 13px;
+  background: var(--mif-bg-paper, #fffdf8);
+  content: '';
+}
+
+.growth__experience {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 28px;
+  margin: 0;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.growth__experience strong {
+  color: var(--mif-text-accent, #b04a0a);
+  font-weight: 700;
+  font-size: 26px;
+}
+
+.growth__experience span {
+  margin-left: auto;
+  line-height: 1.2;
+  text-align: right;
+  word-break: keep-all;
+}
+
+.growth__bar {
+  height: 12px;
+  margin-top: 16px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--mif-bg-track, #f3e8dc);
+}
+
+.growth__bar::before {
+  display: block;
+  width: min(var(--growth-percent), 100%);
+  height: 100%;
+  border-radius: 6px;
+  background: var(--mif-progress-saving, #f5913e);
+  content: '';
+}
+
+.growth__stages {
+  isolation: isolate; /* 길이 메달 뒤로는 가되 카드 밑으로는 내려가지 않게 */
+  margin: 20px 0 0;
+  padding: 10px 20px 10px 18px;
+  border-radius: var(--mif-radius-card, 26px);
+  background: var(--mif-bg-surface, #fff);
+  box-shadow:
+    0 1px 4px rgb(107 69 41 / 6%),
+    0 8px 24px rgb(107 69 41 / 11%);
+  list-style: none;
+}
+
+.growth__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 84px;
+}
+
+/* 메달과 메달을 잇는 길. 지나온 만큼만 색이 진하다 */
+.growth__stage + .growth__stage::before {
+  position: absolute;
+  z-index: -1;
+  top: -16px;
+  left: 30px;
+  width: 4px;
+  height: 30px;
+  border-radius: 2px;
+  background: var(--mif-primary-500, #f5913e);
+  content: '';
+}
+
+.growth__stage--later + .growth__stage::before,
+.growth__stage.growth__stage--later::before {
+  background: var(--mif-sand-500, #e9dccb);
+}
+
+.growth__medal {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  margin-right: 16px;
+  overflow: hidden;
+  border: 3.6px solid var(--mif-brown-200, #efcfb8);
+  border-radius: 50%;
+  background: var(--mif-bg-field, #fbf4ec);
+}
+
+/* 단계가 오를수록 모아가 커지고, 발 높이는 같다 */
+.growth__medal img {
+  position: absolute;
+  bottom: 3.4px;
+  left: 50%;
+  width: var(--medal-moa);
+  translate: -50%;
+}
+
+.growth__medal--baby {
+  --medal-moa: 40.3px;
+}
+
+.growth__medal--kid {
+  --medal-moa: 47.5px;
+}
+
+.growth__medal--teen {
+  --medal-moa: 51px;
+}
+
+.growth__medal--adult {
+  --medal-moa: 54.5px;
+}
+
+.growth__name {
+  margin: 0;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 18px;
+}
+
+.growth__from {
+  margin: 8px 0 0;
+  color: var(--mif-text-sub, #7a5f50);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 14px;
+}
+
+.growth__state {
+  margin-left: auto;
+  color: var(--mif-text-success, #3f7a4a);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 14px;
+}
+
+.growth__stage--now .growth__medal {
+  border-color: var(--mif-action-money, #f5913e);
+  background: var(--mif-primary-50, #fff6e6);
+}
+
+.growth__stage--now .growth__name {
+  font-weight: 400;
+  font-size: 18px;
+  font-family: Jua, sans-serif;
+  letter-spacing: 0;
+}
+
+.growth__stage--now .growth__state {
+  padding: 7px 13.5px;
+  border-radius: 14px;
+  background: var(--mif-action-money, #f5913e);
+  color: var(--mif-text-inverse, #fff);
+}
+
+.growth__stage--later .growth__medal {
+  border-color: var(--mif-sand-600, #e6d6c5);
+}
+
+.growth__stage--later .growth__medal img {
+  opacity: 0.3;
+}
+
+.growth__stage--later .growth__name,
+.growth__stage--later .growth__state {
+  color: var(--mif-text-sub, #7a5f50);
+}
+
+.growth__stage--later .growth__state {
+  font-weight: 500;
+}
+
+.growth__note {
+  margin: 26px 0 32px;
+  color: var(--mif-text-sub, #7a5f50);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1;
+  text-align: center;
+}
+
+.growth .growth__record {
+  --common-button-primary-bg: var(--mif-action-money, #f5913e);
+  --common-button-primary-border: transparent;
+  --common-button-primary-text: var(--mif-text-inverse, #fff);
+
+  min-height: 54px;
+  border-radius: var(--mif-radius-button, 26px);
+  font-weight: 400;
+  font-size: 18px;
+  font-family: Jua, sans-serif;
+  letter-spacing: 0;
+}

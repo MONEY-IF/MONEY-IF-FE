@@ -1,0 +1,115 @@
+/* 기준: Figma UI 「시작 가이드 (1-10)」의 시작 가이드 카드 (342 x 236) */
+.guide-steps {
+  box-sizing: border-box;
+  padding: 22px 18px 4px;
+  border-radius: var(--mif-radius-card, 26px);
+  background: var(--mif-bg-surface, #fff);
+  box-shadow:
+    0 1px 4px rgb(107 69 41 / 6%),
+    0 8px 24px rgb(107 69 41 / 11%);
+  color: var(--mif-text-default, #4a3024);
+  font-family: 'IBM Plex Sans KR', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.guide-steps__reward {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--mif-text-sub, #7a5f50);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 16px;
+}
+
+.guide-steps__reward strong {
+  color: var(--mif-text-accent, #b04a0a);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.guide-steps__bar {
+  height: 12px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--mif-bg-track, #f3e8dc);
+}
+
+.guide-steps__bar::before {
+  display: block;
+  width: var(--guide-done);
+  height: 100%;
+  border-radius: 6px;
+  background: var(--mif-progress-saving, #f5913e);
+  content: '';
+}
+
+.guide-steps__list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-steps__step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-height: 68px;
+  padding-bottom: 2px;
+}
+
+/* 점선은 두 줄 사이에만 넣는다 */
+.guide-steps__step + .guide-steps__step {
+  min-height: 72px;
+  padding-top: 4px;
+  background: repeating-linear-gradient(
+      90deg,
+      var(--mif-border-divider, #e9dccb) 0 4px,
+      transparent 4px 8px
+    )
+    top / 100% 1px no-repeat;
+}
+
+/* 글은 버튼보다 3px 아래에 놓인다 */
+.guide-steps__text {
+  padding: 14px 0 8px;
+}
+
+.guide-steps__title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.guide-steps__detail {
+  margin: 6px 0 0;
+  color: var(--mif-text-sub, #7a5f50);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 18px;
+  white-space: pre-line; /* 글 안의 줄바꿈을 그대로 보여준다 */
+  word-break: keep-all;
+}
+
+.guide-steps .guide-steps__button {
+  --common-button-primary-bg: var(--mif-action-default, #77573f);
+  --common-button-primary-border: transparent;
+  --common-button-primary-text: var(--mif-text-inverse, #fff);
+
+  flex: none;
+  min-width: 82px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.guide-steps .guide-steps__button:disabled {
+  background: var(--mif-action-disabled, #e6d6c5);
+  color: var(--mif-text-disabled, #7a6555);
+}
