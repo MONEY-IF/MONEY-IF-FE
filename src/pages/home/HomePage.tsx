@@ -6,6 +6,7 @@ import type { HomeData } from './homeMock'
 import HomeRoom from './HomeRoom'
 import HomeShortcuts from './HomeShortcuts'
 import LevelSign from './LevelSign'
+import MissionGuide from './MissionGuide'
 import {
   CONSULT_HINT,
   MOA_LINES,
@@ -14,8 +15,8 @@ import {
   WELCOME_LINE,
 } from './moaLines'
 import NoGoalCard from './NoGoalCard'
-import StartGuideCard from './StartGuideCard'
 import { useHomeBubble } from './useHomeBubble'
+import { useMissionGuide } from './useMissionGuide'
 import './HomePage.css'
 
 /** 홈에서 갈 수 있는 곳 */
@@ -41,12 +42,17 @@ type HomePageProps = {
 /** 모아의 집. 방 위에 저축 목표, 레벨 간판, 바로가기, 말풍선을 놓는다 */
 function HomePage({ data, onOpen }: HomePageProps) {
   const { goal, counters, growth, news, canConsult, startGuide } = data
-  // 상담 안내는 시작 가이드와 자리가 겹쳐서, 가이드가 끝난 뒤부터 보여준다
+  const guide = useMissionGuide(startGuide)
   const { showMoa, showHint, holdProps } = useHomeBubble(
-    canConsult && !startGuide,
+    canConsult,
+    guide.isOpen,
   )
   const { savingDay } = news
   const isFirst = startGuide !== null && !startGuide.recorded
+
+  // 다른 미션이 없으면 시작 가이드로 바로 간다
+  const openMissions = () =>
+    onOpen(news.hasMission ? 'missions' : 'start-guide')
 
   // 뒤에 적은 것이 먼저다
   let line = MOA_LINES[growth.condition]
@@ -56,10 +62,7 @@ function HomePage({ data, onOpen }: HomePageProps) {
 
   return (
     <>
-      <main
-        className={`home home--${growth.stage}${startGuide ? ' home--guide' : ''}`}
-        aria-label="모아의 집"
-      >
+      <main className={`home home--${growth.stage}`} aria-label="모아의 집">
         <div className="home__screen">
           <div className="home__scene">
             <HomeRoom condition={growth.condition} />
@@ -87,30 +90,30 @@ function HomePage({ data, onOpen }: HomePageProps) {
           <div className="home__shortcuts">
             <HomeShortcuts
               {...news}
+              hasMission={news.hasMission || startGuide !== null}
               onOpenNotifications={() => onOpen('notifications')}
               onOpenSavingDay={() => onOpen('goal')}
               onOpenLetters={() => onOpen('letters')}
-              onOpenMissions={() => onOpen('missions')}
+              onOpenMissions={openMissions}
             />
           </div>
 
-          {startGuide ? (
-            <div className="home__guide">
-              <StartGuideCard
-                {...startGuide}
-                onClick={() => onOpen('start-guide')}
-              />
-            </div>
-          ) : (
-            <div className="home__hint" {...holdProps}>
-              <SpeechBubble
-                text={CONSULT_HINT}
-                visible={showHint}
-                onClick={() => onOpen('consult')}
-              />
-            </div>
-          )}
+          <div className="home__hint" {...holdProps}>
+            <SpeechBubble
+              text={CONSULT_HINT}
+              visible={showHint}
+              onClick={() => onOpen('consult')}
+            />
+          </div>
         </div>
+        {guide.isOpen && (
+          <MissionGuide
+            doneCount={guide.doneCount}
+            row={savingDay ? 3 : 2}
+            onStart={openMissions}
+            onClose={guide.close}
+          />
+        )}
       </main>
       <NavMenu
         current="home"

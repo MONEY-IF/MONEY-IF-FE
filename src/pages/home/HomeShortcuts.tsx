@@ -32,7 +32,8 @@ type ShortcutProps = {
   children?: ReactNode
 }
 
-function Shortcut({
+/** 바로가기 한 칸. 미션 안내에서도 같은 모양을 쓴다 */
+export function Shortcut({
   icon,
   name,
   label = name,

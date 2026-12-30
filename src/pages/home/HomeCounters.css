@@ -17,7 +17,7 @@
   padding: 4px 12px 0 46px;
   border: 0;
   background: none;
-  color: #6b4f3f;
+  color: var(--mif-brown-800, #77573f);
   font-weight: 700;
   font-size: 16px;
   font-family: 'IBM Plex Sans KR', sans-serif;
@@ -37,7 +37,7 @@
   position: absolute;
   z-index: -1;
   inset: 6px 0 4px 15px;
-  border: 2.2px solid var(--mif-border-outline, #8b6a55);
+  border: 2px solid var(--mif-border-outline, #8b6a55);
   border-radius: 15px;
   background: var(--mif-bg-nav, #fffaf1);
   box-shadow: 0 3px 4px rgb(201 156 116 / 18%);

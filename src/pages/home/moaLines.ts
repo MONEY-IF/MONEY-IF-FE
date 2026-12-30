@@ -11,7 +11,7 @@ export const MOA_LINES: Record<MoaGrowth['condition'], string> = {
 export const NO_GOAL_LINE = '준비되면 말해 줘!\n천천히 해도 괜찮아'
 
 /** 처음 온 날. 첫 저축을 기록하기 전까지 이 말을 한다 */
-export const WELCOME_LINE = '어서 와!\n여기가 우리 집이야'
+export const WELCOME_LINE = '어서 와!\n미션부터 같이 해 볼까?'
 
 /** 저축일 당일. 목표를 다 채운 달과 쉬는 달에는 하지 않는다 */
 export const SAVING_DAY_LINE =

@@ -12,7 +12,7 @@ type HomeCountersProps = {
   experience: number
   /** 도토리나 하트를 눌렀을 때 (도토리 저장고) */
   onOpenStorage?: () => void
-  /** +를 눌렀을 때 (도토리 얻는 법) */
+  /** +를 눌렀을 때 (도토리 모으는 방법) */
   onOpenAcornGuide?: () => void
 }
 
@@ -42,7 +42,7 @@ function HomeCounters({
         <button
           type="button"
           className="home-counter__plus"
-          aria-label="도토리 얻는 법 보기"
+          aria-label="도토리 모으는 방법 보기"
           onClick={onOpenAcornGuide}
         >
           <img src={plus} alt="" />

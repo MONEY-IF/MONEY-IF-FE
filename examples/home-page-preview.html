@@ -12,23 +12,36 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Jua&display=swap"
     />
     <style>
-      /* 상태를 바꿔 보는 칸. 휴대폰 너비에서는 화면을 가리지 않게 숨긴다 */
-      .preview-panel {
-        position: fixed;
-        top: 16px;
-        right: 16px;
-        z-index: 20;
+      /* 왼쪽은 상태를 고르는 칸, 오른쪽은 휴대폰 화면 */
+      .preview {
+        display: flex;
+        gap: 32px;
+        justify-content: center;
+        box-sizing: border-box;
+        height: 100vh;
+        padding: 16px;
+        overflow: hidden;
+        background: #f6eadd;
+      }
+
+      .preview__panel {
         display: grid;
         gap: 8px;
+        align-self: start;
         padding: 12px;
         border-radius: 8px;
         background: #fff;
       }
 
-      @media (max-width: 799px) {
-        .preview-panel {
-          display: none;
-        }
+      .preview__phone {
+        overflow: hidden;
+        border-radius: 32px;
+      }
+
+      .preview__phone iframe {
+        display: block;
+        border: 0;
+        transform-origin: 0 0;
       }
     </style>
   </head>

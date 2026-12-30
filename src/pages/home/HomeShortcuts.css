@@ -15,7 +15,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #6b4f3f;
+  color: var(--mif-brown-800, #77573f);
   cursor: pointer;
 }
 

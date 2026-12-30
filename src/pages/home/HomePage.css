@@ -34,11 +34,6 @@
   --talk-y: 462;
 }
 
-/* 시작 가이드 카드 56 + 메뉴와의 사이 22 + 모아 발과의 사이 4 */
-.home--guide {
-  --above-menu: 82px;
-}
-
 .home__screen {
   position: relative;
   display: flex;
@@ -129,15 +124,6 @@
   bottom: var(--home-bottom);
   margin: 0 0 var(--home-bottom) calc(177 * var(--u));
   transform: translateX(-50%);
-}
-
-.home__guide {
-  position: sticky;
-  bottom: calc(var(--home-bottom) + 22px);
-  box-sizing: border-box;
-  width: 100%;
-  margin-bottom: calc(var(--home-bottom) + 22px);
-  padding: 0 24px;
 }
 
 /* PC 홈은 아직 시안대로 만들지 않았다. 왼쪽 메뉴에 가려지지 않게만 한다 */

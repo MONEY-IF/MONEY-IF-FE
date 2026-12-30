@@ -53,14 +53,14 @@
 
 .home-notice__sign::before {
   inset: 44px 0 0;
-  border: 2.2px solid var(--mif-border-wood, #8b5e3c);
+  border: 2px solid var(--mif-border-wood, #8b5e3c);
   border-radius: 20px;
   background: #d9a577;
 }
 
 .home-notice__sign::after {
   inset: 52px 8px 8px;
-  border: 1.6px solid #b98058;
+  border: 2px solid #b98058;
   border-radius: 13px;
   background: #fffdf8;
 }
