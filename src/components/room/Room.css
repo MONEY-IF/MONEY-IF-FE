@@ -1,0 +1,48 @@
+/*
+ * 기준: Figma UI 「모아의 집 (홈)」의 Room (390 x 844)
+ * --u는 시안의 1px이 지금 화면에서 몇 px인지다. 이 방을 쓰는 화면에서 정한다.
+ */
+.room {
+  position: absolute;
+  inset: 0;
+  isolation: isolate; /* 방 분위기 색이 방 안에서만 섞이게 한다 */
+}
+
+/* 벽지와 바닥색. 방 그림이 안 닿는 위쪽과 아래쪽 40을 채우고, 그림이 없을 때도 보인다 */
+.room::before {
+  position: absolute;
+  inset: -100dvh 0 calc(-40 * var(--u));
+  background:
+    linear-gradient(
+      to top,
+      #d7e1cd calc(310 * var(--u)),
+      #c99c74 0 calc(324 * var(--u)),
+      #e7c8a6 0 calc(414 * var(--u)),
+      transparent 0
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #fbf2d2 0 calc(55 * var(--u)),
+      #eeddae 0 calc(57 * var(--u)),
+      #f8ecc6 0 calc(111 * var(--u)),
+      #eeddae 0 calc(112 * var(--u))
+    );
+  content: '';
+}
+
+.room img {
+  position: absolute;
+}
+
+/* 모아 뒤에서 은은하게 퍼지는 불빛 */
+.room__glow {
+  top: calc(422 * var(--u));
+  left: calc(60 * var(--u));
+  width: calc(270 * var(--u));
+  height: calc(250 * var(--u));
+}
+
+/* 불빛에는 아래의 어두운 색을 씌우지 않는다 */
+.room__glow {
+  z-index: 1;
+}
