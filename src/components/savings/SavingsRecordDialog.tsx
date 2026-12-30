@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Dialog from '../dialog/Dialog'
 import AmountDateInput from '../input/AmountDateInput'
 import { isDateInRange, savingsDateRange } from '../../utils/input'
@@ -17,6 +17,16 @@ type SavingsRecordDialogProps = {
   savedAmount: number
   goalAmount: number | null
   onSave: (record: { amount: string; date: string }) => Promise<void>
+  previewReward?: (record: {
+    amount: string
+    date: string
+  }) => Promise<RewardPreview>
+}
+
+export type RewardPreview = {
+  expectedRewardAcorn: number
+  amountToNextReward: number | null
+  achievementRateAfter: number | null
 }
 
 /** 홈에서 불러 쓰는 저축 기록 입력. 저장과 보상 계산은 호출 화면이 담당한다. */
@@ -31,6 +41,7 @@ export default function SavingsRecordDialog({
   savedAmount,
   goalAmount,
   onSave,
+  previewReward,
 }: SavingsRecordDialogProps) {
   const range = savingsDateRange(periodStartDate, periodEndDate, today)
   const [amount, setAmount] = useState(initialAmount)
@@ -41,6 +52,34 @@ export default function SavingsRecordDialog({
   const numericAmount = Number(amount)
   const validAmount = Number.isSafeInteger(numericAmount) && numericAmount > 0
   const validDate = !!range && isDateInRange(date, range)
+  const [preview, setPreview] = useState<RewardPreview | null>(null)
+  const [previewKey, setPreviewKey] = useState('')
+  const currentKey = `${amount}:${date}`
+  useEffect(() => {
+    if (!open || !validAmount || !validDate || !previewReward) return
+    let active = true
+    const timer = window.setTimeout(() => {
+      previewReward({ amount, date }).then(
+        (value) => {
+          if (active) {
+            setPreview(value)
+            setPreviewKey(currentKey)
+          }
+        },
+        () => {
+          if (active) {
+            setPreview(null)
+            setPreviewKey(currentKey)
+          }
+        },
+      )
+    }, 300)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [open, amount, date, validAmount, validDate, previewReward, currentKey])
+  const currentPreview = previewKey === currentKey ? preview : null
   const progress =
     goalAmount && goalAmount > 0
       ? savingsProgress(
@@ -71,6 +110,7 @@ export default function SavingsRecordDialog({
       variant="sheet"
       showClose={!saving}
       closeOnEscape={!saving}
+      closeOnBackdrop={!saving}
       className="savings-record-dialog"
     >
       <div className="savings-record">
@@ -117,37 +157,71 @@ export default function SavingsRecordDialog({
             목표 채우기
           </button>
         </div>
-        {progress !== null && (
-          <div className="savings-record__progress">
-            <div>
-              <span>{validAmount ? '기록하면 이번 달' : '이번 달'}</span>
-              <strong>{progress}%</strong>
-            </div>
-            <div
-              className="savings-record__track"
-              role="progressbar"
-              aria-label="기록 후 목표 달성률"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.min(progress, 100)}
-            >
-              <div
-                className="savings-record__projected"
-                style={{ width: `${Math.min(progress, 100)}%` }}
-              />
-              <div
-                className="savings-record__current"
-                style={{
-                  width: `${Math.min(Math.max((savedAmount / (goalAmount || 1)) * 100, 0), 100)}%`,
-                }}
-              />
-              <img
-                src={acornMarker}
-                alt=""
-                style={{ left: `clamp(15px, ${progress}%, 100% - 8px)` }}
-              />
-            </div>
+        {amount !== '' && numericAmount === 0 ? (
+          <div className="savings-record__zero" role="alert">
+            <strong>0원은 기록할 수 없어</strong>
+            <span>오늘 저축한 금액을 입력해 줘</span>
           </div>
+        ) : (
+          progress !== null && (
+            <div className="savings-record__progress">
+              <div>
+                <span>{validAmount ? '기록하면 이번 달' : '이번 달'}</span>
+                <strong>{progress}%</strong>
+              </div>
+              <div
+                className="savings-record__track"
+                role="progressbar"
+                aria-label="기록 후 목표 달성률"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.min(progress, 100)}
+              >
+                <div
+                  className="savings-record__projected"
+                  style={{ width: `${Math.min(progress, 100)}%` }}
+                />
+                <div
+                  className="savings-record__current"
+                  style={{
+                    width: `${Math.min(Math.max((savedAmount / (goalAmount || 1)) * 100, 0), 100)}%`,
+                  }}
+                />
+                <img
+                  src={acornMarker}
+                  alt=""
+                  style={{ left: `clamp(15px, ${progress}%, 100% - 8px)` }}
+                />
+              </div>
+            </div>
+          )
+        )}
+        {currentPreview &&
+          currentPreview.expectedRewardAcorn > 0 &&
+          currentPreview.achievementRateAfter !== null && (
+            <p className="savings-record__reward">
+              목표의{' '}
+              {Math.min(
+                100,
+                Math.floor(currentPreview.achievementRateAfter / 25) * 25,
+              )}
+              %를 채워서 도토리 {currentPreview.expectedRewardAcorn}개를 받을 수
+              있어
+            </p>
+          )}
+        {currentPreview &&
+          currentPreview.expectedRewardAcorn === 0 &&
+          currentPreview.amountToNextReward !== null && (
+            <p className="savings-record__reward">
+              다음 도토리까지{' '}
+              {currentPreview.amountToNextReward.toLocaleString('ko-KR')}원
+              남았어
+            </p>
+          )}
+        {!currentPreview && amount === '' && (
+          <p className="savings-record__reward">
+            목표를 25% 채울 때마다 도토리를 받아
+          </p>
         )}
         {!range && <p role="alert">지금은 기록할 수 있는 기간이 없어.</p>}
         {range && !validDate && (

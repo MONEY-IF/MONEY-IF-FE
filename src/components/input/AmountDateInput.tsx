@@ -62,7 +62,7 @@ export default function AmountDateInput({
           <label className="amount-date-field__sr-only" htmlFor={amountId}>
             저축 금액
           </label>
-          <div className="amount-date-field__amount-wrap">
+          <label className="amount-date-field__amount-wrap" htmlFor={amountId}>
             <span className="amount-date-field__measure" aria-hidden="true">
               {formatted || '눌러서 적기'}
             </span>
@@ -103,7 +103,7 @@ export default function AmountDateInput({
               }}
             />
             {formatted && <span aria-hidden="true">원</span>}
-          </div>
+          </label>
           <div className="amount-date-field__date">
             <label className="amount-date-field__sr-only" htmlFor={dateId}>
               저축한 날짜

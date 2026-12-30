@@ -94,6 +94,30 @@
   color: #a33018;
   font-size: 14px;
 }
+.savings-record .savings-record__reward {
+  color: #9a4a0e;
+  line-height: 1.5;
+}
+.savings-record__zero {
+  display: grid;
+  gap: 8px;
+  padding: 17px 18px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow:
+    0 1px 4px #6b45290f,
+    0 8px 24px #6b45291c;
+}
+.savings-record__zero strong {
+  color: #a8344a;
+  font:
+    18px/18px Jua,
+    sans-serif;
+}
+.savings-record__zero span {
+  color: #7a5f50;
+  font-size: 14px;
+}
 .savings-record__submit {
   height: 54px;
   border: 0;

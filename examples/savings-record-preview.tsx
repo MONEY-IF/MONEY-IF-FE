@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import HomeWithSavings from '../src/pages/home/HomeWithSavings'
+import Toaster from '../src/components/toast/Toaster'
 import { mockHome } from '../src/pages/home/homeMock'
 import '../src/index.css'
 import './savings-record-preview.css'
@@ -9,9 +10,14 @@ import './savings-record-preview.css'
 function Preview() {
   const [saved, setSaved] = useState(180000)
   const [last, setLast] = useState(0)
+  const [paid, setPaid] = useState([25, 50])
   const [failSave, setFailSave] = useState(false)
   const [failUndo, setFailUndo] = useState(false)
   const goal = 300000
+  const reached = (total: number) =>
+    [25, 50, 75, 100].filter(
+      (step) => total >= (goal * step) / 100 && !paid.includes(step),
+    )
   return (
     <>
       <div className="savings-preview-controls">
@@ -47,9 +53,25 @@ function Preview() {
         periodStartDate="2026-12-26"
         periodEndDate="2027-01-25"
         onOpen={() => {}}
+        previewReward={async ({ amount }) => {
+          const after = saved + Number(amount)
+          const newlyReached = reached(after)
+          const remaining = [25, 50, 75, 100].find(
+            (step) => !paid.includes(step) && !newlyReached.includes(step),
+          )
+          return {
+            expectedRewardAcorn: newlyReached.length * 20,
+            amountToNextReward: remaining
+              ? Math.max(0, Math.ceil((goal * remaining) / 100) - after)
+              : null,
+            achievementRateAfter: Math.min(100, (after / goal) * 100),
+          }
+        }}
         saveRecord={async ({ amount }) => {
           if (failSave) throw new Error('preview save failure')
           const value = Number(amount)
+          const newlyReached = reached(saved + value)
+          setPaid([...paid, ...newlyReached])
           setLast(value)
           setSaved(saved + value)
           return {
@@ -57,7 +79,7 @@ function Preview() {
             result: {
               savedAmount: saved + value,
               goalAmount: goal,
-              rewardedAcorns: 20,
+              rewardedAcorns: newlyReached.length * 20,
             },
           }
         }}
@@ -66,6 +88,7 @@ function Preview() {
           setSaved(saved - last)
         }}
       />
+      <Toaster />
     </>
   )
 }

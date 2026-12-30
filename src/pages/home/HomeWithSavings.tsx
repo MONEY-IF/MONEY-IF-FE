@@ -1,10 +1,14 @@
 import { useState } from 'react'
-import SavingsRecordDialog from '../../components/savings/SavingsRecordDialog'
+import SavingsRecordDialog, {
+  type RewardPreview,
+} from '../../components/savings/SavingsRecordDialog'
 import SavingsCompleteDialog, {
   type SavingsResult,
 } from '../../components/savings/SavingsCompleteDialog'
 import HomePage, { type HomeLink } from './HomePage'
 import type { HomeData } from './homeMock'
+import { toast } from '../../components/toast/toast'
+import { savingsProgress } from '../../utils/savings'
 
 type RecordInput = { amount: string; date: string }
 type Props = {
@@ -19,6 +23,7 @@ type Props = {
   ) => Promise<{ id: string; result: SavingsResult }>
   /** 취소 성공 후 호출자가 홈 데이터를 다시 조회한다. */
   undoRecord: (id: string) => Promise<void>
+  previewReward?: (record: RecordInput) => Promise<RewardPreview>
 }
 
 /** 홈의 record 이벤트와 저축 기록/완료 흐름을 연결한다. */
@@ -30,6 +35,7 @@ export default function HomeWithSavings({
   onOpen,
   saveRecord,
   undoRecord,
+  previewReward,
 }: Props) {
   const [draft, setDraft] = useState<RecordInput | null>(null)
   const [completed, setCompleted] = useState<{
@@ -58,6 +64,7 @@ export default function HomeWithSavings({
           today={today}
           savedAmount={data.goal.saved}
           goalAmount={data.goal.goal}
+          previewReward={previewReward}
           onSave={async (input) => {
             const saved = await saveRecord(input)
             setDraft(null)
@@ -68,7 +75,14 @@ export default function HomeWithSavings({
       {completed && (
         <SavingsCompleteDialog
           result={completed.result}
-          onClose={() => setCompleted(null)}
+          onClose={() => {
+            const { rewardedAcorns, savedAmount, goalAmount } = completed.result
+            const milestone =
+              Math.floor(savingsProgress(savedAmount, goalAmount) / 25) * 25
+            setCompleted(null)
+            if (rewardedAcorns > 0 && milestone > 0)
+              toast.reward(rewardedAcorns, `목표 ${milestone}% 달성`)
+          }}
           onUndo={async () => {
             if (!completed) return
             await undoRecord(completed.id)

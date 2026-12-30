@@ -65,6 +65,12 @@
   font-weight: 600;
   opacity: 1;
 }
+@media (max-width: 340px) {
+  .amount-date-field__amount-wrap {
+    padding: 0 10px;
+    font-size: 24px;
+  }
+}
 .amount-date-field__date {
   position: relative;
   display: flex;

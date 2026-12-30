@@ -51,7 +51,7 @@ export default function SavingsCompleteDialog({
   return (
     <Dialog
       open={!!result}
-      title={achieved ? '이번 달 목표 달성!' : '도토리 하나 더!'}
+      title={achieved ? '이번 달 목표 달성!' : '저축을 기록했어!'}
       onClose={onClose}
       closeOnEscape={!undoing}
       className="savings-complete-dialog"
@@ -89,6 +89,7 @@ export default function SavingsCompleteDialog({
               도토리 +{result.rewardedAcorns}
             </div>
           )}
+          {achieved && <p>정산 때 도토리 30개를 더 받아</p>}
           {error && <p role="alert">{error}</p>}
           <button
             type="button"
