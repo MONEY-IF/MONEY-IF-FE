@@ -33,6 +33,11 @@
   white-space: pre;
 }
 
+/* 꼬리는 위쪽 절반이 말풍선에 겹쳐서 4px만 보인다 */
+.speech-bubble > img {
+  margin-top: -4px;
+}
+
 /* 두 줄부터는 줄 사이를 넓힌다 */
 .speech-bubble__talk--lines {
   line-height: 20px;

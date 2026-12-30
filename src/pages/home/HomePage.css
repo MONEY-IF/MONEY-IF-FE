@@ -7,15 +7,15 @@
   --u: calc(var(--home-width) / 390); /* 시안의 1px */
   /* 휴대폰 시계 자리를 비운 맨 윗줄. 시안에서는 48px */
   --home-top: max(12px, 4px + env(safe-area-inset-top, 0px));
-  /* 하단 메뉴 막대의 윗선. 상담 안내의 꼬리가 여기에 닿는다 */
+  /* 하단 메뉴 막대의 윗선. 상담 안내의 꼬리는 이보다 4px 위에 뜬다 */
   --home-bottom: calc(
     var(--nav-bar-height) - 8px + env(safe-area-inset-bottom, 0px)
   );
 
-  /* 맨 윗줄부터 레벨 간판 아래까지 + 말풍선 72 + 사이 2 */
-  --status-height: 322px;
+  /* 맨 윗줄부터 레벨 간판 아래까지 + 말풍선 68 + 사이 2 */
+  --status-height: 318px;
   /* 모아 말풍선의 꼬리 끝 높이. 모아가 클수록 위로 올라간다 */
-  --talk-y: 478;
+  --talk-y: 474;
   /* 메뉴 바로 위에 놓이는 것(상담 안내)의 높이 */
   --above-menu: 42px;
 
@@ -23,15 +23,15 @@
 }
 
 .home--baby {
-  --talk-y: 514;
+  --talk-y: 510;
 }
 
 .home--teen {
-  --talk-y: 472;
+  --talk-y: 468;
 }
 
 .home--adult {
-  --talk-y: 462;
+  --talk-y: 458;
 }
 
 .home__screen {
@@ -121,8 +121,8 @@
 /* 꼬리가 소비 상담 탭을 가리킨다. 스크롤하는 낮은 화면에서도 메뉴 바로 위에 붙어 있다 */
 .home__hint {
   position: sticky;
-  bottom: var(--home-bottom);
-  margin: 0 0 var(--home-bottom) calc(177 * var(--u));
+  bottom: calc(var(--home-bottom) + 4px);
+  margin: 0 0 calc(var(--home-bottom) + 4px) calc(177 * var(--u));
   transform: translateX(-50%);
 }
 

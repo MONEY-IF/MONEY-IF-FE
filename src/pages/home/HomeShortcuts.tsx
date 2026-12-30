@@ -28,6 +28,8 @@ type ShortcutProps = {
   label?: string
   /** 새 소식이 있으면 빨간 느낌표를 붙인다 */
   alert?: boolean
+  /** 그림만 조금 아래에 놓는다 */
+  lowIcon?: boolean
   onClick?: () => void
   children?: ReactNode
 }
@@ -38,6 +40,7 @@ export function Shortcut({
   name,
   label = name,
   alert = false,
+  lowIcon = false,
   onClick,
   children,
 }: ShortcutProps) {
@@ -48,7 +51,11 @@ export function Shortcut({
       aria-label={alert ? `${label}, 새 소식 있음` : label}
       onClick={onClick}
     >
-      <img src={icon} alt="" />
+      <img
+        className={lowIcon ? 'home-shortcut__icon--low' : undefined}
+        src={icon}
+        alt=""
+      />
       {children}
       <span className="home-shortcut__name">{name}</span>
       {alert && (
@@ -100,6 +107,7 @@ function HomeShortcuts({
         icon={letter}
         name="편지"
         alert={hasNewLetter}
+        lowIcon
         onClick={onOpenLetters}
       />
       {hasMission && (
