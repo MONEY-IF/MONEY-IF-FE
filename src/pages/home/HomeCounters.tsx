@@ -24,7 +24,8 @@ function HomeCounters({
   onOpenAcornGuide,
 }: HomeCountersProps) {
   const acornText = acorns.toLocaleString('ko-KR')
-  const experienceText = experience.toLocaleString('ko-KR')
+  // 경험치는 150.50처럼 소수로 올 수 있어서 소수점 아래를 버린다
+  const experienceText = Math.floor(experience).toLocaleString('ko-KR')
 
   return (
     <div className="home-counters">

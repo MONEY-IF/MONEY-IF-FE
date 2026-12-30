@@ -26,12 +26,14 @@ type LevelSignProps = MoaGrowth & {
 /** 저축 목표 카드 아래에 매달린 간판. 성장 단계와 모아 상태를 보여준다 */
 function LevelSign({ stage, percent, condition, onClick }: LevelSignProps) {
   const { name, weather } = CONDITIONS[condition]
+  // 서버는 72.35처럼 소수로 주고, 화면에는 소수점 아래를 버려서 보여준다
+  const shownPercent = Math.floor(percent)
 
   return (
     <button
       type="button"
       className="level-sign"
-      aria-label={`${STAGES[stage]}, 성장 ${percent}%, 모아 상태 ${name}. 성장 단계 보기`}
+      aria-label={`${STAGES[stage]}, 성장 ${shownPercent}%, 모아 상태 ${name}. 성장 단계 보기`}
       onClick={onClick}
     >
       <span className="level-sign__growth">
@@ -43,7 +45,7 @@ function LevelSign({ stage, percent, condition, onClick }: LevelSignProps) {
           >
             {percent > 0 && <span className="level-sign__fill" />}
           </span>
-          {percent}%
+          {shownPercent}%
         </span>
       </span>
       <span className="level-sign__condition">
