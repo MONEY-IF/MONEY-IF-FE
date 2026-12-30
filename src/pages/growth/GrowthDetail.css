@@ -15,6 +15,7 @@
   border: 2px solid var(--mif-border-wood, #8b5e3c);
   border-radius: 20px;
   background: var(--mif-wood-frame, #d9a577);
+  box-shadow: 0 3px 8px rgb(201 156 116 / 18%);
 }
 
 .growth__now::before {
