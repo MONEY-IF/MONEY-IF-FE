@@ -1,0 +1,179 @@
+// 판정 API가 나올 때까지 쓰는 목 계산. 시안 그래프와 같은 규칙으로 하루씩 통장 잔액을 계산한다.
+import { FUNDS, TODAY, type Ask } from './consultMock'
+import { addDays, daysBetween, monthDay } from './dates'
+import { formatWon } from './formatWon'
+
+/** 판정 4단계: 안전, 저축 침범, 마지노선 침범, 잔고 부족 */
+export type VerdictLevel = 'safe' | 'savings' | 'line' | 'short'
+
+/** 계산에 쓴 값 한 줄. 금액이 null이면 멈춘 저축 */
+export type UsedValue = { label: string; amount: number | null }
+
+export type Verdict = {
+  level: VerdictLevel
+  /** 판정서 번호와 날짜 */
+  no: string
+  date: string
+  item: string
+  amount: number
+  /** 저축 지키며 쓸 수 있는 돈 */
+  available: number
+  /** 마지노선. 통장에 꼭 남길 돈 */
+  keep: number
+  /** 이대로 사면 바뀌는 것 */
+  effects: { label: string; value: string }[]
+  /** 판정한 날(0번째)부터 하루씩의 통장 잔액. 마지노선 침범과 잔고 부족의 buy는 저축을 멈췄을 때다 */
+  forecast: { buyDate: string; skip: number[]; buy: number[] }
+  /** 샀을 때 잔액이 가장 적은 날. left가 -면 그만큼 모자란다 */
+  low: { date: string; left: number }
+  /** 샀을 때 통장이 0원이 되는 첫날 */
+  emptyDate: string | null
+  /** low 날짜까지 들어오고 나가는 돈 */
+  moneyIn: UsedValue[]
+  moneyOut: UsedValue[]
+  /** low 다음에 들어오는 돈 */
+  nextIncome: { label: string; date: string }
+}
+
+const [INCOME, SAVING, TRIP, LIVING] = FUNDS.plans.map((p) =>
+  Math.abs(p.amount),
+)
+const TRIP_DATE = '2026-12-20'
+const FIRST_SAVING = 120_000
+const LAST_DAY = daysBetween(TODAY, '2027-02-12')
+const DAYS = Array.from({ length: LAST_DAY + 1 }, (_, day) =>
+  addDays(TODAY, day),
+)
+
+const isPayday = (date: string) => date.endsWith('-10')
+const savingOn = (date: string) => {
+  if (!date.endsWith('-15')) return 0
+  return date === '2026-11-15' ? FIRST_SAVING : SAVING
+}
+
+type Plan = {
+  balance: number
+  saving: boolean
+  trip: boolean
+  buy?: { date: string; amount: number }
+}
+
+function balances({ balance, saving, trip, buy }: Plan): number[] {
+  let left = balance
+  return DAYS.map((date, day) => {
+    if (day > 0) left -= LIVING
+    if (day > 0 && isPayday(date)) left += INCOME
+    if (saving) left -= savingOn(date)
+    if (trip && date === TRIP_DATE) left -= TRIP
+    if (date === buy?.date) left -= buy.amount
+    return left
+  })
+}
+
+function effectsOf(
+  level: VerdictLevel,
+  low: Verdict['low'],
+): Verdict['effects'] {
+  const [, month, day] = low.date.split('-').map(Number)
+  const lowText = `${month}/${day}에 ${formatWon(Math.abs(low.left))}`
+  // 저축과 목표 날짜는 시안 예시 그대로라 금액을 바꾸면 맞지 않을 수 있다
+  if (level === 'safe')
+    return [
+      { label: '11월 저축', value: '30만 그대로' },
+      { label: '노트북 목표', value: '12/15 그대로' },
+      { label: '다음 달 모아', value: '건강하게 그대로' },
+    ]
+  if (level === 'savings')
+    return [
+      { label: '11월 저축', value: '30만에서 20만으로' },
+      { label: '노트북 목표', value: '12/15에서 1/15로' },
+      { label: '다음 달 모아', value: '지금 그대로' },
+    ]
+  return [
+    { label: '저축', value: '11월, 12월 모두 멈춤' },
+    {
+      label: `저축을 멈춰도 ${level === 'line' ? '남는' : '모자란'} 돈`,
+      value: lowText,
+    },
+    { label: '다음 달 모아', value: '지금 그대로' },
+  ]
+}
+
+/** same이면 적어둔 일정과 같은 소비라서 한 번만 계산한다 */
+export function calculate(ask: Ask, balance: number, same: boolean): Verdict {
+  const amount = ask.amount ?? 0
+  const { keep } = FUNDS
+  // 그래프보다 먼 날에 사면 마지막 날에 사는 것으로 계산한다
+  const buyDay = Math.min(daysBetween(TODAY, ask.date), LAST_DAY)
+  const buy = { date: DAYS[buyDay], amount }
+  const base = { balance, saving: true, trip: !same }
+
+  const lowest = (list: number[]) => Math.min(...list.slice(buyDay))
+  const skip = balances(base)
+  const kept = balances({ ...base, buy })
+  const paused = balances({ ...base, saving: false, buy })
+
+  let level: VerdictLevel = 'short'
+  if (lowest(paused) >= 0) level = 'line'
+  if (lowest(paused) >= keep) level = 'savings'
+  if (lowest(kept) >= keep) level = 'safe'
+
+  const saving = level === 'safe' || level === 'savings'
+  const result = saving ? kept : paused
+  const lowDay = result.indexOf(lowest(result), buyDay)
+  const low = { date: DAYS[lowDay], left: result[lowDay] }
+  const emptyDay = result.findIndex((left) => left <= 0)
+
+  const until = DAYS.slice(0, lowDay + 1)
+  const paydays = until.slice(1).filter(isPayday)
+  const savings = until.map(savingOn).filter(Boolean)
+  const nextPayday =
+    DAYS.slice(lowDay + 1).find(isPayday) ?? addDays(DAYS[LAST_DAY], 26)
+
+  const moneyOut: UsedValue[] = [{ label: ask.item, amount }]
+  if (saving && savings.length > 0)
+    moneyOut.push({
+      label: `노트북 모으기${savings.length > 1 ? ` ${savings.length}번` : ''}`,
+      amount: savings.reduce((sum, won) => sum + won, 0),
+    })
+  if (!same && until.includes(TRIP_DATE))
+    moneyOut.push({ label: `${monthDay(TRIP_DATE)} 여행`, amount: TRIP })
+  if (lowDay > 0)
+    moneyOut.push({ label: `생활비 ${lowDay}일`, amount: LIVING * lowDay })
+  if (!saving) moneyOut.push({ label: '노트북 모으기', amount: null })
+
+  return {
+    level,
+    no: '0007',
+    date: TODAY,
+    item: ask.item,
+    amount,
+    available: Math.max(0, lowest(skip) - keep),
+    keep,
+    effects: effectsOf(level, low),
+    forecast: { buyDate: buy.date, skip, buy: result },
+    low,
+    emptyDate: emptyDay < 0 ? null : DAYS[emptyDay],
+    moneyIn: [
+      { label: '통장 잔액', amount: balance },
+      ...paydays.map((date) => ({
+        label: `${Number(date.slice(5, 7))}월 알바비`,
+        amount: INCOME,
+      })),
+    ],
+    moneyOut,
+    nextIncome: {
+      label: `${Number(nextPayday.slice(5, 7))}월 알바비`,
+      date: nextPayday,
+    },
+  }
+}
+
+export async function judge(
+  ask: Ask,
+  balance: number,
+  same: boolean,
+): Promise<Verdict> {
+  await new Promise((resolve) => setTimeout(resolve, 1500))
+  return calculate(ask, balance, same)
+}

@@ -4,16 +4,10 @@ import NavMenu from '../../components/nav/NavMenu'
 import Screen from '../../components/screen/Screen'
 import AskStep from './AskStep'
 import ConfirmStep from './ConfirmStep'
-import {
-  findSamePlan,
-  FUNDS,
-  judge,
-  understand,
-  type Ask,
-  type Verdict,
-} from './consultMock'
+import { findSamePlan, FUNDS, understand, type Ask } from './consultMock'
 import DuplicateStep from './DuplicateStep'
 import FundsStep from './FundsStep'
+import { judge, type Verdict } from './judgeMock'
 import LoadingStep from './LoadingStep'
 import { moaImage } from './moaImages'
 import ResultStep from './ResultStep'
@@ -28,6 +22,7 @@ export default function ConsultPage() {
   const [question, setQuestion] = useState('')
   const [ask, setAsk] = useState<Ask | null>(null)
   const [balance, setBalance] = useState(FUNDS.balance)
+  const [same, setSame] = useState(false)
   const [verdict, setVerdict] = useState<Verdict | null>(null)
   const samePlan = ask && findSamePlan(ask)
   const moa = moaImage('header')
@@ -37,7 +32,7 @@ export default function ConsultPage() {
     if (step !== 'loading' || !ask) return
     // 계산 중에 화면을 떠나면 늦게 온 결과는 버린다
     let left = false
-    judge(ask).then((result) => {
+    judge(ask, balance, same).then((result) => {
       if (left) return
       setVerdict(result)
       setStep('result')
@@ -45,7 +40,7 @@ export default function ConsultPage() {
     return () => {
       left = true
     }
-  }, [step, ask])
+  }, [step, ask, balance, same])
 
   // 단계가 바뀌면 맨 위부터 보여준다
   useEffect(() => {
@@ -77,15 +72,20 @@ export default function ConsultPage() {
               question={question}
               ask={ask}
               onChange={setAsk}
-              onConfirm={() => setStep(samePlan ? 'duplicate' : 'funds')}
+              onConfirm={() => {
+                setSame(false)
+                setStep(samePlan ? 'duplicate' : 'funds')
+              }}
             />
           )}
           {step === 'duplicate' && ask && samePlan && (
-            // 같다/다르다는 판정 API가 나오면 함께 보낸다
             <DuplicateStep
               ask={ask}
               plan={samePlan}
-              onAnswer={() => setStep('funds')}
+              onAnswer={(answer) => {
+                setSame(answer)
+                setStep('funds')
+              }}
             />
           )}
           {step === 'funds' && (

@@ -1,0 +1,88 @@
+import BalanceChart from './BalanceChart'
+import Chevron from './Chevron'
+import { monthDay } from './dates'
+import { formatWon } from './formatWon'
+import type { Verdict } from './judgeMock'
+import Sheet from './Sheet'
+
+/** 그래프 아래 설명의 [제목, 첫 줄, 둘째 줄] */
+function explain(verdict: Verdict): [string, string, string] {
+  const { level, low, emptyDate, keep, amount, available } = verdict
+  const day = monthDay(low.date)
+  const left = formatWon(Math.abs(low.left))
+  const gap = formatWon(Math.abs(available - amount))
+  const kept = `꼭 남기기로 한 ${formatWon(keep)}`
+  const empty = emptyDate && `${monthDay(emptyDate)}에 통장이 0원이 돼`
+
+  switch (level) {
+    case 'safe':
+      return [
+        `${day}에도 ${left}이 남아`,
+        `${kept}을 빼도`,
+        `${gap}이 더 있어.`,
+      ]
+    case 'savings':
+      return [
+        empty ?? `${day}에 ${left}만 남아`,
+        empty ? `${kept}이 모자라.` : `${kept}보다 적어.`,
+        `그래서 저축을 ${gap} 줄여야 해.`,
+      ]
+    case 'line':
+      return [`${day}에 ${left}만 남아`, '저축을 멈춰도', `${kept}보다 적어.`]
+    case 'short':
+      return [empty ?? '', `저축을 멈춰도 ${day}까지`, `${left}이 모자라.`]
+  }
+}
+
+type GraphSheetProps = {
+  verdict: Verdict
+  onOpenValues: () => void
+  onClose: () => void
+}
+
+/** 3-7 판정 그래프 */
+export default function GraphSheet({
+  verdict,
+  onOpenValues,
+  onClose,
+}: GraphSheetProps) {
+  const { amount, available, date, forecast } = verdict
+  const gap = available - amount
+  const [title, first, second] = explain(verdict)
+  const buyDay =
+    forecast.buyDate === date ? '오늘' : `${monthDay(forecast.buyDate)}에`
+
+  return (
+    <Sheet
+      tag="판정 그래프"
+      title={`왜 ${formatWon(Math.abs(gap))} ${gap < 0 ? '초과' : '여유'}일까?`}
+      subtitle="오늘부터 3개월 동안의 통장 잔액이야"
+      onClose={onClose}
+    >
+      <div className="consult-card consult-graph">
+        <ul>
+          <li>안 살 때</li>
+          <li>{buyDay} 살 때</li>
+          <li>마지노선</li>
+        </ul>
+        <BalanceChart verdict={verdict} />
+      </div>
+      <div className="consult-explain">
+        <strong>{title}</strong>
+        <p>
+          {first}
+          <br />
+          {second}
+        </p>
+      </div>
+      <button
+        type="button"
+        className="consult-card consult-more"
+        onClick={onOpenValues}
+      >
+        계산에 쓴 값 보기
+        <Chevron />
+      </button>
+    </Sheet>
+  )
+}
