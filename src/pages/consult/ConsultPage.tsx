@@ -10,10 +10,12 @@ import FundsStep from './FundsStep'
 import { judge, type Verdict } from './judgeMock'
 import LoadingStep from './LoadingStep'
 import { moaImage } from './moaImages'
+import OthersStep from './OthersStep'
 import ResultStep from './ResultStep'
 import './ConsultPage.css'
 
-type Step = 'ask' | 'confirm' | 'duplicate' | 'funds' | 'loading' | 'result'
+type Step =
+  'ask' | 'confirm' | 'duplicate' | 'funds' | 'loading' | 'result' | 'others'
 
 /** 소비 상담. 물어보기부터 판정 결과까지 한 화면에서 단계만 바뀐다 */
 export default function ConsultPage() {
@@ -53,8 +55,13 @@ export default function ConsultPage() {
     <div className="consult">
       <Screen
         theme="yellow"
-        title="소비 상담"
-        subtitle="사기 전에 모아에게 물어봐!"
+        title={step === 'others' ? '다른 방법' : '소비 상담'}
+        subtitle={
+          step === 'others'
+            ? '저축을 지키는 방법을 찾아 봤어'
+            : '사기 전에 모아에게 물어봐!'
+        }
+        onBack={step === 'others' ? () => setStep('result') : undefined}
         mascot={moa && <img className="consult__moa" src={moa} alt="" />}
       >
         <main ref={stepsRef} className="consult__steps">
@@ -100,7 +107,13 @@ export default function ConsultPage() {
           {step === 'loading' && (
             <LoadingStep balance={balance} planCount={FUNDS.plans.length} />
           )}
-          {step === 'result' && verdict && <ResultStep verdict={verdict} />}
+          {step === 'result' && verdict && (
+            <ResultStep
+              verdict={verdict}
+              onOpenOthers={() => setStep('others')}
+            />
+          )}
+          {step === 'others' && verdict && <OthersStep verdict={verdict} />}
         </main>
       </Screen>
       <NavMenu
