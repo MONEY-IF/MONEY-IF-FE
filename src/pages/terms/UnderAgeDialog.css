@@ -48,3 +48,63 @@
 
   flex: 1;
 }
+
+/*
+ * 열릴 때 살짝 커지며 나타나고, 닫힐 때 사라진다. 크기와 속도는 상담 화면 팝업과 같다.
+ * 공통 팝업에 움직임이 생기면 여기부터 아래까지 지운다.
+ */
+.common-dialog:has(.under-age) {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 180ms ease-in,
+    transform 180ms ease-in,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+.common-dialog:has(.under-age)::backdrop {
+  opacity: 0;
+  transition:
+    opacity 180ms ease-in,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+.common-dialog[open]:has(.under-age) {
+  opacity: 1;
+  transform: none;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.common-dialog[open]:has(.under-age)::backdrop {
+  opacity: 1;
+  transition-duration: 240ms;
+  transition-timing-function: ease-out;
+}
+
+/* 열리기 직전의 모습 */
+@starting-style {
+  .common-dialog[open]:has(.under-age) {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  .common-dialog[open]:has(.under-age)::backdrop {
+    opacity: 0;
+  }
+}
+
+/* 움직임 줄이기를 켠 사람에게는 커지지 않고 흐려지기만 한다 */
+@media (prefers-reduced-motion: reduce) {
+  .common-dialog:has(.under-age) {
+    transform: none;
+  }
+
+  @starting-style {
+    .common-dialog[open]:has(.under-age) {
+      transform: none;
+    }
+  }
+}
