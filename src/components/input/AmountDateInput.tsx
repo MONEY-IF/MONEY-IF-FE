@@ -62,9 +62,13 @@ export default function AmountDateInput({
           <label className="amount-date-field__sr-only" htmlFor={amountId}>
             저축 금액
           </label>
-          <label className="amount-date-field__amount-wrap" htmlFor={amountId}>
+          <label
+            className="amount-date-field__amount-wrap"
+            htmlFor={amountId}
+            data-long={formatted.length >= 10 || undefined}
+          >
             <span className="amount-date-field__measure" aria-hidden="true">
-              {formatted || '눌러서 적기'}
+              {formatted || '금액 입력하기'}
             </span>
             <input
               ref={inputRef}
@@ -73,7 +77,7 @@ export default function AmountDateInput({
               type="text"
               inputMode="numeric"
               autoComplete="off"
-              placeholder="눌러서 적기"
+              placeholder="금액 입력하기"
               value={formatted}
               disabled={disabled}
               aria-invalid={!!error || undefined}
