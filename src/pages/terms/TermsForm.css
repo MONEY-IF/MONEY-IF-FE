@@ -167,3 +167,24 @@
     margin-top: 12px;
   }
 }
+
+/* 좁은 화면에서 약관 이름과 [보기]가 붙지 않게 양쪽 여백을 줄인다 */
+@media (max-width: 350px) {
+  .terms__all {
+    gap: 8px;
+    padding: 0 14px;
+  }
+
+  .terms__label {
+    padding-left: 14px;
+  }
+
+  .terms__kind,
+  .terms__kind--optional {
+    margin-left: 8px;
+  }
+
+  .terms__detail {
+    padding-right: 16px;
+  }
+}
