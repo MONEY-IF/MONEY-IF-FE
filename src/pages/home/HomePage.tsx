@@ -10,7 +10,7 @@ import {
   CONSULT_HINT,
   MOA_LINES,
   NO_GOAL_LINE,
-  savingDayLine,
+  SAVING_DAY_LINE,
   WELCOME_LINE,
 } from './moaLines'
 import NoGoalCard from './NoGoalCard'
@@ -50,7 +50,7 @@ function HomePage({ data, onOpen }: HomePageProps) {
 
   // 뒤에 적은 것이 먼저다
   let line = MOA_LINES[growth.condition]
-  if (savingDay?.status === 'TODAY') line = savingDayLine(savingDay.endDate)
+  if (savingDay?.status === 'TODAY') line = SAVING_DAY_LINE
   if (isFirst) line = WELCOME_LINE
   if (!goal) line = NO_GOAL_LINE
 

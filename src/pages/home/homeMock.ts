@@ -41,8 +41,6 @@ export const mockMoaGrowth: MoaGrowth = {
 export type SavingDay = {
   status: 'COUNTDOWN' | 'TODAY' | 'COMPLETED' | 'HIDDEN'
   daysLeft: number
-  /** 이번 저축의 마감일 (yyyy-MM-dd) */
-  endDate: string
 }
 
 /** 홈 오른쪽 바로가기에 보여줄 소식 */
@@ -56,7 +54,7 @@ export type HomeNews = {
 
 export const mockHomeNews: HomeNews = {
   hasNewNotification: true,
-  savingDay: { status: 'COUNTDOWN', daysLeft: 3, endDate: '2026-11-15' },
+  savingDay: { status: 'COUNTDOWN', daysLeft: 3 },
   hasNewLetter: true,
   hasMission: false,
 }

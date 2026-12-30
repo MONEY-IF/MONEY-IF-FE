@@ -11,7 +11,7 @@ import {
   CONSULT_HINT,
   MOA_LINES,
   NO_GOAL_LINE,
-  savingDayLine,
+  SAVING_DAY_LINE,
 } from '../src/pages/home/moaLines'
 import { useHomeBubble } from '../src/pages/home/useHomeBubble'
 import {
@@ -65,7 +65,7 @@ const quiet = { hasNewNotification: false, hasNewLetter: false }
 const day = (status: SavingDay['status'], daysLeft: number): HomeNews => ({
   ...mockHomeNews,
   ...quiet,
-  savingDay: { status, daysLeft, endDate: '2026-11-15' },
+  savingDay: { status, daysLeft },
 })
 const NEWS: [string, HomeNews][] = [
   ['기본', mockHomeNews],
@@ -80,8 +80,7 @@ const NEWS: [string, HomeNews][] = [
 const LINES = [
   ...Object.values(MOA_LINES),
   NO_GOAL_LINE,
-  savingDayLine('2026-11-15'),
-  savingDayLine('2027-01-31'),
+  SAVING_DAY_LINE,
   '보고 싶었어!',
 ]
 

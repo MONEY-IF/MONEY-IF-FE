@@ -21,7 +21,7 @@ const SCREENS: [string, HomeData][] = [
       ...mockHome,
       news: {
         ...mockHomeNews,
-        savingDay: { status: 'TODAY', daysLeft: 0, endDate: '2026-11-15' },
+        savingDay: { status: 'TODAY', daysLeft: 0 },
       },
     },
   ],

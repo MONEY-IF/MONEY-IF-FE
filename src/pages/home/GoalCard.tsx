@@ -25,7 +25,7 @@ function fitAmount(row: HTMLElement) {
 
 function message({ goal, saved, remaining }: SavingGoal) {
   // 퍼센트는 서버가 100에서 멈춰 줘서 금액으로 비교한다
-  if (saved > goal) return '목표를 넘게 모았어!'
+  if (saved > goal) return '목표보다 더 많이 모았어!'
   if (remaining <= 0) return '이번 달 목표를 다 모았어!'
   return `목표까지 ${formatAmount(remaining)} 남았어!`
 }
