@@ -70,6 +70,36 @@
   color: var(--screen-sub);
 }
 
+/* 뒤로 버튼이 있으면 제목을 작게 하고 오른쪽으로 민다 */
+.screen__header[data-back] {
+  padding-left: 54px;
+}
+
+.screen__header[data-back] .screen__title {
+  padding-top: 3px;
+  font-size: 24px;
+  line-height: 34px;
+}
+
+.back-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+.screen__header .back-button {
+  position: absolute;
+  top: 54px;
+  left: 9px;
+}
+
 /* 모아가 본문 패널 위로 살짝 걸친다 */
 .screen__mascot {
   position: absolute;
