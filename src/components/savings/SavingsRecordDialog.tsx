@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Dialog from '../dialog/Dialog'
 import AmountDateInput from '../input/AmountDateInput'
 import { isDateInRange, savingsDateRange } from '../../utils/input'
-import { savingsProgress } from '../../utils/savings'
+import { savingsAmountState, savingsProgress } from '../../utils/savings'
 import acornMarker from '../../assets/home/acorn-marker.svg'
 import './SavingsRecordDialog.css'
 
@@ -50,8 +50,11 @@ export default function SavingsRecordDialog({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const numericAmount = Number(amount)
-  const validAmount = Number.isSafeInteger(numericAmount) && numericAmount > 0
+  const amountState = savingsAmountState(amount)
+  const tooLarge = amountState === 'tooLarge'
+  const validAmount = amountState === 'valid'
   const validDate = !!range && isDateInRange(date, range)
+  const futureDate = !!date && date > today
   const [preview, setPreview] = useState<RewardPreview | null>(null)
   const [previewKey, setPreviewKey] = useState('')
   const currentKey = `${amount}:${date}`
@@ -157,10 +160,20 @@ export default function SavingsRecordDialog({
             목표 채우기
           </button>
         </div>
-        {amount !== '' && numericAmount === 0 ? (
+        {amountState === 'zero' ? (
           <div className="savings-record__zero" role="alert">
             <strong>0원은 기록할 수 없어</strong>
             <span>오늘 저축한 금액을 입력해 줘</span>
+          </div>
+        ) : tooLarge ? (
+          <div className="savings-record__zero" role="alert">
+            <strong>너무 큰 금액이야</strong>
+            <span>10억 원보다 적게 적어 줘</span>
+          </div>
+        ) : futureDate ? (
+          <div className="savings-record__zero" role="alert">
+            <strong>아직 오지 않은 날이야</strong>
+            <span>오늘이나 지난 날을 골라 줘</span>
           </div>
         ) : (
           progress !== null && (
@@ -193,38 +206,38 @@ export default function SavingsRecordDialog({
                   style={{ left: `clamp(15px, ${progress}%, 100% - 8px)` }}
                 />
               </div>
+              {currentPreview &&
+                currentPreview.expectedRewardAcorn > 0 &&
+                currentPreview.achievementRateAfter !== null && (
+                  <p className="savings-record__reward">
+                    목표의{' '}
+                    {Math.min(
+                      100,
+                      Math.floor(currentPreview.achievementRateAfter / 25) * 25,
+                    )}
+                    %를 채워서 도토리 {currentPreview.expectedRewardAcorn}개를
+                    받을 수 있어
+                  </p>
+                )}
+              {currentPreview &&
+                currentPreview.expectedRewardAcorn === 0 &&
+                currentPreview.amountToNextReward !== null && (
+                  <p className="savings-record__reward">
+                    다음 도토리까지{' '}
+                    {currentPreview.amountToNextReward.toLocaleString('ko-KR')}
+                    원 남았어
+                  </p>
+                )}
+              {!currentPreview && amount === '' && (
+                <p className="savings-record__reward">
+                  목표를 25% 채울 때마다 도토리를 받아
+                </p>
+              )}
             </div>
           )
         )}
-        {currentPreview &&
-          currentPreview.expectedRewardAcorn > 0 &&
-          currentPreview.achievementRateAfter !== null && (
-            <p className="savings-record__reward">
-              목표의{' '}
-              {Math.min(
-                100,
-                Math.floor(currentPreview.achievementRateAfter / 25) * 25,
-              )}
-              %를 채워서 도토리 {currentPreview.expectedRewardAcorn}개를 받을 수
-              있어
-            </p>
-          )}
-        {currentPreview &&
-          currentPreview.expectedRewardAcorn === 0 &&
-          currentPreview.amountToNextReward !== null && (
-            <p className="savings-record__reward">
-              다음 도토리까지{' '}
-              {currentPreview.amountToNextReward.toLocaleString('ko-KR')}원
-              남았어
-            </p>
-          )}
-        {!currentPreview && amount === '' && (
-          <p className="savings-record__reward">
-            목표를 25% 채울 때마다 도토리를 받아
-          </p>
-        )}
         {!range && <p role="alert">지금은 기록할 수 있는 기간이 없어.</p>}
-        {range && !validDate && (
+        {range && !validDate && !futureDate && (
           <p role="alert">기록 가능한 기간 안에서 날짜를 골라 줘.</p>
         )}
         {error && <p role="alert">{error}</p>}

@@ -23,7 +23,11 @@ html:has(.common-dialog[open]) {
 }
 
 .common-dialog::backdrop {
-  background: rgb(0 0 0 / 50%);
+  background: color-mix(
+    in srgb,
+    var(--mif-overlay-dim, #4a3024) 42%,
+    transparent
+  );
 }
 .common-dialog__content {
   box-sizing: border-box;
