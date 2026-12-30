@@ -3,6 +3,7 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../src/index.css'
+import SignupSteps from '../src/components/signup-steps/SignupSteps'
 import TermsPage from '../src/pages/terms/TermsPage'
 
 const tell = (message: string) => parent.postMessage(message, location.origin)
@@ -25,6 +26,10 @@ function Outside() {
         <h1>약관 동의</h1>
         <p>버튼을 누르면 무슨 일이 일어날지 여기에 나와요.</p>
         <output>{message}</output>
+        <h1>진행 단계</h1>
+        {[1, 2, 3, 4].map((step) => (
+          <SignupSteps key={step} current={step} />
+        ))}
       </section>
       <iframe title="휴대폰 화면" src="?phone" />
     </div>

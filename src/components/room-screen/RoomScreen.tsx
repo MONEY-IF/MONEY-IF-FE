@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import Moa, { type MoaStage } from '../moa/Moa'
 import Room, { type RoomItem } from '../room/Room'
+import SignupSteps from '../signup-steps/SignupSteps'
 import SpeechBubble from '../speech-bubble/SpeechBubble'
 import './RoomScreen.css'
 
@@ -18,6 +19,8 @@ const FURNITURE: RoomItem[] = [
 type RoomScreenProps = {
   /** 시트 왼쪽 위 간판에 쓰는 화면 제목 */
   title: string
+  /** 가입 진행 단계에서 몇 번째인지. 넣으면 화면 위에 진행 단계가 보인다 */
+  step?: number
   /** 모아가 하는 말. 줄을 바꾸려면 \n을 넣는다 */
   line?: string
   /** 모아의 성장 단계 */
@@ -29,13 +32,19 @@ type RoomScreenProps = {
 /** 위에는 모아의 방, 아래에는 흰 시트가 있는 화면. 시트가 커지면 방이 그만큼 위로 올라간다 */
 function RoomScreen({
   title,
+  step,
   line,
   stage = 'baby',
   children,
 }: RoomScreenProps) {
   return (
-    <main className="room-screen">
+    <main className={`room-screen ${step ? 'room-screen--steps' : ''}`}>
       <div className="room-screen__scene">
+        {step && (
+          <div className="room-screen__steps">
+            <SignupSteps current={step} />
+          </div>
+        )}
         <div className="room-screen__room">
           <Room items={FURNITURE} />
           <div className="room-screen__moa">

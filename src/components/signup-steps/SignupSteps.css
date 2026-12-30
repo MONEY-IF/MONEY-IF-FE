@@ -1,0 +1,71 @@
+/*
+ * 기준: Figma UI PC 컴포넌트 모음 「진행 단계 (PC · 모바일 같이)」
+ * 숫자는 PC 크기(높이 48)이고, 모바일은 그 0.75배(높이 36)다.
+ */
+.signup-steps {
+  --p: 0.75px;
+
+  display: flex;
+  gap: calc(4 * var(--p));
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  /* 단계가 바뀌어도 폭은 그대로다. 5칸이면 시안과 같은 298 */
+  width: calc((58 + 48 * var(--count)) * var(--p));
+  height: calc(48 * var(--p));
+  border: 2px solid var(--mif-brown-500);
+  border-radius: calc(24 * var(--p));
+  background: var(--mif-sand-100);
+  font-weight: 700;
+  font-size: calc(16 * var(--p));
+  font-family: 'IBM Plex Sans KR', sans-serif;
+  line-height: 1;
+}
+
+.signup-steps__line {
+  flex: none;
+  width: calc(12 * var(--p));
+  height: calc(2 * var(--p));
+  border-radius: 1px;
+  background: var(--mif-sand-650);
+}
+
+.signup-steps__line--done {
+  background: var(--mif-brown-800);
+}
+
+.signup-steps__step {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(28 * var(--p));
+  height: calc(28 * var(--p));
+  border-radius: calc(14 * var(--p));
+  background: var(--mif-sand-400);
+  color: var(--mif-brown-700);
+}
+
+.signup-steps__step--done {
+  background: var(--mif-brown-800);
+  color: var(--mif-sand-0);
+}
+
+.signup-steps__step--now {
+  gap: calc(10 * var(--p));
+  box-sizing: border-box;
+  padding: 0 calc(11 * var(--p));
+  background: var(--mif-primary-500);
+  color: var(--mif-sand-0);
+}
+
+.signup-steps__number {
+  letter-spacing: -0.02em;
+}
+
+/* 이 글꼴은 글자가 위로 붙어 보여서 조금 내린다 */
+.signup-steps__name {
+  padding-top: calc(2 * var(--p));
+  font-weight: 400;
+  font-family: Jua, sans-serif;
+}

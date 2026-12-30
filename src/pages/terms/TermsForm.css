@@ -151,3 +151,19 @@
     margin-top: 16px;
   }
 }
+
+@media (max-height: 600px) {
+  .terms__all {
+    height: 48px;
+  }
+
+  .terms__list {
+    margin-top: 8px;
+  }
+
+  .terms .terms__submit {
+    min-height: 50px;
+    padding-top: 15px;
+    margin-top: 12px;
+  }
+}

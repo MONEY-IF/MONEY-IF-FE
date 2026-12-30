@@ -24,7 +24,11 @@ function TermsPage({
   const [isUnderAge, setIsUnderAge] = useState(false)
 
   return (
-    <RoomScreen title="약관 동의" line={'시작하기 전에\n이것만 확인해 줘'}>
+    <RoomScreen
+      title="약관 동의"
+      step={1}
+      line={'시작하기 전에\n이것만 확인해 줘'}
+    >
       <TermsForm
         saving={saving}
         onOpenDetail={onOpenDetail}

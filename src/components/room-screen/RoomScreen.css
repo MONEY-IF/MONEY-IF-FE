@@ -12,7 +12,11 @@
   /* 휴대폰 아래쪽 막대 자리까지 비운다. 시안에서는 40px */
   --sheet-bottom: max(24px, 6px + env(safe-area-inset-bottom, 0px));
   --sheet-top: 42px;
-  --talk-space: calc(80px + env(safe-area-inset-top, 0px)); /* 말풍선 자리 */
+  /* 휴대폰 위쪽 시계 자리까지 비운다. 시안에서는 48px */
+  --screen-top: max(12px, 4px + env(safe-area-inset-top, 0px));
+  --talk-height: 72px;
+  /* 모아 머리 위에 비워둘 높이 */
+  --talk-space: calc(var(--screen-top) + var(--talk-height));
 
   position: relative;
   display: flex;
@@ -25,11 +29,26 @@
   background: #efe7e2;
 }
 
+/* 진행 단계의 높이 36과 말풍선까지의 사이 4 */
+.room-screen--steps {
+  --talk-space: calc(var(--screen-top) + 40px + var(--talk-height));
+}
+
 /* 남는 높이를 방이 다 쓴다. 모아가 절반까지 작아져도 모자라면 스크롤한다 */
 .room-screen__scene {
   position: relative;
   flex: 1 0 calc(var(--talk-space) + 96 * var(--u));
   container-type: size; /* 안에서 100cqh로 이 칸의 높이를 쓴다 */
+}
+
+.room-screen__steps {
+  position: absolute;
+  top: var(--screen-top);
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
 }
 
 .room-screen__room {
@@ -89,5 +108,20 @@
   .room-screen {
     --sheet-top: 32px;
     --sheet-bottom: max(16px, 6px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* 아이폰 SE처럼 아주 낮은 화면에서는 말풍선도 한 줄로 줄여서 모아 자리를 남긴다 */
+@media (max-height: 600px) {
+  .room-screen {
+    --sheet-top: 28px;
+    --sheet-bottom: max(12px, 6px + env(safe-area-inset-bottom, 0px));
+    --talk-height: 52px;
+  }
+
+  .room-screen__talk .speech-bubble__talk {
+    max-width: calc(100vw - 72px);
+    white-space: normal;
+    word-break: keep-all;
   }
 }
