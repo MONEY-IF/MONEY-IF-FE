@@ -1,0 +1,26 @@
+const MAN = 10_000
+const EOK = 100_000_000
+
+/**
+ * 시안 「금액 쓰는 규칙」대로 나눈 [진하게 쓸 앞부분, 작게 쓸 뒷부분].
+ * 30만 + 원 / 12만 + 9,600원 / 9,600원 / 1억이 넘으면 만까지만: 1억 2,450만 + 원
+ */
+export function wonParts(won: number): [string, string] {
+  if (won < MAN) return [`${won.toLocaleString('ko-KR')}원`, '']
+
+  const eok = Math.floor(won / EOK)
+  const man = Math.floor((won % EOK) / MAN)
+  const rest = won % MAN
+  const major = [
+    eok && `${eok.toLocaleString('ko-KR')}억`,
+    man && `${man.toLocaleString('ko-KR')}만`,
+  ]
+    .filter(Boolean)
+    .join(' ')
+  return [major, eok || !rest ? '원' : `${rest.toLocaleString('ko-KR')}원`]
+}
+
+/** 30만 원, 12만 9,600원, 9,600원, 1억 2,450만 원 */
+export function formatWon(won: number): string {
+  return wonParts(won).join(' ').trim()
+}
