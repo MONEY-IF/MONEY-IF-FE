@@ -29,7 +29,10 @@ import './PlanEditor.css'
 type PlanEditorProps = {
   /** 고칠 일정. 없으면 새로 추가한다 */
   entry?: PlanEntry
-  /** 예정지출만 추가할 때. 나가는 돈, 한 번만으로 정해진다 */
+  /**
+   * 예정지출이면 true. 나가는 돈, 한 번만으로 정해진다.
+   * 고칠 때 안 넘기면 날짜가 정해진 나가는 돈을 예정지출로 본다. 시안의 고치기가 고정지출, 고정 수입, 예정지출뿐이다
+   */
   upcoming?: boolean
   /** 저장하는 동안 true. 두 번 저장되거나 닫히지 않게 막는다 */
   saving?: boolean
