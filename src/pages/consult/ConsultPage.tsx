@@ -119,6 +119,8 @@ function ChatRoom() {
     judge(ask, balance, same, nth).then((result) => {
       if (left) return
       setSeen(false)
+      // 나가기 팝업도 같이 닫는다. 남겨두면 다음 질문에서 저절로 다시 뜬다
+      setLeaving(false)
       setRounds((prev) => [
         ...prev.slice(0, -1),
         { ...prev[nth], verdict: result },
