@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Button from '../../components/common/Button'
 import RoomScreen from '../../components/room-screen/RoomScreen'
 import './MeetMoaPage.css'
@@ -28,6 +28,18 @@ function MeetMoaPage({ onDone }: MeetMoaPageProps) {
   /** 첫인사에 고른 답. 아직 고르지 않았으면 null */
   const [reply, setReply] = useState<string | null>(null)
   const { lines, answers } = reply === null ? HELLO : PROMISE
+  /** 마지막 답을 빠르게 두 번 눌러도 onDone은 한 번만 부른다 */
+  const isDone = useRef(false)
+
+  const choose = (answer: string) => {
+    if (reply === null) {
+      setReply(answer)
+      return
+    }
+    if (isDone.current) return
+    isDone.current = true
+    onDone?.()
+  }
 
   return (
     <RoomScreen
@@ -54,7 +66,7 @@ function MeetMoaPage({ onDone }: MeetMoaPageProps) {
             <Button
               key={answer}
               className="meet-moa__answer"
-              onClick={() => (reply === null ? setReply(answer) : onDone?.())}
+              onClick={() => choose(answer)}
             >
               {answer}
             </Button>
