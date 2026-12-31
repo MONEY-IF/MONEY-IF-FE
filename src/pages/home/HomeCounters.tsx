@@ -12,7 +12,7 @@ type HomeCountersProps = {
   experience: number
   /** 도토리나 하트를 눌렀을 때 (도토리 저장고) */
   onOpenStorage?: () => void
-  /** +를 눌렀을 때 (도토리 얻는 법) */
+  /** +를 눌렀을 때 (도토리 모으는 방법) */
   onOpenAcornGuide?: () => void
 }
 
@@ -24,7 +24,8 @@ function HomeCounters({
   onOpenAcornGuide,
 }: HomeCountersProps) {
   const acornText = acorns.toLocaleString('ko-KR')
-  const experienceText = experience.toLocaleString('ko-KR')
+  // 경험치는 150.50처럼 소수로 올 수 있어서 소수점 아래를 버린다
+  const experienceText = Math.floor(experience).toLocaleString('ko-KR')
 
   return (
     <div className="home-counters">
@@ -42,7 +43,7 @@ function HomeCounters({
         <button
           type="button"
           className="home-counter__plus"
-          aria-label="도토리 얻는 법 보기"
+          aria-label="도토리 모으는 방법 보기"
           onClick={onOpenAcornGuide}
         >
           <img src={plus} alt="" />

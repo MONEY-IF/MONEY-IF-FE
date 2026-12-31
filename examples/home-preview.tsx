@@ -118,7 +118,7 @@ createRoot(document.getElementById('root')!).render(
           <HomeCounters
             {...value}
             onOpenStorage={() => console.log('도토리 저장고로')}
-            onOpenAcornGuide={() => console.log('도토리 얻는 법으로')}
+            onOpenAcornGuide={() => console.log('도토리 모으는 방법으로')}
           />
         </section>
       ))}

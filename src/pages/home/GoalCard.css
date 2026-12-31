@@ -4,7 +4,7 @@
 .goal-card {
   --goal-frame-line: var(--mif-border-wood, #8b5e3c);
   --goal-accent: var(--mif-text-accent, #b04a0a);
-  --goal-sub: #6b4f40;
+  --goal-sub: var(--mif-brown-800, #77573f);
   --goal-title: #fff9f0;
   --goal-track: #e6cba8;
   --goal-track-line: #a8724d;
@@ -43,10 +43,12 @@
   position: absolute;
   top: -13px;
   left: 18px;
+  box-sizing: border-box;
   display: grid;
   place-items: center;
   width: 124px;
   height: 30px;
+  padding-top: 2px;
   background: url('../../assets/home/goal-tab.svg') center / 100% 100% no-repeat;
   color: var(--goal-title);
   font-family: Jua, sans-serif;
@@ -99,17 +101,18 @@
   background: var(--goal-fill);
 }
 
-/* 0%와 100%에서도 막대 밖으로 나가 숫자를 가리지 않게 한다 */
+/* 100%에서 막대 밖으로 나가 숫자를 가리지 않게 한다 */
 .goal-card__acorn {
   position: absolute;
   top: calc(50% - 16px);
-  left: clamp(9px, calc(var(--goal-percent) + 2px), calc(100% - 9px));
+  left: clamp(3px, calc(var(--goal-percent) + 2px), calc(100% - 9px));
   width: 30px;
   height: 30px;
   transform: translateX(-50%);
 }
 
 .goal-card__percent {
+  margin: 3px 0 0 auto;
   color: var(--goal-accent);
   font-weight: 700;
   font-size: 14px;
@@ -126,7 +129,7 @@
 /* 저축 목표가 없을 때. 카드 전체가 아니라 안의 버튼만 누를 수 있다 */
 .goal-card--empty {
   align-items: center;
-  padding: 36px 0 0;
+  padding: 32px 0 0;
   cursor: default;
 }
 
@@ -140,11 +143,11 @@
 .goal-card .goal-card__set {
   --common-button-primary-bg: var(--mif-action-money, #f5913e);
   --common-button-primary-border: transparent;
-  --common-button-primary-text: var(--mif-text-default, #4a3024);
+  --common-button-primary-text: var(--mif-text-inverse, #fff);
 
   width: 180px;
   min-height: 40px;
-  margin-top: 10px;
+  margin-top: 13px;
   padding: 0;
   border-radius: 20px;
   font-weight: 400;

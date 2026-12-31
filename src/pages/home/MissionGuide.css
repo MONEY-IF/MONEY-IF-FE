@@ -1,0 +1,139 @@
+/* 기준: Figma UI 「처음 온 홈 가이드 · 미션 (1-10)」 「첫 상담 뒤 홈 가이드 · 미션 (1-10)」 */
+.mission-guide {
+  isolation: isolate;
+  width: var(--home-width);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  outline: none;
+  background: none;
+  font-family: 'IBM Plex Sans KR', sans-serif;
+  animation: mission-guide-in 240ms ease-out;
+}
+
+/* 화면이 서서히 어두워지며 안내가 나타난다 */
+@keyframes mission-guide-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 뒤 화면을 어둡게 하는 막 */
+.mission-guide::backdrop {
+  background: none;
+}
+
+.mission-guide::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: var(--mif-overlay-dim, #3a2418);
+  opacity: 0.42;
+  content: '';
+}
+
+/* 안내가 떠 있는 동안 뒤 화면이 움직이면 미션 자리와 어긋난다 */
+html:has(.mission-guide[open]) {
+  overflow: hidden;
+}
+
+/* 홈의 미션 아이콘과 똑같은 자리. 바로가기 한 줄은 70px */
+.mission-guide__spot {
+  --row: 3;
+
+  position: absolute;
+  isolation: isolate;
+  top: calc(var(--home-top) - 4px + var(--row) * 70px);
+  right: 10px;
+  width: 64px;
+}
+
+/* 저축 목표가 없으면 저축일이 빠져서 한 줄 올라간다 */
+.mission-guide__spot--row-2 {
+  --row: 2;
+}
+
+/* 미션 뒤의 흐린 빛 */
+.mission-guide__spot::before {
+  position: absolute;
+  z-index: -1;
+  inset: -6px -5px;
+  border-radius: 20px;
+  background: var(--mif-bg-nav, #fffaf1);
+  filter: blur(8px);
+  content: '';
+}
+
+.mission-guide__spot .home-shortcut {
+  width: 100%;
+}
+
+.mission-guide__talk {
+  position: absolute;
+  top: -1px;
+  right: 82px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: max-content;
+  /* 좁은 화면에서는 왼쪽에 12px을 남기고 두 줄로 바꾼다 */
+  max-width: calc(var(--home-width) - 104px);
+  margin: 0;
+  padding: 16px 18px 13px;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--mif-text-sub, #7a5f50);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.mission-guide__talk strong {
+  color: var(--mif-text-default, #4a3024);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 16px;
+}
+
+/* 미션을 가리키는 꼬리 */
+.mission-guide__talk::after {
+  position: absolute;
+  top: 28px;
+  right: -8px;
+  width: 9px;
+  height: 14px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  content: '';
+}
+
+.mission-guide__close {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--home-bottom) + 21px);
+  left: 0;
+  width: max-content;
+  height: 44px;
+  margin: 0 auto;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-weight: 500;
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mission-guide__close:focus-visible {
+  border-radius: 12px;
+  outline: 3px solid #fff;
+}

@@ -23,7 +23,7 @@ const NOTICES: Record<
     line: '와이파이나 데이터를\n확인해 줄래?',
   },
   server: {
-    title: '우리 쪽에 문제가 생겼어',
+    title: '서버에 문제가 생겼어',
     detail: '잠시 후에 다시 시도해 줘',
     line: '얼른 고쳐볼게,\n조금만 기다려 줘!',
   },
