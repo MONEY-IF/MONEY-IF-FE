@@ -14,6 +14,8 @@ import { formatWon } from './formatWon'
 const ICONS = { income, saving, trip, living }
 
 type FundsStepProps = {
+  /** 이 채팅방에서 처음 하는 판정인지 */
+  first: boolean
   balance: number
   keep: number
   plans: Plan[]
@@ -28,6 +30,7 @@ function shortWon(won: number) {
 
 /** 3-4 판정 재료. 통장 잔액과 계산에 쓰는 일정을 확인한다 */
 export default function FundsStep({
+  first,
   balance,
   keep,
   plans,
@@ -39,7 +42,11 @@ export default function FundsStep({
 
   return (
     <>
-      <Bubble>처음 한 번만 적으면, 다음부터는 잔액만 확인하면 돼</Bubble>
+      <Bubble>
+        {first
+          ? '처음 한 번만 적으면, 다음부터는 잔액만 확인하면 돼'
+          : '잔액이 지금도 맞아?'}
+      </Bubble>
 
       <form
         className="consult-card consult-balance"

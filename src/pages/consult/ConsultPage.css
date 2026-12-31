@@ -21,13 +21,9 @@
   box-sizing: border-box;
 }
 
-/* 메뉴 자리만큼 비우되, 본문 배경은 화면 끝까지 이어지게 패널 안쪽에 여백을 준다 */
 .consult .screen__body {
   display: flex;
-  flex-direction: column;
-  padding-bottom: calc(
-    var(--nav-bar-height) + 24px + env(safe-area-inset-bottom, 0px)
-  );
+  padding: 0;
 }
 
 .consult__moa {
@@ -42,9 +38,99 @@
   flex-direction: column;
   gap: 16px;
   align-items: stretch;
-  width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
+  min-width: 0;
+  /* 메뉴 자리만큼 비우되, 본문 배경은 화면 끝까지 이어지게 안쪽에 여백을 준다 */
+  padding: 26px max(24px, (100% - 720px) / 2)
+    calc(var(--nav-bar-height) + 24px + env(safe-area-inset-bottom, 0px));
+}
+
+/*
+ * 제목과 모아는 고정하고 패널 안에서만 스크롤한다.
+ * 휴대폰을 가로로 눕히면 대화 볼 자리가 너무 좁아서 페이지 전체가 스크롤된다.
+ */
+@media (min-height: 500px), (orientation: portrait) {
+  .consult .screen {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  .consult .screen__header {
+    flex: none;
+  }
+
+  .consult .screen__body {
+    flex: 1;
+    min-height: 0;
+    overflow: clip; /* 둥근 모서리 밖으로 대화가 나가지 않게 */
+  }
+
+  .consult__steps {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* 대화가 쌓이는 채팅창 */
+.consult-chat,
+.consult-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.consult-chat {
+  flex: 1;
+}
+
+.consult-chat[hidden] {
+  display: none;
+}
+
+.consult-chat > * {
+  scroll-margin-top: 20px;
+}
+
+.consult-turn {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  outline: 0;
+}
+
+.consult-turn:last-child {
+  flex: 1;
+}
+
+/* 지난 단계는 기록만 남긴다 */
+.consult-turn[data-past]
+  :is(.consult-bottom, .consult-examples, .consult-pill, .consult-add) {
+  display: none;
+}
+
+.consult-turn:disabled input:not([type='date']) {
+  color: inherit;
+  opacity: 1;
+  -webkit-text-fill-color: currentcolor;
+}
+
+/* 내 대답이 먼저, 모아의 말과 카드가 이어서 하나씩 떠오른다 */
+.consult-chat > .consult-bubble:nth-last-child(2),
+.consult-turn[data-enter] > * {
+  animation: consult-step-up 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.consult-turn[data-enter] > :nth-child(1) {
+  animation-delay: 160ms;
+}
+
+.consult-turn[data-enter] > :nth-child(2) {
+  animation-delay: 280ms;
+}
+
+.consult-turn[data-enter] > :nth-child(n + 3) {
+  animation-delay: 400ms;
 }
 
 /* 버튼과 입력창은 화면 아래쪽에 붙인다 */
@@ -926,27 +1012,62 @@
   color: var(--ink);
   background: none;
   border: 0;
-  animation: consult-sheet-in 240ms ease-out;
+  animation: consult-sheet-up 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .consult-sheet::backdrop {
   background: rgb(58 36 24 / 0.4);
+  animation: consult-fade-in 360ms ease-out;
+}
+
+/* 닫을 때는 내려간 자리에 머문다. 끝나면 Sheet.tsx가 진짜로 닫는다 */
+.consult-sheet[data-closing] {
+  pointer-events: none;
+  animation: consult-sheet-down 260ms ease-in forwards;
+}
+
+.consult-sheet[data-closing]::backdrop {
+  animation: consult-fade-out 260ms ease-in forwards;
 }
 
 html:has(.consult-sheet[open]) {
   overflow: hidden;
 }
 
-@keyframes consult-sheet-in {
+@keyframes consult-sheet-up {
   from {
-    opacity: 0;
-    transform: translateY(40px);
+    transform: translateY(100%);
   }
 }
 
+@keyframes consult-sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes consult-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes consult-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* 움직임 줄이기를 켠 기기에서는 미끄러지지 않고 흐려지기만 한다 */
 @media (prefers-reduced-motion: reduce) {
-  .consult-sheet {
-    animation: none;
+  .consult-sheet,
+  .consult-popup {
+    animation-name: consult-fade-in;
+  }
+
+  .consult-sheet[data-closing],
+  .consult-popup[data-closing] {
+    animation-name: consult-fade-out;
   }
 }
 
@@ -1024,7 +1145,8 @@ html:has(.consult-sheet[open]) {
   margin: -8px -12px -8px -15px;
 }
 
-.consult-sheet header button:first-child + div h2 {
+/* 닫기 버튼이 없는 '계산에 쓴 값'만 제목이 작다 */
+.consult-sheet header > div:last-child h2 {
   font-size: 20px;
 }
 
@@ -1349,13 +1471,716 @@ html:has(.consult-sheet[open]) {
   min-height: 50px;
 }
 
+/* ---------- 3-9 결정하기 ---------- */
+.consult-sheet h2:focus {
+  outline: 0;
+}
+
+.consult-decision {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 18px;
+  padding: 2px 0 30px;
+}
+
+.consult-sheet button:disabled {
+  cursor: not-allowed;
+}
+
+.consult-textbutton {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 16px;
+  margin: 1px 0 -9px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--sub);
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.consult-yesno + .consult-textbutton {
+  margin-bottom: 3px;
+}
+
+.consult-decision[data-view='choose'] {
+  padding-bottom: 6px;
+}
+
+.consult-choices {
+  display: grid;
+  gap: 12px;
+}
+
+.consult-choices button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 80px;
+  padding: 12px 23px 12px 22px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sub);
+  text-align: left;
+  letter-spacing: inherit;
+  cursor: pointer;
+  border: 0;
+  border-radius: 24px;
+}
+
+.consult-choices button:hover:not(:disabled) {
+  background: var(--field);
+}
+
+.consult-choices strong {
+  display: block;
+  margin-bottom: 5px;
+  font-family: Jua, sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+
+/* 나무 액자 모양 금액 칸 */
+.consult-frame {
+  padding: 6px;
+  background: #d9a577;
+  border: 2.2px solid #8b5e3c;
+  border-radius: 20px;
+}
+
+.consult-frame > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 67px;
+  padding: 0 11px 0 18px;
+  background: #fffdf8;
+  border: 1.6px solid #b98058;
+  border-radius: 13px;
+}
+
+.consult-frame strong,
+.consult-frame .consult-amount {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 40px;
+  color: var(--accent);
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 389px) {
+  .consult-frame strong,
+  .consult-frame .consult-amount {
+    font-size: 24px;
+    white-space: nowrap;
+  }
+}
+
+.consult-frame button,
+.consult-plan button {
+  display: flex;
+  flex: none;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.consult-frame .consult-chevron,
+.consult-plan .consult-chevron,
+.consult-calendar__outcome .consult-chevron {
+  width: 6px;
+  color: inherit;
+}
+
+.consult-frame input,
+.consult-plan input {
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid var(--brown);
+  border-radius: 0;
+  outline: 0;
+}
+
+.consult-ask {
+  padding: 12px 20px 11px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sub);
+  background: #f5e8da;
+  border-radius: 24px;
+}
+
+.consult-ask strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.consult-yesno {
+  display: grid;
+  flex: none;
+  grid-template-columns: 112px 1fr;
+  gap: 12px;
+}
+
+.consult-plan {
+  --line: #e3cdb8;
+
+  padding: 0 20px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.consult-plan > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 66px;
+}
+
+.consult-plan > div > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.consult-plan button {
+  padding: 0 4px 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--brown);
+}
+
+.consult-plan > div:first-child button,
+.consult-plan .consult-amount {
+  color: var(--accent);
+}
+
+/* 다시 볼 날 고르기 */
+.consult-later {
+  display: grid;
+  gap: 16px;
+  margin-bottom: -4px;
+}
+
+.consult-later label,
+.consult-later button {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.consult-later__best {
+  justify-content: space-between;
+  min-height: 104px;
+  padding: 10px 18px 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #3a6b33;
+  background: #fff1df;
+  border: 2px solid #e5701e;
+  border-radius: 24px;
+}
+
+.consult-later__best small {
+  display: block;
+  width: fit-content;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--ink);
+  background: #f5913e;
+  border-radius: 12px;
+}
+
+.consult-later__best strong {
+  display: block;
+  margin: 7px 0 2px;
+  font-family: Jua, sans-serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 28px;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+
+.consult-later input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  appearance: none;
+  cursor: pointer;
+  background: #fff;
+  border: 1.5px solid #8b6a55;
+  border-radius: 50%;
+}
+
+.consult-later input:checked {
+  border: 7px solid #e5701e;
+}
+
+.consult-later input:focus-visible {
+  outline: 3px solid var(--brown);
+  outline-offset: 2px;
+}
+
+.consult-later .consult-card {
+  padding: 6px 20px;
+  border-radius: 24px;
+}
+
+.consult-later .consult-card > * {
+  width: 100%;
+  min-height: 56px;
+}
+
+.consult-later .consult-card > * + * {
+  border: 0;
+  border-top: 1.5px solid #f0e4d6;
+}
+
+.consult-later .consult-card strong,
+.consult-later button {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.consult-later button {
+  justify-content: space-between;
+  padding: 0 8px 0 0;
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+.consult-later .consult-card span {
+  margin: 0 auto 0 11px;
+  font-size: 14px;
+  color: var(--sub);
+}
+
+.consult-later em {
+  margin-right: 13px;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.consult-later em[data-safe] {
+  color: #3a6b33;
+}
+
+/* 달력 */
+.consult-decision[data-view$='Date'] {
+  gap: 15px;
+  padding: 0 0 16px;
+}
+
+.consult-calendar__month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -2px;
+}
+
+.consult-calendar__month strong {
+  font-family: Jua, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.consult-calendar button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+.consult-calendar__month button {
+  width: 44px;
+  height: 44px;
+}
+
+.consult-calendar__days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+  justify-items: center;
+}
+
+.consult-calendar__days span {
+  font-size: 14px;
+  line-height: 32px;
+  color: var(--sub);
+}
+
+.consult-calendar__days span:first-child {
+  color: #b83a3a;
+}
+
+.consult-calendar__days button[data-sunday] {
+  color: #b83a3a;
+}
+
+.consult-calendar__days button:hover:not(:disabled) {
+  background: #f5e8da;
+}
+
+.consult-calendar__days button[aria-pressed='true'] {
+  color: #fff;
+  background: var(--brown);
+}
+
+.consult-calendar button:disabled {
+  opacity: 0.35;
+}
+
+.consult-calendar__outcome {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  padding: 0 20px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 24px;
+}
+
+.consult-calendar__outcome button {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px 0 8px;
+  font: inherit;
+  color: var(--accent);
+  letter-spacing: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+/* ---------- 가운데 팝업 ---------- */
+.consult-popup {
+  width: 330px;
+  max-width: calc(100% - 32px);
+  max-height: calc(100dvh - 48px);
+  padding: 32px 28px 28px;
+  margin: auto;
+  overflow-y: auto;
+  color: var(--ink);
+  text-align: center;
+  background: #fff;
+  border: 0;
+  border-radius: 32px;
+}
+
+.consult-popup::backdrop {
+  background: rgb(58 36 24 / 0.4);
+  animation: consult-fade-in 240ms ease-out;
+}
+
+.consult-popup {
+  animation: consult-pop-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.consult-popup[data-closing] {
+  pointer-events: none;
+  animation: consult-pop-out 180ms ease-in forwards;
+}
+
+.consult-popup[data-closing]::backdrop {
+  animation: consult-fade-out 180ms ease-in forwards;
+}
+
+@keyframes consult-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes consult-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.consult-popup > img {
+  display: block;
+  margin: 0 auto 12px;
+}
+
+.consult-popup > img[data-empty] {
+  opacity: 0.45;
+}
+
+.consult-popup h2 {
+  margin: 0;
+  font-family: Jua, sans-serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 28px;
+  letter-spacing: 0;
+}
+
+.consult-popup > p {
+  margin: 7px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sub);
+}
+
+.consult-popup .consult-popup__kept {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 0 20px;
+  margin: 15px 0 -1px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  background: #f5e8da;
+  border-radius: 22px;
+}
+
+.consult-popup__kept strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.consult-popup__actions {
+  display: grid;
+  margin-top: 23px;
+}
+
+.consult-popup__actions:has(:nth-child(2)) {
+  grid-template-columns: 104px 1fr;
+  gap: 12px;
+}
+
+/* 아이콘이 없는 팝업은 글이 조금 크다 */
+.consult-popup:not(:has(> img)) {
+  padding-bottom: 34px;
+}
+
+.consult-popup:not(:has(> img)) > p {
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* ---------- 화면 전환. transition.ts가 html에 data-motion을 붙인 동안만 쓰인다 ---------- */
+::view-transition {
+  pointer-events: none; /* 바뀌는 중에도 누를 수 있게 */
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 채팅창과 다른 방법. 스크롤되는 칸째로 바꿔서 고정된 제목 위로 넘치지 않게 한다 */
+html:is([data-motion='open'], [data-motion='back'], [data-motion='card'])
+  .consult__steps {
+  view-transition-name: consult-room;
+  view-transition-group: contain;
+}
+
+::view-transition-group-children(consult-room) {
+  overflow: clip;
+}
+
+html:is([data-motion='open'], [data-motion='back'], [data-motion='card']) .nav {
+  view-transition-name: consult-nav;
+}
+
+[data-motion='open']::view-transition-old(consult-room),
+[data-motion='back']::view-transition-old(consult-room) {
+  animation: consult-fade-out 140ms ease-in both;
+}
+
+[data-motion='open']::view-transition-new(consult-room) {
+  animation: consult-step-left 360ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+
+[data-motion='back']::view-transition-new(consult-room) {
+  animation: consult-step-right 360ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+
+@keyframes consult-step-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@keyframes consult-step-left {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+@keyframes consult-step-right {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+}
+
+/* 이전 글자를 빨리 지워서 새 글자와 겹쳐 보이는 시간을 줄인다 */
+[data-motion='sheet']::view-transition-old(*),
+[data-motion='card']::view-transition-old(*) {
+  animation-duration: 130ms;
+}
+
+[data-motion='sheet']::view-transition-new(*),
+[data-motion='card']::view-transition-new(*) {
+  animation-duration: 220ms;
+}
+
+/* 시트 안 화면. 시트 높이가 이어서 늘고 준다 */
+html[data-motion='sheet'] .consult-sheet {
+  view-transition-name: consult-sheet;
+}
+
+/* 바뀌는 동안 뒤가 비치지 않게 시트 모양으로 바탕을 깐다. 위 18px은 이름표가 나온 자리라 비운다 */
+::view-transition-group(consult-sheet) {
+  box-sizing: border-box;
+  background: linear-gradient(#fff, #efe7e2) padding-box;
+  border-top: 18px solid transparent;
+  border-radius: 36px 36px 0 0 / 54px 54px 0 0;
+}
+
+::view-transition-image-pair(consult-sheet) {
+  inset: -18px 0 0;
+}
+
+/* 다른 방법 카드 */
+html[data-motion='card'] .consult-others details:nth-of-type(1) {
+  view-transition-name: consult-card-1;
+}
+
+html[data-motion='card'] .consult-others details:nth-of-type(2) {
+  view-transition-name: consult-card-2;
+}
+
+html[data-motion='card'] .consult-others details:nth-of-type(3) {
+  view-transition-name: consult-card-3;
+}
+
+/* 크기가 바뀌어도 글자가 늘어나지 않게 위쪽에 맞추고 자른다 */
+::view-transition-old(consult-card-1),
+::view-transition-new(consult-card-1),
+::view-transition-old(consult-card-2),
+::view-transition-new(consult-card-2),
+::view-transition-old(consult-card-3),
+::view-transition-new(consult-card-3) {
+  height: 100%;
+  object-fit: none;
+  object-position: top;
+}
+
+::view-transition-group(consult-card-1),
+::view-transition-group(consult-card-2),
+::view-transition-group(consult-card-3) {
+  background: #fff;
+  border-radius: 26px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation-duration: 1ms;
+  }
+
+  [data-motion='open']::view-transition-new(consult-room),
+  [data-motion='back']::view-transition-new(consult-room),
+  .consult-chat > .consult-bubble:nth-last-child(2),
+  .consult-turn[data-enter] > * {
+    animation-name: consult-fade-in;
+  }
+}
+
+/* ---------- 작은 변화 ---------- */
+.consult button,
+.consult input[type='radio'] {
+  transition:
+    color 160ms,
+    background-color 160ms,
+    border-color 160ms,
+    border-width 160ms,
+    opacity 160ms,
+    filter 160ms;
+}
+
+/* 고치기를 누르면 바뀌는 글자와 입력칸 */
+.consult-amount,
+.consult-frame strong,
+.consult-plan button,
+.consult-balance .consult-pill--fill {
+  animation: consult-fade-in 220ms ease-out;
+}
+
 /* ---------- PC: 왼쪽 메뉴 자리를 비운다. 두 칸 배치는 다음 작업 ---------- */
 @media (min-width: 1024px) {
   .consult {
     padding-left: var(--nav-side-width);
   }
 
-  .consult .screen__body {
+  .consult__steps {
     padding-bottom: 32px;
   }
 
@@ -1367,5 +2192,9 @@ html:has(.consult-sheet[open]) {
   .consult-sheet__panel {
     padding-bottom: 32px;
     border-radius: 36px;
+  }
+
+  ::view-transition-group(consult-sheet) {
+    border-radius: 36px / 54px 54px 36px 36px;
   }
 }

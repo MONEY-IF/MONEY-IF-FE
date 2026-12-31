@@ -7,8 +7,9 @@ import Bubble from './Bubble'
 import { TODAY, type Ask } from './consultMock'
 
 type ConfirmStepProps = {
-  question: string
   ask: Ask
+  /** 말에 금액이 없어서 되묻는지. 금액을 채워도 이미 한 말은 바뀌지 않는다 */
+  asksAmount: boolean
   onChange: (ask: Ask) => void
   onConfirm: () => void
 }
@@ -21,8 +22,8 @@ function dateLabel(date: string) {
 
 /** 3-2 내용 확인. 할부는 3순위라 결제 방법 줄을 두지 않는다 */
 export default function ConfirmStep({
-  question,
   ask,
+  asksAmount,
   onChange,
   onConfirm,
 }: ConfirmStepProps) {
@@ -31,11 +32,8 @@ export default function ConfirmStep({
 
   return (
     <>
-      <Bubble mine>{question}</Bubble>
       <Bubble>
-        {ask.amount === null
-          ? '얼마인지만 더 알려 줘'
-          : '이렇게 이해했어. 맞아?'}
+        {asksAmount ? '얼마인지만 더 알려 줘' : '이렇게 이해했어. 맞아?'}
       </Bubble>
 
       <div className="consult-card consult-confirm">

@@ -1,9 +1,12 @@
+import { useState, type ReactNode } from 'react'
 import BalanceChart from './BalanceChart'
 import Chevron from './Chevron'
 import { monthDay } from './dates'
 import { formatWon } from './formatWon'
 import type { Verdict } from './judgeMock'
 import Sheet from './Sheet'
+import { transition } from './transition'
+import ValuesView from './ValuesView'
 
 /** 그래프 아래 설명의 [제목, 첫 줄, 둘째 줄] */
 function explain(verdict: Verdict): [string, string, string] {
@@ -36,21 +39,36 @@ function explain(verdict: Verdict): [string, string, string] {
 
 type GraphSheetProps = {
   verdict: Verdict
-  onOpenValues: () => void
+  /** 계산에 쓴 값에서 말하는 모아 얼굴 */
+  face: ReactNode
   onClose: () => void
 }
 
-/** 3-7 판정 그래프 */
+/** 3-7 판정 그래프. 계산에 쓴 값은 같은 시트에서 내용만 바꿔 보여준다 */
 export default function GraphSheet({
   verdict,
-  onOpenValues,
+  face,
   onClose,
 }: GraphSheetProps) {
+  const [showValues, setShowValues] = useState(false)
   const { amount, available, date, forecast } = verdict
   const gap = available - amount
   const [title, first, second] = explain(verdict)
   const buyDay =
     forecast.buyDate === date ? '오늘' : `${monthDay(forecast.buyDate)}에`
+
+  if (showValues)
+    return (
+      <Sheet
+        tag="계산에 쓴 값"
+        title="모아가 계산해 봤어"
+        onBack={() => transition('sheet', () => setShowValues(false))}
+        hideClose
+        onClose={onClose}
+      >
+        <ValuesView verdict={verdict} face={face} />
+      </Sheet>
+    )
 
   return (
     <Sheet
@@ -78,7 +96,7 @@ export default function GraphSheet({
       <button
         type="button"
         className="consult-card consult-more"
-        onClick={onOpenValues}
+        onClick={() => transition('sheet', () => setShowValues(true))}
       >
         계산에 쓴 값 보기
         <Chevron />

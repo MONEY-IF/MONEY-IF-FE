@@ -43,6 +43,8 @@ export type Other = {
   /** 줄어드는 저축. 0이면 저축 그대로 */
   savingCut: number
   effects: Verdict['effects']
+  /** 이걸로 결정하면 살 금액과 날짜 */
+  pick: { amount: number; date: string }
 }
 
 const [INCOME, SAVING, TRIP, LIVING] = FUNDS.plans.map((p) =>
@@ -54,6 +56,9 @@ const LAST_DAY = daysBetween(TODAY, '2027-02-12')
 const DAYS = Array.from({ length: LAST_DAY + 1 }, (_, day) =>
   addDays(TODAY, day),
 )
+
+/** 계산할 수 있는 마지막 날 */
+export const LAST_DATE = DAYS[LAST_DAY]
 
 const isPayday = (date: string) => date.endsWith('-10')
 const savingOn = (date: string) => {
@@ -188,6 +193,29 @@ export function calculate(
   }
 }
 
+/** ask.date에 사면 어떻게 되는지. savingCut은 저축 침범일 때 줄어드는 저축 */
+export type Outcome = { level: VerdictLevel; savingCut: number }
+
+export function outcomeOn(ask: Ask, balance: number, same: boolean): Outcome {
+  const { level, amount, available } = calculate(ask, balance, same)
+  return { level, savingCut: level === 'savings' ? amount - available : 0 }
+}
+
+/** 저축을 지키며 살 수 있는 첫 알바비 날 */
+export function safePayday(
+  ask: Ask,
+  balance: number,
+  same: boolean,
+): string | undefined {
+  // ponytail: 그래프와 같은 3개월만 본다. 그 뒤의 잔액까지는 서버가 판단한다
+  return DAYS.find(
+    (date) =>
+      date > ask.date &&
+      isPayday(date) &&
+      outcomeOn({ ...ask, date }, balance, same).level === 'safe',
+  )
+}
+
 /** 저축을 지키며 살 수 있는 금액, 안전해지는 첫 알바비 날, 저축을 줄이는 방법 순서 */
 export function findOthers(ask: Ask, balance: number, same: boolean): Other[] {
   const { level, available, low, amount, effects } = calculate(
@@ -204,19 +232,15 @@ export function findOthers(ask: Ask, balance: number, same: boolean): Other[] {
       title: `${formatWon(available)} 안에서 사기`,
       detail: '조금 더 싼 걸로 골라 봐',
       ...kept,
+      pick: { amount: available, date: ask.date },
     })
-  // ponytail: 그래프와 같은 3개월만 본다. 그 뒤의 잔액까지는 서버가 판단한다
-  const payday = DAYS.find(
-    (date) =>
-      date > ask.date &&
-      isPayday(date) &&
-      calculate({ ...ask, date }, balance, same).level === 'safe',
-  )
+  const payday = safePayday(ask, balance, same)
   if (payday)
     others.push({
       title: `${monthDay(payday)}에 사기`,
       detail: '알바비가 들어온 다음이야',
       ...kept,
+      pick: { amount, date: payday },
     })
   // 마지노선 침범과 잔고 부족은 저축을 멈춰도 안 되니 권하지 않는다
   if (level === 'savings')
@@ -228,6 +252,7 @@ export function findOthers(ask: Ask, balance: number, same: boolean): Other[] {
           : `${monthDay(ask.date)}에 살 수 있어`,
       savingCut: amount - available,
       effects,
+      pick: { amount, date: ask.date },
     })
   return others
 }
@@ -236,10 +261,13 @@ export async function judge(
   ask: Ask,
   balance: number,
   same: boolean,
+  /** 이 채팅방에서 몇 번째 판정인지. 0부터 */
+  nth: number,
 ): Promise<Verdict> {
   await new Promise((resolve) => setTimeout(resolve, 1500))
   return {
     ...calculate(ask, balance, same),
+    no: String(7 + nth).padStart(4, '0'),
     others: findOthers(ask, balance, same),
   }
 }

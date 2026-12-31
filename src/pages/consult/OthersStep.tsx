@@ -1,10 +1,19 @@
+import { useState } from 'react'
 import Button from '../../components/common/Button'
 import Bubble from './Bubble'
 import { formatWon } from './formatWon'
-import type { Verdict } from './judgeMock'
+import type { Other, Verdict } from './judgeMock'
+import { transition } from './transition'
 
 /** 3-8 다른 방법. 카드를 누르면 바뀌는 것이 펼쳐지고, 한 번에 하나만 펼쳐진다 */
-export default function OthersStep({ verdict }: { verdict: Verdict }) {
+export default function OthersStep({
+  verdict,
+  onDecide,
+}: {
+  verdict: Verdict
+  onDecide: (pick: Other['pick']) => void
+}) {
+  const [opened, setOpened] = useState<string | null>(null)
   const { item, amount, available, others } = verdict
 
   return (
@@ -19,8 +28,19 @@ export default function OthersStep({ verdict }: { verdict: Verdict }) {
         <Bubble>지금은 저축을 지키면서 살 방법을 못 찾았어</Bubble>
       )}
       {others.map((other) => (
-        <details key={other.title} name="others" className="consult-card">
-          <summary>
+        <details
+          key={other.title}
+          open={other.title === opened}
+          className="consult-card"
+        >
+          <summary
+            onClick={(e) => {
+              e.preventDefault()
+              transition('card', () =>
+                setOpened(other.title === opened ? null : other.title),
+              )
+            }}
+          >
             <div>
               <h2>{other.title}</h2>
               <p>{other.detail}</p>
@@ -39,8 +59,9 @@ export default function OthersStep({ verdict }: { verdict: Verdict }) {
               </div>
             ))}
           </dl>
-          {/* 결정하기는 다음 작업에서 연결한다 */}
-          <Button fullWidth>이걸로 결정</Button>
+          <Button fullWidth onClick={() => onDecide(other.pick)}>
+            이걸로 결정
+          </Button>
         </details>
       ))}
     </div>

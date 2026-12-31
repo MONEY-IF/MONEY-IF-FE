@@ -3,7 +3,6 @@ import Bubble from './Bubble'
 import { monthDay } from './dates'
 import { formatWon } from './formatWon'
 import type { UsedValue, Verdict } from './judgeMock'
-import Sheet from './Sheet'
 
 const total = (values: UsedValue[]) =>
   formatWon(values.reduce((sum, value) => sum + (value.amount ?? 0), 0))
@@ -46,50 +45,36 @@ function conclude(verdict: Verdict): [string, string] {
   }
 }
 
-type ValuesSheetProps = {
+type ValuesViewProps = {
   verdict: Verdict
   face: ReactNode
-  onBack: () => void
-  onClose: () => void
 }
 
 /** 3-7 계산에 쓴 값. 가장 위험한 날까지 들어오고 나가는 돈을 보여준다 */
-export default function ValuesSheet({
-  verdict,
-  face,
-  onBack,
-  onClose,
-}: ValuesSheetProps) {
+export default function ValuesView({ verdict, face }: ValuesViewProps) {
   const { level, moneyIn, moneyOut, nextIncome } = verdict
   const [title, detail] = conclude(verdict)
 
   return (
-    <Sheet
-      tag="계산에 쓴 값"
-      title="모아가 계산해 봤어"
-      onBack={onBack}
-      onClose={onClose}
-    >
-      <div className="consult-values">
-        {face}
-        <div>
-          <Bubble>내 돈은 {total(moneyIn)}이야</Bubble>
-          <Values values={moneyIn} />
-          <Bubble>
-            {level === 'safe' ? '그중에' : '그런데'} {total(moneyOut)}이 나가
-          </Bubble>
-          <Values values={moneyOut} />
-          <div className="consult-values__end">
-            <strong>{title}</strong>
-            <p>{detail}</p>
-          </div>
-          {(level === 'line' || level === 'short') && (
-            <Bubble>
-              {nextIncome.label}는 {Number(nextIncome.date.slice(8))}일에 들어와
-            </Bubble>
-          )}
+    <div className="consult-values">
+      {face}
+      <div>
+        <Bubble>내 돈은 {total(moneyIn)}이야</Bubble>
+        <Values values={moneyIn} />
+        <Bubble>
+          {level === 'safe' ? '그중에' : '그런데'} {total(moneyOut)}이 나가
+        </Bubble>
+        <Values values={moneyOut} />
+        <div className="consult-values__end">
+          <strong>{title}</strong>
+          <p>{detail}</p>
         </div>
+        {(level === 'line' || level === 'short') && (
+          <Bubble>
+            {nextIncome.label}는 {Number(nextIncome.date.slice(8))}일에 들어와
+          </Bubble>
+        )}
       </div>
-    </Sheet>
+    </div>
   )
 }
