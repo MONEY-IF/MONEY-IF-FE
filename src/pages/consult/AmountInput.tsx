@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { changeAmount } from './changeAmount'
 
 type AmountInputProps = {
   label: string
@@ -32,8 +33,7 @@ export default function AmountInput({
         }
         onChange={(e) => {
           // 9자리(10억 미만)까지만 받는다. 정확한 상한은 정책이 나오면 바꾼다
-          const digits = e.target.value.replace(/\D/g, '').slice(0, 9)
-          onChange(digits ? Number(digits) : null)
+          changeAmount(e.target, 9, onChange)
         }}
       />
       {text && '원'}

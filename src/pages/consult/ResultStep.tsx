@@ -1,11 +1,14 @@
+import { useState } from 'react'
 import chart from '../../assets/consult/chart.svg'
 import Button from '../../components/common/Button'
 import Bubble from './Bubble'
 import Chevron from './Chevron'
-import type { Verdict } from './consultMock'
 import { formatWon, wonParts } from './formatWon'
+import GraphSheet from './GraphSheet'
+import type { Verdict } from './judgeMock'
 import { moaImage } from './moaImages'
 import Stamp from './Stamp'
+import ValuesSheet from './ValuesSheet'
 
 const LEVELS = {
   safe: { name: '안전', line: '저축 그대로 지키면서 살 수 있어!' },
@@ -23,28 +26,40 @@ function Won({ won }: { won: number }) {
   )
 }
 
-/** 3-6 판정 결과. 네 가지 판정은 색과 글만 다르다 */
-export default function ResultStep({ verdict }: { verdict: Verdict }) {
-  const { level, item, amount, available } = verdict
+function Face({ level }: { level: Verdict['level'] }) {
   const face = moaImage(`face-${level}`)
+  return (
+    <div className="consult-result__face">
+      {face && <img src={face} alt="" />}
+      {level !== 'safe' && (
+        <svg width="9" height="12" viewBox="0 0 9 12" aria-hidden="true">
+          <path
+            d="M4.5 1C5.8 3.5 8 5.4 8 7.6A3.5 3.5 0 0 1 1 7.6C1 5.4 3.2 3.5 4.5 1Z"
+            fill="#9fd8f2"
+            stroke="#4f8fb0"
+            strokeWidth="1.1"
+          />
+        </svg>
+      )}
+    </div>
+  )
+}
+
+type ResultStepProps = {
+  verdict: Verdict
+  onOpenOthers: () => void
+}
+
+/** 3-6 판정 결과. 네 가지 판정은 색과 글만 다르다 */
+export default function ResultStep({ verdict, onOpenOthers }: ResultStepProps) {
+  const { level, item, amount, available } = verdict
+  const [sheet, setSheet] = useState<'graph' | 'values' | null>(null)
   const gap = available - amount
 
   return (
     <div className="consult-result" data-level={level}>
       <div className="consult-result__say">
-        <div className="consult-result__face">
-          {face && <img src={face} alt="" />}
-          {level !== 'safe' && (
-            <svg width="9" height="12" viewBox="0 0 9 12" aria-hidden="true">
-              <path
-                d="M4.5 1C5.8 3.5 8 5.4 8 7.6A3.5 3.5 0 0 1 1 7.6C1 5.4 3.2 3.5 4.5 1Z"
-                fill="#9fd8f2"
-                stroke="#4f8fb0"
-                strokeWidth="1.1"
-              />
-            </svg>
-          )}
-        </div>
+        <Face level={level} />
         <div>
           <strong className="consult-result__tag">{LEVELS[level].name}</strong>
           <Bubble>{LEVELS[level].line}</Bubble>
@@ -85,8 +100,11 @@ export default function ResultStep({ verdict }: { verdict: Verdict }) {
               {formatWon(Math.abs(gap))} {gap < 0 ? '초과' : '여유'}
             </strong>
           </p>
-          {/* 그래프, 다른 방법, 결정하기는 다음 작업에서 연결한다 */}
-          <button type="button" className="consult-receipt__graph">
+          <button
+            type="button"
+            className="consult-receipt__graph"
+            onClick={() => setSheet('graph')}
+          >
             <img src={chart} alt="" />
             판정 그래프 확인하기
             <Chevron />
@@ -94,12 +112,31 @@ export default function ResultStep({ verdict }: { verdict: Verdict }) {
         </div>
       </section>
 
+      {/* 결정하기는 다음 작업에서 연결한다 */}
       <div className="consult-actions consult-bottom">
         {level !== 'safe' && (
-          <Button variant="secondary">다른 방법 보기</Button>
+          <Button variant="secondary" onClick={onOpenOthers}>
+            다른 방법 보기
+          </Button>
         )}
         <Button>결정하기</Button>
       </div>
+
+      {sheet === 'graph' && (
+        <GraphSheet
+          verdict={verdict}
+          onOpenValues={() => setSheet('values')}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === 'values' && (
+        <ValuesSheet
+          verdict={verdict}
+          face={<Face level={level} />}
+          onBack={() => setSheet('graph')}
+          onClose={() => setSheet(null)}
+        />
+      )}
     </div>
   )
 }
