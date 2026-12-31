@@ -96,14 +96,6 @@
   text-align: center;
 }
 
-.consult-loading.consult-failed {
-  padding: 7px 22px;
-}
-
-.consult-loading.consult-failed li:first-child {
-  background: none;
-}
-
 .consult-loading.consult-failed li:last-child span {
   color: var(--mif-text-danger);
 }

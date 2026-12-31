@@ -596,46 +596,7 @@
 }
 
 .consult-loading {
-  padding: 24px 22px 9px;
-}
-
-.consult-loading__dots {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  justify-content: center;
-  height: 28px;
-  margin-bottom: 19px;
-}
-
-.consult-loading__dots i {
-  width: 8px;
-  height: 8px;
-  background: #f3b98a;
-  border-radius: 50%;
-  animation: consult-dot 1.2s infinite;
-}
-
-.consult-loading__dots i:nth-child(2) {
-  animation-delay: 0.4s;
-}
-
-.consult-loading__dots i:nth-child(3) {
-  animation-delay: 0.8s;
-}
-
-@keyframes consult-dot {
-  0%,
-  33% {
-    background: #e5701e;
-    transform: scale(1.75);
-  }
-
-  50%,
-  100% {
-    background: #f3b98a;
-    transform: none;
-  }
+  padding: 7px 22px;
 }
 
 .consult-loading ul {
@@ -651,6 +612,10 @@
   height: 52px;
   padding: 3px 1px 0;
   font-size: 14px;
+}
+
+.consult-loading li:first-child {
+  background: none;
 }
 
 .consult-loading b {
