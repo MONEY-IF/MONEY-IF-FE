@@ -36,16 +36,31 @@ function Outside() {
   )
 }
 
+// 서버 대신 2초 동안 저장하는 척한다. 그동안 체크와 버튼이 안 눌려야 한다
+function Phone() {
+  const [saving, setSaving] = useState(false)
+
+  return (
+    <TermsPage
+      saving={saving}
+      onAgree={({ NOTIFICATION }) => {
+        setSaving(true)
+        tell('저장하는 중 (2초)')
+        setTimeout(() => {
+          setSaving(false)
+          tell(`가입 진행. 알림·이메일 ${NOTIFICATION ? '받음' : '안 받음'}`)
+        }, 2000)
+      }}
+      onRestart={() => tell('[처음으로] 첫 소개 화면으로 이동')}
+      onOpenDetail={(id) => tell(`[보기] ${id} 전문 열기`)}
+    />
+  )
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {new URLSearchParams(location.search).has('phone') ? (
-      <TermsPage
-        onAgree={({ NOTIFICATION }) =>
-          tell(`가입 진행. 알림·이메일 ${NOTIFICATION ? '받음' : '안 받음'}`)
-        }
-        onRestart={() => tell('[처음으로] 첫 소개 화면으로 이동')}
-        onOpenDetail={(id) => tell(`[보기] ${id} 전문 열기`)}
-      />
+      <Phone />
     ) : (
       <Outside />
     )}

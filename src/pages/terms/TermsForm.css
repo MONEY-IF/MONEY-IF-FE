@@ -41,6 +41,12 @@
   cursor: inherit;
 }
 
+/* 저장하는 동안에는 체크를 바꿀 수 없다 */
+.terms__all:has(:disabled),
+.terms__label:has(:disabled) {
+  cursor: default;
+}
+
 .terms__check:checked {
   border: 0;
   background: var(--mif-action-default) url('../../assets/terms/check.svg')

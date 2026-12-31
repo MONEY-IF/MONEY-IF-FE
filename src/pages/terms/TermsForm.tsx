@@ -37,7 +37,7 @@ const allSetTo = (checked: boolean): TermsAgreement => ({
 })
 
 type TermsFormProps = {
-  /** 저장하는 동안 true. 두 번 누르지 못하게 막는다 */
+  /** 저장하는 동안 true. 버튼을 두 번 누르거나 체크를 바꾸지 못하게 막는다 */
   saving?: boolean
   /** [보기]를 눌렀을 때. 그 약관의 전문을 연다 */
   onOpenDetail?: (id: TermId) => void
@@ -60,6 +60,7 @@ function TermsForm({ saving = false, onOpenDetail, onSubmit }: TermsFormProps) {
           type="checkbox"
           className="terms__check"
           checked={allChecked}
+          disabled={saving}
           onChange={() => setAgreement(allSetTo(!allChecked))}
         />
         <span className="terms__all-text">전체 동의</span>
@@ -73,6 +74,7 @@ function TermsForm({ saving = false, onOpenDetail, onSubmit }: TermsFormProps) {
                 type="checkbox"
                 className="terms__check"
                 checked={agreement[id]}
+                disabled={saving}
                 onChange={() =>
                   setAgreement((prev) => ({ ...prev, [id]: !prev[id] }))
                 }
