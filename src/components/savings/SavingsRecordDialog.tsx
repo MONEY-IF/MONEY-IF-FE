@@ -122,9 +122,13 @@ export default function SavingsRecordDialog({
           onAmountChange={(value) => {
             setLastQuickAmount(null)
             setAmount(value)
+            setError('')
           }}
           date={date}
-          onDateChange={setDate}
+          onDateChange={(value) => {
+            setDate(value)
+            setError('')
+          }}
           minDate={range?.min}
           maxDate={range?.max}
           today={today}
@@ -136,12 +140,13 @@ export default function SavingsRecordDialog({
               key={value}
               type="button"
               className={lastQuickAmount === value ? 'is-recent' : undefined}
-              disabled={saving}
+              disabled={saving || tooLarge}
               onClick={() => {
                 const next = (validAmount ? numericAmount : 0) + value
                 if (Number.isSafeInteger(next)) {
                   setAmount(String(next))
                   setLastQuickAmount(value)
+                  setError('')
                 }
               }}
             >
@@ -153,6 +158,7 @@ export default function SavingsRecordDialog({
             disabled={saving || !goalAmount || savedAmount >= goalAmount}
             onClick={() => {
               setLastQuickAmount(null)
+              setError('')
               if (goalAmount)
                 setAmount(String(Math.max(0, goalAmount - savedAmount)))
             }}
