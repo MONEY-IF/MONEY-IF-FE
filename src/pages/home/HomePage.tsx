@@ -1,9 +1,9 @@
-import Moa from '../../components/moa/Moa'
 import NavMenu, { type NavTab } from '../../components/nav/NavMenu'
 import SpeechBubble from '../../components/speech-bubble/SpeechBubble'
 import GoalCard from './GoalCard'
 import HomeCounters from './HomeCounters'
 import type { HomeData } from './homeMock'
+import HomeMoa from './HomeMoa'
 import HomeRoom from './HomeRoom'
 import HomeShortcuts from './HomeShortcuts'
 import LevelSign from './LevelSign'
@@ -67,9 +67,7 @@ function HomePage({ data, onOpen }: HomePageProps) {
         <div className="home__screen">
           <div className="home__scene">
             <HomeRoom condition={growth.condition} />
-            <div className="home__moa">
-              <Moa stage={growth.stage} condition={growth.condition} />
-            </div>
+            <HomeMoa stage={growth.stage} condition={growth.condition} />
             <div className="home__talk">
               <SpeechBubble text={line} visible={showMoa} />
             </div>
