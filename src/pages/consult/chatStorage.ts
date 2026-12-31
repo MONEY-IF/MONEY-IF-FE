@@ -1,4 +1,4 @@
-import type { Ask } from './consultMock'
+import type { Ask, Plan } from './consultMock'
 import type { Verdict } from './judgeMock'
 
 export type Step =
@@ -7,12 +7,16 @@ export type Step =
 /** 질문 하나에서 판정까지. 채팅방에는 여러 개가 이어진다 */
 export type Round = {
   question: string
+  /** 처음 하는 상담인지. 아니면 잔액만 다시 확인한다 */
+  first: boolean
   ask: Ask | null
   /** 말에 금액이 없어서 되물었는지 */
   asksAmount: boolean
   balance: number
-  /** 적어둔 일정과 같은 소비인지 */
-  same: boolean
+  /** 계산에 쓰는 일정 */
+  plans: Plan[]
+  /** 같은 소비라고 답한 적어둔 일정 */
+  same: Plan | null
   verdict: Verdict | null
 }
 
@@ -23,7 +27,7 @@ type Chat = { turns: Turn[]; rounds: Round[] }
 type SavedChat = Chat & { at: number }
 
 /** 저장하는 모양이 바뀌면 숫자를 올린다. 예전 모양은 불러오지 않는다 */
-const KEY = 'consult-chat-v1'
+const KEY = 'consult-chat-v3'
 const KEEP_MS = 30 * 60 * 1000
 
 function read(): SavedChat | null {

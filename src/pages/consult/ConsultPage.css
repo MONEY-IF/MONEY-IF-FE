@@ -117,19 +117,19 @@
 
 /* 내 대답이 먼저, 모아의 말과 카드가 이어서 하나씩 떠오른다 */
 .consult-chat > .consult-bubble:nth-last-child(2),
-.consult-turn[data-enter] > * {
+.consult-turn[data-enter] > :not(dialog) {
   animation: consult-step-up 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-.consult-turn[data-enter] > :nth-child(1) {
+.consult-turn[data-enter] > :nth-child(1):not(dialog) {
   animation-delay: 160ms;
 }
 
-.consult-turn[data-enter] > :nth-child(2) {
+.consult-turn[data-enter] > :nth-child(2):not(dialog) {
   animation-delay: 280ms;
 }
 
-.consult-turn[data-enter] > :nth-child(n + 3) {
+.consult-turn[data-enter] > :nth-child(n + 3):not(dialog) {
   animation-delay: 400ms;
 }
 
@@ -282,6 +282,40 @@
   background: #5a3a22;
   border: 0;
   border-radius: 50%;
+}
+
+.consult-input[data-locked] {
+  background: #f3e6db;
+}
+
+.consult-input[data-locked] button {
+  cursor: not-allowed;
+  background: #b9a08f;
+}
+
+/* ---------- 하루 3번을 다 쓴 날 ---------- */
+.consult-today li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 62px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.consult-today i {
+  width: 26px;
+}
+
+.consult-today li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.consult-today em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--sub);
 }
 
 /* ---------- 아래 버튼 ---------- */
@@ -1155,6 +1189,76 @@ html:has(.consult-sheet[open]) {
   margin-top: 60px;
 }
 
+/* 제목 없이 이름표만 있는 시트 */
+.consult-sheet header:not(:has(h2)) {
+  margin: -16px 0 3px;
+}
+
+/* ---------- 예정지출 추가 ---------- */
+.consult-form {
+  display: grid;
+  gap: 16px;
+}
+
+.consult-form label {
+  padding-left: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sub);
+}
+
+.consult-form label > span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 55px;
+  padding: 0 18px;
+  margin: 5px 0 0 -4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid #e3cdb8;
+  border-radius: 18px;
+}
+
+.consult-form label > span:focus-within {
+  border-color: var(--brown);
+}
+
+.consult-form b {
+  font-weight: inherit;
+}
+
+.consult-form input {
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+.consult-form input[type='text']:only-child {
+  width: 100%;
+}
+
+.consult-form + .common-button {
+  flex: none;
+  margin-top: 34px;
+}
+
+.consult-form__note {
+  margin: 14px 0 -8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sub);
+  text-align: center;
+}
+
 /* ---------- 3-7 판정 그래프 ---------- */
 .consult-graph {
   padding: 18px 20px 13px;
@@ -2020,6 +2124,49 @@ html:has(.consult-sheet[open]) {
   line-height: 24px;
 }
 
+/* 두 버튼의 너비가 같은 팝업 */
+.consult-popup[data-even]:not(:has(> img)) {
+  padding-bottom: 28px;
+}
+
+.consult-popup[data-even] .consult-popup__actions {
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 27px;
+}
+
+.consult-popup[data-even] > p + .consult-popup__actions {
+  margin-top: 31px;
+}
+
+.consult-popup__balance {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 78px;
+  padding: 0 20px;
+  margin-top: 23px;
+  text-align: left;
+  background: var(--field);
+  border-radius: 22px;
+}
+
+.consult-popup__balance p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--sub);
+}
+
+.consult-popup__balance strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  color: var(--ink);
+}
+
 /* ---------- 화면 전환. transition.ts가 html에 data-motion을 붙인 동안만 쓰인다 ---------- */
 ::view-transition {
   pointer-events: none; /* 바뀌는 중에도 누를 수 있게 */
@@ -2149,7 +2296,7 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
   [data-motion='open']::view-transition-new(consult-room),
   [data-motion='back']::view-transition-new(consult-room),
   .consult-chat > .consult-bubble:nth-last-child(2),
-  .consult-turn[data-enter] > * {
+  .consult-turn[data-enter] > :not(dialog) {
     animation-name: consult-fade-in;
   }
 }

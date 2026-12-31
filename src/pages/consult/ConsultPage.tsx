@@ -22,11 +22,19 @@ import DecisionFlow from './DecisionFlow'
 import DuplicateStep from './DuplicateStep'
 import FundsStep from './FundsStep'
 import { judge, type Other } from './judgeMock'
+import LimitStep from './LimitStep'
 import LoadingStep from './LoadingStep'
 import { moaImage } from './moaImages'
 import OthersStep from './OthersStep'
 import Popup from './Popup'
 import ResultStep from './ResultStep'
+import {
+  addPlan,
+  isUsedUp,
+  recordDecision,
+  recordVerdict,
+  today,
+} from './todayMock'
 import { transition } from './transition'
 import './ConsultPage.css'
 
@@ -35,10 +43,12 @@ function newRound(question: string, balance: number): Round {
   const ask = question ? understand(question) : null
   return {
     question,
+    first: today.length === 0,
     ask,
     asksAmount: ask?.amount === null,
     balance,
-    same: false,
+    plans: FUNDS.plans,
+    same: null,
     verdict: null,
   }
 }
@@ -70,6 +80,8 @@ function ChatRoom() {
   const navigate = useNavigate()
   /** 잠깐 나갔다 왔으면 이어갈 대화가 있다 */
   const [saved] = useState(loadChat)
+  /** 이어갈 대화 없이 들어왔는데 오늘 3번을 다 썼는지 */
+  const [limited] = useState(() => !saved && isUsedUp())
   /** 지금까지 나온 대화. 마지막이 지금 단계 */
   const [turns, setTurns] = useState<Turn[]>(
     saved?.turns ?? [{ round: 0, step: 'ask' }],
@@ -116,8 +128,9 @@ function ChatRoom() {
     if (step !== 'loading' || !ask) return
     // 계산 중에 화면을 떠나면 늦게 온 결과는 버린다
     let left = false
-    judge(ask, balance, same, nth).then((result) => {
+    judge(ask, balance, same).then((result) => {
       if (left) return
+      recordVerdict(result, balance)
       setSeen(false)
       // 나가기 팝업도 같이 닫는다. 남겨두면 다음 질문에서 저절로 다시 뜬다
       setLeaving(false)
@@ -177,7 +190,9 @@ function ChatRoom() {
   }
 
   function renderTurn(turn: Turn, past: boolean) {
-    const { ask, asksAmount, balance, verdict } = rounds[turn.round]
+    const { first, ask, asksAmount, balance, plans, verdict } =
+      rounds[turn.round]
+    if (limited) return <LimitStep />
     if (turn.step === 'ask')
       return (
         <AskStep
@@ -206,7 +221,7 @@ function ChatRoom() {
               ask={ask}
               plan={samePlan}
               onAnswer={(answer) => {
-                update({ same: answer })
+                update({ same: answer ? samePlan : null })
                 say('funds')
               }}
             />
@@ -215,16 +230,18 @@ function ChatRoom() {
       case 'funds':
         return (
           <FundsStep
-            first={turn.round === 0}
+            first={first}
+            past={past}
             balance={balance}
             keep={FUNDS.keep}
-            plans={FUNDS.plans}
+            plans={plans}
             onChangeBalance={(changed) => update({ balance: changed })}
+            onAddPlan={(plan) => update({ plans: addPlan(plan) })}
             onJudge={() => say('loading')}
           />
         )
       case 'loading':
-        return <LoadingStep balance={balance} planCount={FUNDS.plans.length} />
+        return <LoadingStep balance={balance} planCount={plans.length} />
       case 'result':
         return (
           verdict && (
@@ -234,12 +251,15 @@ function ChatRoom() {
                 onOpenOthers={openOthers}
                 onDecide={() => setDecision({})}
               />
-              {!past && (
-                <Composer
-                  placeholder="다른 것도 물어봐도 돼"
-                  onSend={askAgain}
-                />
-              )}
+              {!past &&
+                (isUsedUp() ? (
+                  <Composer locked />
+                ) : (
+                  <Composer
+                    placeholder="다른 것도 물어봐도 돼"
+                    onSend={askAgain}
+                  />
+                ))}
             </>
           )
         )
@@ -307,7 +327,10 @@ function ChatRoom() {
             balance={balance}
             same={same}
             pick={decision.pick}
-            onSaved={clearChat}
+            onSaved={(decision) => {
+              recordDecision(decision)
+              clearChat()
+            }}
             onClose={() => setDecision(null)}
             onHome={() => navigate('/')}
           />

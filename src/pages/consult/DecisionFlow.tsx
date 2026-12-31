@@ -5,7 +5,7 @@ import Button from '../../components/common/Button'
 import AmountInput from './AmountInput'
 import Calendar from './Calendar'
 import Chevron from './Chevron'
-import { TODAY, type Ask } from './consultMock'
+import { TODAY, type Ask, type Plan } from './consultMock'
 import { addDays, daysBetween, monthDay } from './dates'
 import { saveDecision, type Decision } from './decisionMock'
 import { formatWon } from './formatWon'
@@ -19,12 +19,12 @@ type View = 'choose' | 'amount' | 'plan' | 'planDate' | 'later' | 'laterDate'
 type DecisionFlowProps = {
   ask: Ask
   balance: number
-  /** 적어둔 일정과 같은 소비인지 */
-  same: boolean
+  /** 같은 소비라고 답한 적어둔 일정 */
+  same: Plan | null
   /** 다른 방법에서 고른 금액과 날짜. 있으면 '어떻게 할래?'를 건너뛴다 */
   pick?: { amount: number; date: string }
   /** 결정이 저장된 순간 */
-  onSaved: () => void
+  onSaved: (decision: Decision) => void
   onClose: () => void
   onHome: () => void
 }
@@ -103,7 +103,7 @@ export default function DecisionFlow({
     // 버튼을 바로 비활성화해서 빠르게 두 번 눌러도 한 번만 저장한다
     flushSync(() => setSaving(true))
     const acorns = await saveDecision(decision)
-    onSaved()
+    onSaved(decision)
     setDone({ decision, acorns })
   }
 
