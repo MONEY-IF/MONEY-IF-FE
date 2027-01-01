@@ -73,6 +73,12 @@
   font-size: var(--goal-amount-size, 30px);
 }
 
+/* 만 원보다 작은 나머지. '만'까지만 크고 진하게, 나머지는 작고 얇게 쓴다 */
+.goal-card__amount small {
+  font-weight: 600;
+  font-size: max(0.6em, 12px);
+}
+
 .goal-card__progress {
   display: flex;
   align-items: center;
