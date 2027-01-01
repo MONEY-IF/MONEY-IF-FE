@@ -24,6 +24,7 @@ type Props = {
   /** 취소 성공 후 호출자가 홈 데이터를 다시 조회한다. */
   undoRecord: (id: string) => Promise<void>
   previewReward?: (record: RecordInput) => Promise<RewardPreview>
+  checkDuplicate: (record: RecordInput) => Promise<boolean>
 }
 
 /** 홈의 record 이벤트와 저축 기록/완료 흐름을 연결한다. */
@@ -36,6 +37,7 @@ export default function HomeWithSavings({
   saveRecord,
   undoRecord,
   previewReward,
+  checkDuplicate,
 }: Props) {
   const [draft, setDraft] = useState<RecordInput | null>(null)
   const [completed, setCompleted] = useState<{
@@ -65,6 +67,7 @@ export default function HomeWithSavings({
           savedAmount={data.goal.saved}
           goalAmount={data.goal.goal}
           previewReward={previewReward}
+          checkDuplicate={checkDuplicate}
           onSave={async (input) => {
             const saved = await saveRecord(input)
             setDraft(null)

@@ -13,6 +13,7 @@ function Preview() {
   const [paid, setPaid] = useState([25, 50])
   const [failSave, setFailSave] = useState(false)
   const [failUndo, setFailUndo] = useState(false)
+  const [records, setRecords] = useState<{ amount: string; date: string }[]>([])
   const goal = 300000
   const reached = (total: number) =>
     [25, 50, 75, 100].filter(
@@ -67,12 +68,19 @@ function Preview() {
             achievementRateAfter: Math.min(100, (after / goal) * 100),
           }
         }}
-        saveRecord={async ({ amount }) => {
+        checkDuplicate={async (input) =>
+          records.some(
+            (record) =>
+              record.amount === input.amount && record.date === input.date,
+          )
+        }
+        saveRecord={async ({ amount, date }) => {
           if (failSave) throw new Error('preview save failure')
           const value = Number(amount)
           const newlyReached = reached(saved + value)
           setPaid([...paid, ...newlyReached])
           setLast(value)
+          setRecords([...records, { amount, date }])
           setSaved(saved + value)
           return {
             id: 'preview',
@@ -86,6 +94,7 @@ function Preview() {
         undoRecord={async () => {
           if (failUndo) throw new Error('preview undo failure')
           setSaved(saved - last)
+          setRecords(records.slice(0, -1))
         }}
       />
       <Toaster />

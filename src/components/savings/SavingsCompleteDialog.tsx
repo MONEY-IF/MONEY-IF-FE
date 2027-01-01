@@ -66,26 +66,24 @@ export default function SavingsCompleteDialog({
               ? `목표 ${result.goalAmount.toLocaleString('ko-KR')}원을 다 모았어`
               : `${remaining.toLocaleString('ko-KR')}원만 더 모으면 목표 달성이야`}
           </p>
-          {!achieved && (
-            <div className="savings-complete__progress">
-              <div
-                className="savings-complete__track"
-                role="progressbar"
-                aria-label="목표 달성률"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.min(percent, 100)}
-              >
-                <div style={{ width: `${Math.min(percent, 100)}%` }} />
-                <img
-                  src={acornMarker}
-                  alt=""
-                  style={{ left: `clamp(15px, ${percent}%, 100% - 8px)` }}
-                />
-              </div>
-              <strong>{percent}%</strong>
+          <div className="savings-complete__progress">
+            <div
+              className="savings-complete__track"
+              role="progressbar"
+              aria-label="목표 달성률"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.min(percent, 100)}
+            >
+              <div style={{ width: `${Math.min(percent, 100)}%` }} />
+              <img
+                src={acornMarker}
+                alt=""
+                style={{ left: `clamp(15px, ${percent}%, 100% - 8px)` }}
+              />
             </div>
-          )}
+            <strong>{percent}%</strong>
+          </div>
           {result.rewardedAcorns > 0 && (
             <div className="savings-complete__reward">
               도토리 +{result.rewardedAcorns}

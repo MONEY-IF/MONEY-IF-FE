@@ -158,3 +158,15 @@
   color: #7a6555;
   cursor: default;
 }
+.savings-duplicate p {
+  text-align: center;
+  word-break: keep-all;
+}
+.savings-duplicate__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 24px;
+}
+.savings-duplicate__actions button {
+  flex: 1;
+}
