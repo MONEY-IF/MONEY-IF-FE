@@ -3,6 +3,7 @@ import SpeechBubble from '../../components/speech-bubble/SpeechBubble'
 import GoalCard from './GoalCard'
 import HomeCounters from './HomeCounters'
 import type { HomeData } from './homeMock'
+import HomeMoa from './HomeMoa'
 import HomeRoom from './HomeRoom'
 import HomeShortcuts from './HomeShortcuts'
 import LevelSign from './LevelSign'
@@ -35,7 +36,7 @@ export type HomeLink =
 
 type HomePageProps = {
   data: HomeData
-  /** 버튼을 눌렀을 때. 페이지 이동 도구(#13)가 들어오면 여기서 이동한다 */
+  /** 버튼을 눌렀을 때. 어느 주소로 갈지는 HomeRoute가 정한다 */
   onOpen: (to: HomeLink) => void
 }
 
@@ -66,8 +67,7 @@ function HomePage({ data, onOpen }: HomePageProps) {
         <div className="home__screen">
           <div className="home__scene">
             <HomeRoom condition={growth.condition} />
-            {/* 모아 자리. 모아 컴포넌트(#16)가 병합되면 이 안에 넣는다 */}
-            <div className="home__moa" />
+            <HomeMoa stage={growth.stage} condition={growth.condition} />
             <div className="home__talk">
               <SpeechBubble text={line} visible={showMoa} />
             </div>

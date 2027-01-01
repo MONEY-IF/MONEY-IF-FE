@@ -78,6 +78,23 @@
   width: calc(251.5 * var(--u));
 }
 
+/* 모아를 누르는 자리. 그림 위에 투명하게 덮는다 */
+.home__moa-tap {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home__moa-tap:focus-visible {
+  border-radius: 14px;
+  outline: 3px solid var(--mif-text-accent, #b04a0a);
+  outline-offset: 2px;
+}
+
 /* 꼬리 끝이 모아 머리 바로 위에 오도록 아래쪽을 맞춘다 */
 .home__talk {
   position: absolute;
