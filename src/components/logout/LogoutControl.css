@@ -1,0 +1,62 @@
+.logout-link {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--mif-text-sub, #77573f);
+  font: 600 16px/16px var(--mif-font-body, sans-serif);
+  cursor: pointer;
+}
+
+.common-dialog:has(.logout-dialog) .common-dialog__content {
+  padding: 40px 28px 30px;
+}
+
+.common-dialog:has(.logout-dialog)::backdrop {
+  background: rgb(58 36 24 / 42%);
+}
+
+.common-dialog:has(.logout-dialog) .common-dialog__title {
+  margin-bottom: 18px;
+  line-height: 22px;
+}
+
+.logout-dialog p {
+  margin: 0 0 24px;
+  color: var(--mif-text-sub, #77573f);
+  font: 500 16px/20px var(--mif-font-body, sans-serif);
+  text-align: center;
+}
+
+.logout-dialog [role='alert'] {
+  color: var(--mif-text-error, #c13e35);
+}
+
+.logout-dialog__actions {
+  display: flex;
+  gap: 12px;
+}
+
+.logout-dialog__actions button {
+  min-width: 0;
+  min-height: 54px;
+  border-color: transparent;
+  border-radius: 26px;
+  font:
+    400 18px/18px Jua,
+    sans-serif;
+}
+
+.logout-dialog__actions button:first-child {
+  --common-button-secondary-bg: var(--mif-sand-400, #f3e8dc);
+  --common-button-secondary-text: var(--mif-text-default, #4a3024);
+
+  flex: 104;
+}
+
+.logout-dialog__actions button:last-child {
+  --common-button-primary-bg: #77573f;
+  --common-button-primary-text: #fff;
+
+  flex: 158;
+}
