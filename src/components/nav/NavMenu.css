@@ -61,7 +61,7 @@
   padding: 0 8px 0 7px;
   list-style: none;
   background: #fffaf1;
-  border: 2.2px solid #8b6a55;
+  border: 2px solid var(--mif-sand-400);
   border-radius: 24px;
   box-shadow: 0 4px 4px rgb(217 191 160 / 0.4);
 }
