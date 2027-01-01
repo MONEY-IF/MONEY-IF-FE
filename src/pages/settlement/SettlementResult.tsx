@@ -44,6 +44,7 @@ export default function SettlementResult({
       open={open}
       title={`${result.periodLabel} 결과`}
       variant="sheet"
+      focusTitle
       closeOnEscape={false}
       onClose={() => {}}
     >
