@@ -47,6 +47,8 @@
   overflow-wrap: anywhere;
 }
 .settlement-result__amount strong {
+  display: inline-block;
+  max-width: 100%;
   color: var(--mif-text-default);
   font: 700 22px/26px var(--mif-font-body);
 }
@@ -88,6 +90,7 @@
 }
 .settlement-result__status-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
   align-items: center;
@@ -100,6 +103,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  word-break: keep-all;
   font: var(--mif-body-16-semibold);
 }
 .settlement-result__status-head img {
