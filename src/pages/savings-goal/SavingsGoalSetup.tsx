@@ -29,6 +29,7 @@ type Props = {
 type DayPickerProps = {
   open: boolean
   title: string
+  kind: 'income' | 'saving'
   initialDay: number | null
   onClose: () => void
   onConfirm: (day: number) => void
@@ -37,6 +38,7 @@ type DayPickerProps = {
 function DayPicker({
   open,
   title,
+  kind,
   initialDay,
   onClose,
   onConfirm,
@@ -62,9 +64,13 @@ function DayPicker({
             </button>
           ))}
         </div>
-        {chosen !== null && chosen >= 29 && (
-          <p>2월처럼 {chosen}일이 없는 달엔 말일까지 넣어줘!</p>
-        )}
+        {chosen !== null &&
+          chosen >= 29 &&
+          (kind === 'saving' ? (
+            <p>2월처럼 {chosen}일이 없는 달엔 말일까지 넣어줘!</p>
+          ) : (
+            <p>2월처럼 {chosen}일이 없는 달도 있어.</p>
+          ))}
         <Button
           fullWidth
           className="goal-primary"
@@ -109,13 +115,11 @@ export default function SavingsGoalSetup({
   const validSchedule =
     schedule === 'month-end' ||
     (schedule === 'income' ? incomeDay !== null : savingDay !== null)
-  const actualDay =
+  const warnedDay =
     schedule === 'fixed'
       ? savingDay
-      : schedule === 'income' && incomeDay !== null
-        ? incomeDay === 31
-          ? 1
-          : incomeDay + 1
+      : schedule === 'income' && incomeDay !== null && incomeDay < 31
+        ? incomeDay + 1
         : null
 
   function finish() {
@@ -292,6 +296,11 @@ export default function SavingsGoalSetup({
             )}
             <p className="goal-setup__schedule-info">
               이날이 저축 마감일이야. 다음 날부터 새 기간이 시작돼
+              {schedule === 'income' && (
+                <>
+                  <br />돈 들어오는 날의 다음 날이 저축일이야
+                </>
+              )}
               {schedule === 'income' && incomeDay === null && (
                 <>
                   <br />돈 들어오는 날을 먼저 선택해 줘
@@ -304,9 +313,9 @@ export default function SavingsGoalSetup({
                 </>
               )}
             </p>
-            {actualDay !== null && actualDay >= 29 && (
+            {warnedDay !== null && warnedDay >= 29 && (
               <p className="goal-setup__schedule-info">
-                2월처럼 {actualDay}일이 없는 달엔 말일까지 넣어줘!
+                2월처럼 {warnedDay}일이 없는 달엔 말일까지 넣어줘!
               </p>
             )}
             <Button
@@ -332,6 +341,7 @@ export default function SavingsGoalSetup({
           key={picker}
           open
           title={picker === 'income' ? '돈 들어오는 날' : '저축할 날'}
+          kind={picker}
           initialDay={picker === 'income' ? incomeDay : savingDay}
           onClose={() => setPicker(null)}
           onConfirm={(day) => {
