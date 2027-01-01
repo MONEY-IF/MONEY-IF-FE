@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import Dialog from '../../components/dialog/Dialog'
 import Button from '../../components/common/Button'
 import './PendingSettlementDialog.css'
@@ -25,6 +26,11 @@ export default function PendingSettlementDialog({
   onAddRecord,
   onSettle,
 }: Props) {
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (open) headingRef.current?.focus()
+  }, [open])
+
   return (
     <Dialog
       open={open}
@@ -39,7 +45,9 @@ export default function PendingSettlementDialog({
             <strong>{pending.savedAmount.toLocaleString('ko-KR')}원</strong>
           </div>
         </div>
-        <h3>빠진 저축 기록은 없어?</h3>
+        <h3 ref={headingRef} tabIndex={-1}>
+          빠진 저축 기록은 없어?
+        </h3>
         <p>
           {pending.endDateLabel}까지 넣은 돈이 더 있으면 먼저 기록해 줘
           <br />
