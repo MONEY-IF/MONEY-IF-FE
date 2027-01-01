@@ -1,22 +1,12 @@
-import glow from '../../assets/home/moa-glow.svg'
+import Room, { type RoomItem } from '../../components/room/Room'
 import type { MoaGrowth } from './homeMock'
 import './HomeRoom.css'
 
-// 방 그림은 저장소에 없어서 컴퓨터에 따라 없을 수 있다. 없는 그림은 건너뛴다
-const images = import.meta.glob<string>('../../assets/room/*.svg', {
-  eager: true,
-  import: 'default',
-  query: '?url',
-})
-
-/** 그림 이름과 놓을 자리. 숫자는 Figma 홈 시안(390 x 844)에서 잰 값 그대로다 */
-type Item = [name: string, x: number, y: number, width: number, height: number]
-
 // 처음 방에는 무료로 받는 러그, 창문, 화분만 있다. 나머지 가구는 꾸미기에서 사서 놓는다
-const RUG: Item = ['rug', 30, 612, 330, 84]
+const RUG: RoomItem = ['rug', 30, 612, 330, 84]
 
 /** 모아의 상태마다 달라지는 방. 뒤에 적은 것이 앞에 보인다 */
-const ROOM: Record<MoaGrowth['condition'], Item[]> = {
+const ROOM: Record<MoaGrowth['condition'], RoomItem[]> = {
   healthy: [
     ['wall-floor', 0, 0, 390, 844],
     ['window-sunny', 22, 253, 132, 156],
@@ -47,29 +37,7 @@ type HomeRoomProps = {
 
 /** 모아의 방. 창밖 날씨와 화분, 먼지가 모아의 상태를 따라간다 */
 function HomeRoom({ condition }: HomeRoomProps) {
-  return (
-    <div className={`home-room home-room--${condition}`}>
-      {ROOM[condition].map(([name, x, y, width, height]) => {
-        const src = images[`../../assets/room/${name}.svg`]
-        if (!src) return null
-        return (
-          <img
-            key={name}
-            className={`home-room__${name}`}
-            src={src}
-            alt=""
-            style={{
-              left: `calc(${x} * var(--u))`,
-              top: `calc(${y} * var(--u))`,
-              width: `calc(${width} * var(--u))`,
-              height: `calc(${height} * var(--u))`,
-            }}
-          />
-        )
-      })}
-      <img className="home-room__glow" src={glow} alt="" />
-    </div>
-  )
+  return <Room className={`home-room--${condition}`} items={ROOM[condition]} />
 }
 
 export default HomeRoom
