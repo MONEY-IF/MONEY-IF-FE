@@ -15,6 +15,7 @@
 }
 .settlement-result__paper {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: end;
   gap: 8px;
@@ -38,7 +39,10 @@
   color: var(--mif-text-accent);
   font: var(--mif-amount-32);
 }
-.settlement-result__amount {
+.settlement-result__paper > .settlement-result__amount {
+  flex: 0 1 auto;
+  min-width: min(100%, 210px);
+  max-width: 100%;
   text-align: right;
   overflow-wrap: anywhere;
 }
@@ -47,6 +51,7 @@
   font: 700 22px/26px var(--mif-font-body);
 }
 .settlement-result__amount small {
+  white-space: nowrap;
   color: var(--mif-text-sub);
   font: var(--mif-body-14-medium);
 }
