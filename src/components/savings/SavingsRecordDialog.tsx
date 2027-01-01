@@ -174,7 +174,7 @@ export default function SavingsRecordDialog({
           {amountState === 'zero' ? (
             <div className="savings-record__zero" role="alert">
               <strong>0원은 기록할 수 없어</strong>
-              <span>오늘 저축한 금액을 입력해 줘</span>
+              <span>오늘 넣은 금액을 적어 줘</span>
             </div>
           ) : tooLarge ? (
             <div className="savings-record__zero" role="alert">
