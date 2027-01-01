@@ -17,7 +17,6 @@ const ROOM: Record<MoaGrowth['condition'], RoomItem[]> = {
     ['wall-floor-dim', 0, 0, 390, 844],
     ['window-cloudy', 22, 253, 132, 156],
     RUG,
-    ['dust-tired', 88, 696, 30, 6],
     ['plant', 20, 652, 50, 78],
   ],
   dirty: [
