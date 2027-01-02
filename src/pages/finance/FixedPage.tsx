@@ -82,8 +82,10 @@ function FixedPage({ items, onChange, onBack }: FixedPageProps) {
   }
 
   const remove = ({ id, name }: FinanceItem) => {
-    onChange(items.filter((item) => item.id !== id))
-    closeDelete()
+    transition('close', () => {
+      onChange(items.filter((item) => item.id !== id))
+      closeDelete()
+    })
     toast.done(`${withObject(name)} 지웠어`)
   }
 

@@ -4,6 +4,7 @@ import NavMenu from '../../components/nav/NavMenu'
 import Screen from '../../components/screen/Screen'
 import { useWide } from '../../hooks/useWide'
 import GrowthMoa from '../growth/GrowthMoa'
+import { transition } from '../consult/transition'
 import { mockHome } from '../home/homeMock'
 import './Finance.css'
 
@@ -34,8 +35,9 @@ function FinanceScreen(props: FinanceScreenProps) {
           current="me"
           // 꾸미기, 내 정보는 화면이 생기면 연결한다
           onSelect={(tab) => {
-            if (tab === 'home') navigate('/')
-            if (tab === 'consult') navigate('/consult')
+            if (tab === 'home') transition('back', () => navigate('/'))
+            if (tab === 'consult')
+              transition('open', () => navigate('/consult'))
           }}
           onRecord={() => {}}
           info={{ ...mockHome.counters, ...mockHome.pcMenu }}
