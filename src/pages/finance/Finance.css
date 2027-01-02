@@ -1,5 +1,6 @@
 /* 기준: Figma UI 「11 내 정보」의 재정 프로필, 고정 수입과 지출 (390 x 844) */
-.finance {
+.finance,
+.finance-window {
   /* 상담 팝업(Popup)이 쓰는 색 */
   --ink: var(--mif-text-default);
   --sub: var(--mif-text-sub);
@@ -106,7 +107,7 @@
   margin-left: -4px;
 }
 
-.finance .consult-popup {
+:is(.finance, .finance-window) .consult-popup {
   box-sizing: border-box;
 }
 
@@ -129,6 +130,12 @@
 
 .finance-card--profile li:first-child {
   margin: 0 20px;
+}
+
+/* PC 카드에만 보이는 것 */
+.finance-card--profile img,
+.finance-card--profile [data-wide] {
+  display: none;
 }
 
 /* ---------- 고정 수입과 지출 ---------- */
@@ -278,5 +285,252 @@
 @keyframes finance-to-left {
   to {
     transform: translateX(-30%);
+  }
+}
+
+/* ---------- PC. 기준: Figma UI PC 「11 내 정보」 20~28번 (1440 x 800) ---------- */
+/* 나무 틀과 왼쪽 모아 카드, 다른 탭은 아직 없어서 재정 프로필 칸만 가운데에 둔다 */
+@media (min-width: 1024px) {
+  .finance .screen {
+    /* 메뉴를 뺀 자리의 가운데 */
+    --side: max(24px, (100% - var(--nav-side-width) - 726px) / 2);
+
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: calc(100dvh - var(--nav-top-height));
+    padding: 64px var(--side) 64px calc(var(--nav-side-width) + var(--side));
+    overflow-y: auto;
+    background-size: auto;
+  }
+
+  .finance .screen :is(.back-button, .screen__mascot) {
+    display: none;
+  }
+
+  /* 공책 위에 붙은 탭 */
+  .finance .screen__header {
+    z-index: 1;
+    display: flex;
+    flex: none;
+    gap: 9px;
+    align-items: center;
+    width: 156px;
+    height: 51px;
+    padding: 0 0 0 20px;
+    margin: auto 0 -2px 24px;
+    background: var(--mif-sand-100);
+    border: 2px solid var(--mif-border-outline);
+    border-bottom: 0;
+    border-radius: 17px 17px 0 0;
+  }
+
+  .finance .screen__header::before {
+    width: 25px;
+    height: 25px;
+    content: '';
+    background: url('../../assets/consult/coin.svg') center / contain;
+  }
+
+  .finance .screen__header .screen__title {
+    padding: 0;
+    font: var(--mif-title-18);
+    letter-spacing: 0;
+  }
+
+  .finance .screen__subtitle {
+    position: absolute;
+    top: 80px;
+    left: 9px;
+    margin: 0;
+    font: var(--mif-title-20);
+    color: var(--mif-text-default);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .finance .screen__body {
+    flex: none;
+    min-height: 0;
+    padding: 69px 29px 25px;
+    margin-bottom: auto;
+    overflow: visible;
+    background: var(--mif-sand-100);
+    border: 2px solid var(--mif-border-outline);
+    border-radius: 28px;
+    box-shadow: var(--mif-elevation-nav);
+  }
+
+  .finance-card--profile + .finance-note {
+    position: absolute;
+    top: 35px;
+    right: 34px;
+    margin: 0;
+  }
+
+  /* 카드 6장 */
+  .finance-card--profile {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px 17px;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .finance-card--profile li:is(li, :first-child) {
+    margin: 0;
+    background: var(--mif-bg-surface);
+    border: 0;
+    border-radius: 26px;
+    box-shadow: var(--mif-elevation-card);
+  }
+
+  .finance-card--profile .finance-row {
+    display: grid;
+    grid-template-rows: 46px auto 1fr;
+    grid-template-columns: 1fr auto;
+    gap: 0;
+    height: 222px;
+    padding: 23px 18px 4px;
+    border-radius: inherit;
+  }
+
+  .finance-card--profile img {
+    display: block;
+    width: 46px;
+    height: 46px;
+    margin-left: -4px;
+  }
+
+  /* 방패만 그림이 칸을 꽉 채운다 */
+  .finance-card--profile li:nth-child(5) img {
+    box-sizing: border-box;
+    padding: 2px;
+  }
+
+  .finance-card--profile [data-wide] {
+    display: block;
+  }
+
+  .finance-card--profile .finance-row > svg {
+    grid-row: 1;
+    grid-column: 2;
+    width: 8px;
+    height: 15px;
+    margin: 0 2px 0 0;
+  }
+
+  .finance-card--profile .finance-row > span {
+    grid-column: 1 / -1;
+    align-self: start;
+    min-height: 44px;
+    padding: 28px 0 14px;
+    border-bottom: 1px dashed var(--mif-border-dashed);
+  }
+
+  .finance-card--profile strong {
+    font: var(--mif-body-18-semibold);
+    line-height: 20px;
+  }
+
+  .finance-card--profile small {
+    margin-top: 6px;
+  }
+
+  .finance-card--profile .finance-row > b {
+    grid-column: 1 / -1;
+    align-self: center;
+    color: var(--mif-text-accent);
+    font: 400 26px/26px var(--mif-font-title);
+    letter-spacing: 0;
+    text-align: right;
+  }
+
+  .finance-card--profile .finance-row > b[data-empty] {
+    color: var(--mif-text-sub);
+  }
+
+  /* 고정 수입과 지출 창. 길어지면 안에서 스크롤하고 토스트 자리까지는 내려오지 않는다 */
+  .finance-window .consult-sheet {
+    max-width: 390px;
+  }
+
+  .finance-window .consult-sheet__panel {
+    max-height: calc(100dvh - 220px);
+    padding-bottom: 0;
+    background: var(--mif-sand-100);
+    border-radius: 32px;
+  }
+
+  .finance-window .consult-sheet header {
+    margin: -2px 0 12px;
+  }
+
+  .finance-window .finance-section {
+    flex: none;
+    margin-bottom: 28px;
+  }
+
+  .finance-window .finance-add {
+    padding: 20px 24px 28px;
+    margin-top: -22px;
+    background: linear-gradient(transparent, var(--mif-sand-100) 20px);
+  }
+
+  .finance-window .common-button {
+    min-height: 48px;
+  }
+
+  .finance-window .consult-popup {
+    padding-top: 28px;
+  }
+
+  .finance-window .consult-popup p {
+    margin-top: 8px;
+  }
+
+  /* 창은 한 번에 하나만 보이고 뒤의 어두운 막은 그대로 있는다 */
+  .finance-window[data-behind] .consult-sheet {
+    opacity: 0;
+  }
+
+  /* 지우기 창이 사라지면 목록 창이 처음처럼 다시 나타난다 */
+  .finance-window:has(.consult-popup) .consult-sheet {
+    animation: none;
+  }
+
+  .finance-window :is(.common-dialog, .consult-popup)::backdrop {
+    background: none;
+  }
+
+  /* 창이 가운데에 있어서 토스트도 화면 가운데에 띄운다 */
+  :root:has(.finance) .toaster {
+    left: 0;
+  }
+
+  /* 목록 창과 적는 창이 이어서 바뀐다. 움직임은 PlanEditor.css의 plan-sheet에 있다 */
+  html[data-motion='sheet'] .finance-window .consult-sheet {
+    view-transition-name: plan-sheet;
+  }
+
+  html[data-motion='sheet'] .finance-window[data-behind] .consult-sheet {
+    view-transition-name: none;
+  }
+
+  .finance-window .common-dialog--sheet:has(.plan-editor)[open] {
+    animation: none;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .finance-window .consult-sheet {
+    animation: consult-pop-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .finance-window .consult-sheet[data-closing] {
+    animation: consult-pop-out 180ms ease-in forwards;
   }
 }
