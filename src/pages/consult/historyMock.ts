@@ -86,5 +86,5 @@ export function keepChat(chat: Omit<PastChat, 'id'>) {
 /** 최근 상담부터. 7일이 지난 것은 뺀다 */
 export async function loadHistory(): Promise<PastChat[]> {
   await new Promise((resolve) => setTimeout(resolve, 700))
-  return [...read(), ...examples()].filter((chat) => lastDayOf(chat) > TODAY)
+  return [...read(), ...examples()].filter((chat) => lastDayOf(chat) >= TODAY)
 }
