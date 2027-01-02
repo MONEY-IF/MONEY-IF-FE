@@ -357,7 +357,7 @@
   border-radius: 50%;
 }
 
-.plan-editor .plan-strip__arrow:disabled {
+.plan-editor .plan-strip__arrow[aria-disabled='true'] {
   background: var(--mif-sand-200);
   opacity: 0.4;
 }
@@ -414,7 +414,12 @@
   border-radius: 27px;
 }
 
-.plan-editor > .plan-submit {
+/* 옆 칸에서만 아래에 붙는다 */
+.plan-foot {
+  display: contents;
+}
+
+.plan-foot > .plan-submit {
   flex: none;
 }
 

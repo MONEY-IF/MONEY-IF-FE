@@ -93,6 +93,13 @@ export const FUNDS = {
 /** 처음 값. 이전 대화 예시를 계산할 때 쓴다 */
 export const START_FUNDS = { ...FUNDS }
 
+/** 다시 물어볼 날이 된 미룬 고민. 언제 묻는지 정해지면 서버가 알려준다 */
+export const LATER = {
+  question: '오늘 30만 원짜리 헤드폰 사도 돼?',
+  /** 미룬 날 */
+  since: '2026-11-05',
+}
+
 /** 구매 예정일이 된 예정지출. 언제 묻는지 정해지면 서버가 알려준다 */
 export const DUE_PLAN = {
   kind: 'trip',

@@ -4,12 +4,13 @@ import Button from '../../components/common/Button'
 import AmountInput from './AmountInput'
 import Bubble from './Bubble'
 import type { Plan } from './consultMock'
-import { formatWon } from './formatWon'
 import { toPlan } from './plan/planDraft'
 import PlanEditor from './plan/PlanEditor'
 import PlanList from './PlanList'
 import Popup from './Popup'
+import SidePart from './SidePart'
 import { transition } from './transition'
+import Won from './Won'
 
 type FundsStepProps = {
   /** 처음 하는 상담인지 */
@@ -55,67 +56,69 @@ export default function FundsStep({
             : '이번에도 잔액만 확인해 줘'}
       </Bubble>
 
-      <form
-        className="consult-card consult-balance"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (editing && draft !== null) onChangeBalance(draft)
-          else setDraft(balance)
-          setEditing(!editing)
-        }}
-      >
-        <img src={wallet} alt="" />
-        <div>
-          <span>지금 통장 잔액</span>
-          <strong>
-            {editing ? (
-              <AmountInput
-                label="지금 통장 잔액"
-                placeholder="0"
-                autoFocus
-                value={draft}
-                onChange={setDraft}
-              />
-            ) : (
-              formatWon(balance)
-            )}
-          </strong>
-        </div>
-        <button
-          type="submit"
-          className="consult-pill"
-          disabled={editing && draft === null}
+      <SidePart tag="계산에 쓰는 정보">
+        <form
+          className="consult-card consult-balance"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (editing && draft !== null) onChangeBalance(draft)
+            else setDraft(balance)
+            setEditing(!editing)
+          }}
         >
-          {editing ? '저장' : '수정'}
-        </button>
-        {!editing && (
+          <img src={wallet} alt="" />
+          <div>
+            <span>지금 통장 잔액</span>
+            <strong>
+              {editing ? (
+                <AmountInput
+                  label="지금 통장 잔액"
+                  placeholder="0"
+                  autoFocus
+                  value={draft}
+                  onChange={setDraft}
+                />
+              ) : (
+                <Won won={balance} />
+              )}
+            </strong>
+          </div>
+          <button
+            type="submit"
+            className="consult-pill"
+            disabled={editing && draft === null}
+          >
+            {editing ? '저장' : '수정'}
+          </button>
+          {!editing && (
+            <button
+              type="button"
+              className="consult-pill consult-pill--fill"
+              onClick={() => setLinking('ask')}
+            >
+              계좌 연결
+            </button>
+          )}
+        </form>
+
+        <section className="consult-card consult-plans">
+          <h2 className="consult-card__title">계산에 쓰는 일정</h2>
+          <PlanList plans={plans} keep={keep} added={added} />
           <button
             type="button"
-            className="consult-pill consult-pill--fill"
-            onClick={() => setLinking('ask')}
+            className="consult-add"
+            onClick={() => setAdding(true)}
           >
-            계좌 연결
+            + 수입·지출 추가
           </button>
-        )}
-      </form>
+        </section>
 
-      <section className="consult-card consult-plans">
-        <h2 className="consult-card__title">계산에 쓰는 일정</h2>
-        <PlanList plans={plans} keep={keep} added={added} />
-        <button
-          type="button"
-          className="consult-add"
-          onClick={() => setAdding(true)}
-        >
-          + 수입·지출 추가
-        </button>
-      </section>
-
-      <div className="consult-actions consult-bottom">
-        <Button disabled={editing} onClick={onJudge}>
-          판정하기
-        </Button>
-      </div>
+        <div className="consult-actions consult-bottom">
+          <Button disabled={editing} onClick={onJudge}>
+            판정하기
+          </Button>
+        </div>
+      </SidePart>
 
       {adding && (
         <PlanEditor
@@ -191,7 +194,9 @@ export default function FundsStep({
             <img src={wallet} alt="" />
             <p>
               지금 통장 잔액
-              <strong>{formatWon(balance)}</strong>
+              <strong>
+                <Won won={balance} />
+              </strong>
             </p>
           </div>
         </Popup>

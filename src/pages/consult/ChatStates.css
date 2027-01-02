@@ -15,6 +15,28 @@
   border-radius: var(--mif-radius-full);
 }
 
+/* 이어서 답하면 접히면서 사라진다 */
+@media (prefers-reduced-motion: no-preference) {
+  .consult-resume {
+    max-height: 60px;
+    overflow: clip;
+    transition:
+      max-height 240ms ease-out,
+      min-height 240ms ease-out,
+      margin 240ms ease-out,
+      opacity 160ms ease-out,
+      display 240ms allow-discrete;
+  }
+}
+
+.screen__body > .consult-resume[hidden] {
+  display: none;
+  min-height: 0;
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+}
+
 .consult-resume button {
   flex: none;
   min-height: 44px;
@@ -56,12 +78,16 @@
 }
 
 .consult-thinking span {
-  display: flex;
-  gap: 8px;
   margin-left: 14px;
 }
 
-.consult-thinking i {
+/* 차례로 커지는 점 세 개 */
+.consult-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.consult-dots i {
   width: 5px;
   height: 5px;
   background: var(--mif-primary-300);
@@ -69,11 +95,11 @@
   animation: consult-thinking 1.2s infinite;
 }
 
-.consult-thinking i:nth-child(2) {
+.consult-dots i:nth-child(2) {
   animation-delay: 0.4s;
 }
 
-.consult-thinking i:nth-child(3) {
+.consult-dots i:nth-child(3) {
   animation-delay: 0.8s;
 }
 
@@ -92,7 +118,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .consult-thinking i {
+  .consult-dots i {
     animation: none;
   }
 }

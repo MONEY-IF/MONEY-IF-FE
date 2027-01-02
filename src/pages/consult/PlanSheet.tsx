@@ -1,11 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
-import Button from '../../components/common/Button'
+import { useContext, useEffect, useRef, useState } from 'react'
 import AmountInput from './AmountInput'
 import Chevron from './Chevron'
 import type { Plan } from './consultMock'
+import { Guide } from './FirstGuide'
 import { formatWon } from './formatWon'
-import Sheet from './Sheet'
+import { AllIcons, CommonIcons } from './plan/IconPicker'
+import { COMMON_ICONS, KIND_ICONS, type PlanIcon } from './plan/planIcons'
+import { SideContext } from './sideContext'
+import SideForm from './SideForm'
+import { SideOnly } from './SidePart'
 import { transition } from './transition'
+import WriteSheet from './WriteSheet'
 
 const INCOMES = ['알바비', '월급', '용돈']
 
@@ -34,6 +39,10 @@ export default function PlanSheet({
   )
   /** 직접 적기를 골랐는지 */
   const [custom, setCustom] = useState(!INCOMES.includes(source))
+  const side = useContext(SideContext)
+  const [icon, setIcon] = useState<PlanIcon>(KIND_ICONS.income)
+  /** 아이콘 전체보기를 열었는지. 아이콘은 PC에서만 고른다 */
+  const [pickingIcon, setPickingIcon] = useState(false)
   /** 매달 며칠인지 고르는 중인 날. null이면 닫은 상태 */
   const [pickingDay, setPickingDay] = useState<number | null>(null)
   const pickerRef = useRef<HTMLButtonElement>(null)
@@ -68,25 +77,22 @@ export default function PlanSheet({
       when: `매달 ${day}일`,
       amount: amount!,
       day,
+      // 따로 고른 아이콘만 남긴다
+      ...(icon !== KIND_ICONS.income && { icon }),
     })
   }
 
   if (pickingDay)
     return (
-      <Sheet
+      <WriteSheet
         tag="날짜 고르기"
         title="며칠에 들어와?"
         onBack={() => closePicker()}
         hideClose
         onClose={onClose}
-        footer={() => (
-          <Button
-            fullWidth
-            onClick={() => closePicker(() => setDay(pickingDay))}
-          >
-            매달 {pickingDay}일로 정하기
-          </Button>
-        )}
+        label={`매달 ${pickingDay}일로 정하기`}
+        onSubmit={() => closePicker(() => setDay(pickingDay))}
+        stay
       >
         <div className="consult-decision" data-view="payDate">
           <div className="consult-calendar consult-calendar__days">
@@ -106,27 +112,32 @@ export default function PlanSheet({
             그날이 없는 달에는 마지막 날로 계산할게
           </p>
         </div>
-      </Sheet>
+      </WriteSheet>
+    )
+
+  if (side && pickingIcon)
+    return (
+      <SideForm tag="아이콘 고르기" onClose={() => setPickingIcon(false)}>
+        <AllIcons
+          value={icon}
+          onBack={() => setPickingIcon(false)}
+          onPick={(next) => {
+            setIcon(next)
+            setPickingIcon(false)
+          }}
+        />
+      </SideForm>
     )
 
   return (
-    <Sheet
+    <WriteSheet
       tag="들어오는 돈"
       onClose={onClose}
-      footer={(close) => (
-        <Button
-          fullWidth
-          disabled={amount === null || !source.trim()}
-          onClick={() => {
-            save()
-            close()
-          }}
-        >
-          {amount === null
-            ? '적기'
-            : `매달 ${day}일에 ${formatWon(amount)} 적기`}
-        </Button>
-      )}
+      label={
+        amount === null ? '적기' : `매달 ${day}일에 ${formatWon(amount)} 적기`
+      }
+      disabled={amount === null || !source.trim()}
+      onSubmit={save}
     >
       <div className="consult-money">
         <div className="consult-frame" ref={frameRef}>
@@ -183,6 +194,18 @@ export default function PlanSheet({
           </div>
         )}
       </div>
-    </Sheet>
+      <SideOnly>
+        <div className="plan-editor">
+          <CommonIcons
+            icons={COMMON_ICONS.in}
+            value={icon}
+            onChange={setIcon}
+            onOpenAll={() => setPickingIcon(true)}
+          />
+        </div>
+        {/* 이름 칸까지 나오면 자리가 모자란다 */}
+        {!custom && <Guide now={1} />}
+      </SideOnly>
+    </WriteSheet>
   )
 }

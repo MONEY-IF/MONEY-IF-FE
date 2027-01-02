@@ -1,3 +1,5 @@
+import type { Plan } from '../consultMock'
+
 /** 일정 아이콘 30개. 전체보기에 나오는 순서다 */
 export const PLAN_ICONS = {
   salary: '월급',
@@ -33,6 +35,14 @@ export const PLAN_ICONS = {
 } as const
 
 export type PlanIcon = keyof typeof PLAN_ICONS
+
+/** 아이콘을 고르지 않은 일정 */
+export const KIND_ICONS: Record<Plan['kind'], PlanIcon> = {
+  income: 'income',
+  saving: 'goal',
+  trip: 'trip',
+  living: 'living',
+}
 
 export const ALL_ICONS = Object.keys(PLAN_ICONS) as PlanIcon[]
 

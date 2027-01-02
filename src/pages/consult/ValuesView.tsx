@@ -1,11 +1,8 @@
 import type { ReactNode } from 'react'
 import Bubble from './Bubble'
-import { monthDay } from './dates'
-import { formatWon } from './formatWon'
-import { withParticle, type UsedValue, type Verdict } from './judgeMock'
-
-const total = (values: UsedValue[]) =>
-  formatWon(values.reduce((sum, value) => sum + (value.amount ?? 0), 0))
+import type { UsedValue, Verdict } from './judgeMock'
+import { conclude, incomeNotice, total } from './verdictText'
+import Won from './Won'
 
 function Values({ values }: { values: UsedValue[] }) {
   return (
@@ -13,36 +10,11 @@ function Values({ values }: { values: UsedValue[] }) {
       {values.map(({ label, amount }) => (
         <div key={label}>
           <dt>{label}</dt>
-          <dd>{amount === null ? '멈췄을 때 0원' : formatWon(amount)}</dd>
+          <dd>{amount === null ? '멈췄을 때 0원' : <Won won={amount} />}</dd>
         </div>
       ))}
     </dl>
   )
-}
-
-/** 결론의 [제목, 설명] */
-function conclude(verdict: Verdict): [string, string] {
-  const { level, low, emptyDate, keep, amount, available } = verdict
-  const day = monthDay(low.date)
-  const left = formatWon(Math.abs(low.left))
-  const gap = formatWon(Math.abs(available - amount))
-  const empty = emptyDate && `${monthDay(emptyDate)}엔 0원이 돼`
-
-  switch (level) {
-    case 'safe':
-      return [`${day}에도 ${left}이 남아`, `꼭 남길 돈을 빼도 ${gap} 여유야`]
-    case 'savings':
-      return empty
-        ? [empty, `꼭 남길 ${formatWon(keep)}이 모자라`]
-        : [
-            `${day}엔 ${left}이 남아`,
-            `꼭 남길 돈이 ${formatWon(keep - low.left)} 모자라`,
-          ]
-    case 'line':
-      return [`${day}엔 ${left}만 남아`, `꼭 남길 ${formatWon(keep)}보다 적어`]
-    case 'short':
-      return [empty ?? '', `${day}까지 ${left}이 모자라`]
-  }
 }
 
 type ValuesViewProps = {
@@ -52,8 +24,9 @@ type ValuesViewProps = {
 
 /** 3-7 계산 내역. 가장 위험한 날까지 들어오고 나가는 돈을 보여준다 */
 export default function ValuesView({ verdict, face }: ValuesViewProps) {
-  const { level, moneyIn, moneyOut, nextIncome } = verdict
+  const { level, moneyIn, moneyOut } = verdict
   const [title, detail] = conclude(verdict)
+  const notice = incomeNotice(verdict)
 
   return (
     <div className="consult-values">
@@ -69,12 +42,7 @@ export default function ValuesView({ verdict, face }: ValuesViewProps) {
           <strong>{title}</strong>
           <p>{detail}</p>
         </div>
-        {nextIncome && (level === 'line' || level === 'short') && (
-          <Bubble>
-            {withParticle(nextIncome.label, ['은', '는'])}{' '}
-            {Number(nextIncome.date.slice(8))}일에 들어와
-          </Bubble>
-        )}
+        {notice && <Bubble>{notice}</Bubble>}
       </div>
     </div>
   )

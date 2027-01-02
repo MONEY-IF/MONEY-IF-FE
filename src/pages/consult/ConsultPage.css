@@ -397,6 +397,35 @@
   color: var(--sub);
 }
 
+/* 큰 금액은 띄어 쓴 곳에서만 줄을 바꾼다. 붙여 쓴 긴 이름은 그대로 끊는다 */
+.consult-receipt,
+.consult-values,
+.consult-balance strong {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 1억이 넘는 금액. 글자는 그대로 두고 누를 수만 있게 한다 */
+.consult-won {
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.consult-won:disabled {
+  cursor: default;
+}
+
+.consult-won:focus-visible {
+  outline: 3px solid var(--brown);
+  outline-offset: 2px;
+}
+
 /* ---------- 아래 버튼 ---------- */
 .consult-actions {
   display: grid;
@@ -1560,14 +1589,6 @@ html:has(.consult-sheet[open]) {
   width: 100%;
 }
 
-.consult-form__note {
-  margin: 14px 0 -8px;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--sub);
-  text-align: center;
-}
-
 /* ---------- 3-7 판정 그래프 ---------- */
 .consult-graph {
   padding: 18px 20px 13px;
@@ -1975,6 +1996,12 @@ html:has(.consult-sheet[open]) {
 
 .consult-choices button:hover:not(:disabled) {
   background: var(--field);
+}
+
+/* 오늘 3번을 다 써서 못 누를 때. 저장 중에는 흐려지지 않는다 */
+.consult-choices button[data-off] {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .consult-choices strong {
@@ -2516,6 +2543,12 @@ html:has(.consult-history[open]) {
   box-shadow: var(--shadow);
 }
 
+/* 불러온 목록은 회색 자리 위로 서서히 나타난다 */
+.consult-history__list:not([role]),
+.consult-history__empty {
+  animation: consult-fade-in 240ms ease-out;
+}
+
 .consult-history__list > li {
   position: relative;
 }
@@ -2982,8 +3015,13 @@ html:has(.consult-history[open]) {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 채팅창과 다른 방법. 스크롤되는 칸째로 바꿔서 고정된 제목 위로 넘치지 않게 한다 */
-html:is([data-motion='open'], [data-motion='back'], [data-motion='card'])
+/* 채팅창과 다른 방법. 스크롤되는 칸째로 바꿔서 고정된 제목 위로 넘치지 않게 한다.
+   시트가 떠 있으면 어두운 막 위로 올라와 밝아지므로 뺀다 */
+html:is(
+    [data-motion='open'],
+    [data-motion='back'],
+    [data-motion='card']:not(:has(.consult-sheet))
+  )
   .consult__steps {
   view-transition-name: consult-room;
   view-transition-group: contain;
@@ -2993,7 +3031,12 @@ html:is([data-motion='open'], [data-motion='back'], [data-motion='card'])
   overflow: clip;
 }
 
-html:is([data-motion='open'], [data-motion='back'], [data-motion='card']) .nav {
+html:is(
+    [data-motion='open'],
+    [data-motion='back'],
+    [data-motion='card']:not(:has(.consult-sheet))
+  )
+  .nav {
   view-transition-name: consult-nav;
 }
 
@@ -3014,6 +3057,13 @@ html:is([data-motion='open'], [data-motion='back'], [data-motion='card']) .nav {
   from {
     opacity: 0;
     transform: translateY(20px);
+  }
+}
+
+@keyframes consult-side-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
@@ -3054,7 +3104,7 @@ html:is([data-motion='open'], [data-motion='back'], [data-motion='card']) .nav {
 }
 
 /* 시트 안 화면. 시트 높이가 이어서 늘고 준다 */
-html[data-motion='sheet'] .consult-sheet {
+html:is([data-motion='sheet'], [data-motion='card']) .consult-sheet {
   view-transition-name: consult-sheet;
 }
 
@@ -3110,7 +3160,8 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
   [data-motion='open']::view-transition-new(consult-room),
   [data-motion='back']::view-transition-new(consult-room),
   .consult-chat > .consult-bubble:nth-last-child(2),
-  .consult-turn[data-enter] > :not(dialog) {
+  .consult-turn[data-enter] > :not(dialog),
+  .consult-side__body {
     animation-name: consult-fade-in;
   }
 
@@ -3141,31 +3192,1162 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
   animation: consult-fade-in 220ms ease-out;
 }
 
-/* ---------- PC: 왼쪽 메뉴 자리를 비운다. 두 칸 배치는 다음 작업 ---------- */
+/* ---------- PC. 기준: Figma UI PC 「06 소비 상담」 (1440 x 800) ---------- */
 @media (min-width: 1024px) {
-  .consult {
-    padding-left: var(--nav-side-width);
+  /* 왼쪽은 나무 틀 안의 채팅방, 오른쪽은 옆 칸. 첫 판정 PC는 다음 작업 */
+  .consult[data-side] {
+    /* 800px보다 낮은 화면에서 모자란 높이. 여백을 이만큼 나눠서 줄인다 */
+    --tight: clamp(0px, 800px - 100dvh, 80px);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 356px;
+    gap: 20px;
+    box-sizing: border-box;
+    height: calc(100dvh - var(--nav-top-height));
+    min-height: 480px;
+    padding: 24px 24px 24px var(--nav-side-width);
+    /* 하늘과 풀밭. 언덕은 PC 홈(#78)에서 만든 것을 같이 쓴다 */
+    background: linear-gradient(#d5ebfa, #e8f5f4 66%, #d6f2dc 66%, #c0e8cd);
   }
 
-  .consult[data-intro] {
-    padding-left: 0;
+  .consult[data-side] .screen {
+    height: auto;
+    min-height: 0;
+    margin: 12px;
+    overflow: hidden;
+    border: 2px solid #b98058;
+    border-radius: 24px;
+    box-shadow:
+      0 0 0 10px #d9a577,
+      0 0 0 12px var(--mif-border-wood),
+      0 4px 6px 12px rgb(217 191 160 / 0.5);
   }
 
-  .consult__steps {
-    padding-bottom: 32px;
+  .consult[data-side] .screen__header {
+    height: 102px;
+    padding: 21px 34px 0;
   }
 
+  .consult[data-side] .screen__header[data-back] {
+    padding-left: 54px;
+  }
+
+  .consult[data-side] .screen .back-button {
+    top: 14px;
+    left: 9px;
+  }
+
+  .consult[data-side] .screen__title {
+    padding: 0;
+    font: var(--mif-title-28);
+    line-height: 34px;
+  }
+
+  .consult[data-side] .screen__subtitle {
+    margin-top: 4px;
+    font: var(--mif-body-16-medium);
+    line-height: 24px;
+  }
+
+  .consult[data-side] .screen__mascot {
+    right: 57px;
+    bottom: -4px;
+  }
+
+  .consult[data-side] .consult__moa {
+    width: 103px;
+    height: 94px;
+  }
+
+  .consult[data-side] .screen__body {
+    background: var(--mif-sand-100);
+  }
+
+  .consult[data-side] .consult__steps {
+    padding: 36px max(38px, (100% - 720px) / 2) 20px;
+  }
+
+  .consult[data-side] .screen__body > .consult-resume {
+    margin: 36px max(38px, (100% - 720px) / 2) 0;
+  }
+
+  .consult[data-side] .screen__body > .consult-resume[hidden] {
+    margin-top: 0;
+  }
+
+  .consult[data-side] .consult-resume[hidden] + .consult__steps {
+    transition: padding-top 240ms ease-out;
+  }
+
+  .consult[data-side] .consult-resume:not([hidden]) + .consult__steps {
+    /* 이어서 하기 줄만큼 판정서 여백을 줄인다 */
+    --tight: 80px;
+
+    padding-top: 12px;
+  }
+
+  .consult[data-side][data-past] .consult__steps {
+    padding: 12px max(38px, (100% - 720px) / 2);
+  }
+
+  /* 판정. 앞 대화는 위로 올라가고 판정서와 버튼이 한 화면에 들어온다 */
+  .consult[data-side]
+    .consult-turn:not(:first-child):has(.consult-result, .consult-balance) {
+    padding-top: calc(36px - var(--tight) * 0.4);
+    scroll-margin-top: 0;
+  }
+
+  .consult[data-side] .consult-receipt {
+    margin: 13px 0 16px;
+  }
+
+  .consult[data-side] .consult-receipt__paper {
+    padding-bottom: 4px;
+  }
+
+  .consult[data-side] .consult-receipt dl div {
+    min-height: calc(32px - var(--tight) * 0.08);
+  }
+
+  .consult[data-side] .consult-receipt__total {
+    min-height: calc(66px - var(--tight) * 0.2);
+  }
+
+  .consult[data-side] .screen .consult-actions {
+    position: sticky;
+    bottom: 0;
+    grid-auto-columns: minmax(0, 220px);
+    gap: 16px;
+    justify-content: end;
+    background: var(--mif-sand-100);
+    box-shadow: 0 20px 0 var(--mif-sand-100);
+  }
+
+  .consult[data-side] .screen .common-button {
+    min-height: 48px;
+  }
+
+  .consult[data-side] .screen .common-button--secondary {
+    background: #f6eadd;
+  }
+
+  .consult[data-side] .consult-past .consult-result {
+    margin-top: 6px;
+  }
+
+  .consult-graphbutton {
+    align-self: center;
+    width: 176px;
+    height: 32px;
+    padding: 1px 0 0;
+    font: var(--mif-label-14);
+    letter-spacing: 0;
+    color: inherit;
+    cursor: pointer;
+    background: #f6eadd;
+    border: 0;
+    border-radius: 16px;
+  }
+
+  .consult-graphbutton:hover {
+    filter: brightness(0.97);
+  }
+
+  /* 말풍선끼리는 조금 더 붙는다 */
+  .consult[data-side] .consult-bubble + .consult-bubble {
+    margin-top: -4px;
+  }
+
+  .consult[data-side] .consult-bubble + .consult-card {
+    margin-top: 4px;
+  }
+
+  /* 입력창은 채팅방 아래에 늘 있다 */
+  .consult[data-side] .consult-input {
+    flex: none;
+    padding: 6px;
+    margin: 0 max(38px, (100% - 720px) / 2) 18px;
+  }
+
+  .consult[data-side] .consult-input[data-locked='waiting'] {
+    background: #fff;
+  }
+
+  .consult[data-side] .consult-input[data-locked='waiting'] button {
+    background: #bdb0a7;
+  }
+
+  .consult[data-side] .consult-examples .consult-chevron {
+    display: none;
+  }
+
+  /* 이전 대화는 옆 칸에서 고르고 옆 칸에서 돌아간다 */
+  .consult[data-side]
+    :is(.consult-past__until, .consult-past > .common-button) {
+    display: none;
+  }
+
+  .consult-slot {
+    display: contents;
+  }
+
+  .consult-slot:not(:empty) + .consult-side {
+    display: none;
+  }
+
+  .consult-side {
+    position: relative;
+    min-height: 0;
+    margin-top: 18px; /* 이름표가 나온 만큼 */
+    background: var(--mif-sand-100);
+    border: 2px solid var(--mif-border-outline);
+    border-radius: 28px;
+    box-shadow: var(--mif-elevation-nav);
+  }
+
+  .consult-side .consult-sheet__tag {
+    top: -20px;
+    left: 18px;
+    z-index: 1;
+    margin: 0;
+  }
+
+  .consult-side__body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    padding: 33px 18px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 26px;
+  }
+
+  .consult-side__body > * {
+    flex: none;
+  }
+
+  /* 단계가 바뀌면 이름표와 내용이 부드럽게 바뀐다 */
+  .consult-side > h2 {
+    animation: consult-fade-in 220ms ease-out;
+  }
+
+  .consult-side__body {
+    animation: consult-side-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 내용이 길면 버튼은 아래에 붙어 있고 나머지만 스크롤된다 */
+  .consult-side .consult-actions {
+    position: sticky;
+    bottom: 0;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: auto;
+    background: var(--mif-sand-100);
+    box-shadow:
+      0 -8px 0 8px var(--mif-sand-100),
+      0 16px 0 8px var(--mif-sand-100);
+  }
+
+  .consult-side .consult-actions:has(> :nth-child(2)) {
+    grid-template-columns: 112px 1fr;
+  }
+
+  /* 천만 원부터는 여백을 줄여서 금액이 잘리지 않게 한다 */
+  .consult-side .consult-field:has([style*='--chars: 1']) {
+    gap: 4px;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+
+  .consult-side .common-button--secondary {
+    background: #f6eadd;
+  }
+
+  /* 첫 판정 진행판. 처음 물어볼 때만 채팅방에 있고, 그다음부터는 옆 칸에 있다 */
+  .consult-guide li {
+    flex: none;
+    width: 35.5%;
+  }
+
+  /* 낮은 화면에서 숫자가 아래 버튼 위로 올라오지 않게 한다 */
+  .consult-guide {
+    isolation: isolate;
+  }
+
+  .consult-guide ol {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  .consult-frame.consult-guide > div {
+    padding-inline: 0;
+  }
+
+  .consult[data-side] .consult-turn .consult-guide {
+    box-sizing: border-box;
+    height: 144px;
+    margin-bottom: 4px;
+    overflow: hidden;
+    transition:
+      height 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      margin 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      padding 320ms,
+      opacity 160ms;
+  }
+
+  .consult[data-side] .consult-turn[data-past] .consult-guide {
+    height: 0;
+    padding-block: 0;
+    margin-bottom: -16px;
+    visibility: hidden;
+    border-block-width: 0;
+    opacity: 0;
+  }
+
+  /* 첫 판정 예시와 판정 네 가지 */
+  .consult-side .consult-examples {
+    padding: 21px 22px 6px;
+  }
+
+  .consult-side .consult-examples ul {
+    margin-top: 4px;
+  }
+
+  .consult-side__title {
+    margin: 4px 4px -4px;
+    font: var(--mif-title-18);
+    line-height: 24px;
+  }
+
+  .consult-levels {
+    display: grid;
+    flex: 1;
+    grid-auto-rows: minmax(64px, 1fr);
+    gap: 9px;
+    max-height: 406px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .consult-levels > li {
+    flex-direction: row;
+    gap: 14px;
+    align-items: center;
+    padding: 0 14px;
+    background: var(--face);
+    border-radius: 20px;
+  }
+
+  .consult-levels > li[data-level='line'] {
+    --graph-ink: #9a4a0e;
+  }
+
+  .consult-levels .consult-result__face {
+    margin: 0;
+    zoom: 0.85; /* 66px 얼굴을 56px로 */
+  }
+
+  .consult-levels p {
+    margin: 0;
+    font: var(--mif-body-14-medium);
+    line-height: 20px;
+    color: var(--brown);
+  }
+
+  .consult-levels strong {
+    display: block;
+    margin-bottom: 6px;
+    font: var(--mif-title-18);
+    line-height: 22px;
+    color: var(--graph-ink);
+  }
+
+  /* 첫 판정의 내 돈. 채팅방에 그대로 둔다 */
+  .consult[data-side] .consult-turn:has(.consult-balance) {
+    gap: calc(14px - var(--tight) * 0.075);
+  }
+
+  /* 짧아도 채팅방 높이를 채워서 말풍선이 맨 위에 온다 */
+  .consult[data-side] .consult-turn:not([data-past]):has(.consult-balance) {
+    min-height: calc(100dvh - 262px);
+  }
+
+  .consult[data-side]
+    .consult-resume:not([hidden])
+    + .consult__steps
+    .consult-turn:not([data-past]):has(.consult-balance) {
+    min-height: calc(100dvh - 342px);
+  }
+
+  .consult[data-side] .consult-turn:has(.consult-balance):has(.consult-add) {
+    gap: 8px;
+  }
+
+  .consult[data-side] .consult-turn .consult-balance {
+    margin-top: 0;
+  }
+
+  .consult[data-side] .consult-turn .consult-plans li {
+    min-height: calc(38px - var(--tight) * 0.05);
+  }
+
+  /* 추가 버튼이 생기거나 일정이 늘면 줄 간격을 줄여서 한 화면에 들어오게 한다 */
+  .consult[data-side] .consult-turn .consult-plans:has(.consult-add) li {
+    min-height: calc(34px - var(--tight) * 0.025);
+  }
+
+  .consult[data-side] .consult-turn .consult-plans li button {
+    min-height: inherit;
+  }
+
+  .consult[data-side] .consult-turn .consult-plans:has(li:nth-child(5)) {
+    padding-block: 14px 16px;
+  }
+
+  .consult[data-side] .consult-turn .consult-plans:has(li:nth-child(5)) ul {
+    padding-block: 3px 4px;
+    margin-top: 6px;
+  }
+
+  .consult[data-side] .consult-turn .consult-plans:has(li:nth-child(5)) li {
+    min-height: 32px;
+  }
+
+  .consult[data-side] .consult-turn:has(.consult-balance) .consult-actions {
+    grid-auto-columns: minmax(0, 192px);
+  }
+
+  .consult[data-side] .consult-turn .consult-plans:not(:has(.consult-add)) {
+    margin-bottom: calc(13px - var(--tight) * 0.16);
+  }
+
+  /* 첫 판정에서 적는 칸. 버튼은 아래에 붙어 있다 */
+  .consult-side__body > .consult-write {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: 16px;
+    outline: 0;
+  }
+
+  .consult-write .consult-money {
+    gap: 18px;
+  }
+
+  .consult-write .consult-money__chips {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .consult-write > .consult-side__say {
+    margin-top: 14px;
+  }
+
+  .consult-write > .consult-side__say + .consult-side__say {
+    margin-top: -2px;
+  }
+
+  .consult-write > .consult-guide {
+    margin-top: calc(20px - var(--tight) * 0.25);
+  }
+
+  /* 직접 적기를 고르면 나오는 칸 */
+  .consult-write .consult-form {
+    animation: consult-fade-in 220ms ease-out;
+  }
+
+  .consult-write .plan-editor {
+    gap: calc(14px - var(--tight) * 0.075);
+    padding: 0;
+  }
+
+  .consult-write > .plan-editor:last-child {
+    flex: 1;
+  }
+
+  .consult-write .consult-money + .plan-editor {
+    margin-top: 8px;
+  }
+
+  .consult-write .plan-tabs:not(.plan-tabs--small) {
+    height: 46px;
+  }
+
+  .consult-write .plan-field {
+    height: 50px;
+  }
+
+  .consult-write :is(.plan-name, .plan-row) {
+    row-gap: 8px;
+  }
+
+  .consult-write .plan-name {
+    grid-template-columns: 50px 1fr auto;
+  }
+
+  .consult-write .plan-name__icon {
+    height: 50px;
+  }
+
+  /* 더 넘길 수 있는 쪽은 아이콘이 흐려진다 */
+  .consult-write .plan-strip__icons {
+    gap: 10px;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--left, 0) calc(100% - var(--right, 0px)),
+      transparent
+    );
+  }
+
+  .consult-write
+    .plan-strip__arrow[aria-disabled='false']
+    + .plan-strip__icons {
+    --left: 20px;
+  }
+
+  .consult-write
+    .plan-strip__icons:has(+ .plan-strip__arrow[aria-disabled='false']) {
+    --right: 20px;
+  }
+
+  .consult-write .plan-strip__bar {
+    margin-top: 10px;
+  }
+
+  .consult-write :is(.plan-actions, .plan-foot) {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    margin-top: auto;
+    background: var(--mif-sand-100);
+    box-shadow:
+      0 -8px 0 8px var(--mif-sand-100),
+      0 16px 0 8px var(--mif-sand-100);
+  }
+
+  .consult-write .plan-foot > .plan-submit {
+    flex: 1;
+  }
+
+  .consult-write .plan-submit {
+    min-height: 48px;
+  }
+
+  .consult-side .consult-plans {
+    padding: 22px 16px;
+    margin-top: 4px;
+  }
+
+  /* 저축 목표까지 한 줄에 들어가게 한다 */
+  .consult-side .consult-plans li span {
+    margin-left: 2px;
+  }
+
+  .consult-side .consult-plans ul {
+    padding: 15px 0;
+    margin-top: 27px;
+  }
+
+  /* 낮은 화면에서는 줄 간격을 줄여서 스크롤을 덜 하게 한다 */
+  .consult-side .consult-plans li {
+    min-height: calc(56px - var(--tight) * 0.225);
+  }
+
+  .consult-side .consult-add {
+    margin-top: 30px;
+  }
+
+  /* 이 돈으로 계산할게 */
+  .consult-side__funds {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 8px;
+    margin: 6px 0 4px;
+  }
+
+  .consult-side__funds h3 {
+    grid-column: 1 / -1;
+    margin: 0 4px;
+    font: var(--mif-title-18);
+    line-height: 25px;
+  }
+
+  .consult-side__funds p {
+    padding: 15px 16px 6px;
+    margin: 0;
+    font: var(--mif-body-14-medium);
+    line-height: 20px;
+    color: var(--sub);
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .consult-side__funds img {
+    display: block;
+    width: 28px;
+    height: 28px;
+    margin-bottom: 12px;
+  }
+
+  .consult-side__funds strong {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 23px;
+    color: var(--ink);
+  }
+
+  /* 판정 그래프 */
+  .consult-side .consult-result {
+    gap: calc(14px - var(--tight) * 0.05);
+  }
+
+  .consult-side__head {
+    position: relative;
+    padding-left: 4px;
+    margin-bottom: 1px;
+  }
+
+  .consult-side__head:has(.back-button) {
+    margin-bottom: 7px;
+  }
+
+  .consult-side__head .back-button {
+    position: absolute;
+    top: -12px;
+    left: -15px;
+  }
+
+  .consult-side__head .back-button ~ h3 {
+    margin-left: 26px;
+    font-size: 18px;
+  }
+
+  .consult-side__head h3 {
+    margin: 0 28px 0 0;
+    font: var(--mif-title-20);
+    line-height: 20px;
+  }
+
+  .consult-side__head h3:focus {
+    outline: 0;
+  }
+
+  .consult-side__head p {
+    margin: 10px 0 0;
+    font: var(--mif-body-14-medium);
+    line-height: 20px;
+    color: var(--sub);
+  }
+
+  .consult-side__close {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+  }
+
+  .consult-side .consult-graph {
+    padding: calc(28px - var(--tight) * 0.2) 12px
+      calc(23px - var(--tight) * 0.15);
+  }
+
+  /* 설명이 길어서 두 줄이 되어도 그래프 자리는 그대로다 */
+  .consult-side .consult-graph ul {
+    align-content: start;
+    box-sizing: border-box;
+    height: calc(73px - var(--tight) * 0.5);
+    padding: 0 8px;
+    margin: 0;
+  }
+
+  .consult-side .consult-explain {
+    padding: 9px 20px 11px;
+    margin: 0 0 -2px;
+  }
+
+  .consult-side .consult-more {
+    min-height: 48px;
+    padding: 0 20px;
+  }
+
+  /* 계산 내역 */
+  .consult-used {
+    padding: 18px 18px 7px;
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .consult-used h4 {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    font: var(--mif-title-18);
+    line-height: 24px;
+  }
+
+  .consult-used h4 strong {
+    font: var(--mif-amount-20);
+    line-height: 24px;
+    color: var(--accent);
+  }
+
+  .consult-used:nth-child(2) h4 strong {
+    color: var(--safe);
+  }
+
+  .consult-used ul {
+    padding: 6px 0 0;
+    margin: 11px 0 0;
+    list-style: none;
+  }
+
+  .consult-used li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 42px;
+    font: var(--mif-body-14-medium);
+    color: var(--brown);
+  }
+
+  .consult-used :is(img, i) {
+    flex: none;
+    width: 28px;
+    height: 28px;
+  }
+
+  .consult-used span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .consult-used b {
+    flex: none;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .consult-used__end {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 16px;
+    color: var(--brown);
+    background: var(--face);
+    border-radius: 22px;
+  }
+
+  .consult-used__end .consult-result__face {
+    margin: 0;
+    zoom: 0.91; /* 66px 얼굴을 60px로 */
+  }
+
+  .consult-used__end p {
+    margin: 0;
+    font: var(--mif-body-14-medium);
+    line-height: 20px;
+  }
+
+  .consult-used__end strong {
+    display: block;
+    margin-bottom: 6px;
+    font: var(--mif-title-18);
+    line-height: 22px;
+    color: var(--graph-ink);
+  }
+
+  /* 계산하는 중, 계산 멈춤 */
+  .consult-check {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 148px;
+    padding-top: 16px;
+    background: var(--cream);
+    border-radius: 22px;
+  }
+
+  .consult-check > span {
+    width: 64px;
+    height: 64px;
+    overflow: hidden;
+    background: #fbe3c8;
+    border-radius: 50%;
+  }
+
+  .consult-check[data-failed] {
+    padding-top: 22px;
+  }
+
+  .consult-check[data-failed] > span {
+    box-sizing: border-box;
+    width: 60px;
+    height: 60px;
+    background: #fff4dc;
+    border: 3.6px solid #f6be3b;
+  }
+
+  .consult-check img {
+    display: block;
+    width: 100%;
+  }
+
+  .consult-check strong {
+    margin-top: 7px;
+    font: var(--mif-title-18);
+    line-height: 25px;
+  }
+
+  .consult-check[data-failed] strong {
+    margin-top: 13px;
+  }
+
+  .consult-check p {
+    margin: 13px 0 0;
+  }
+
+  .consult-check__list {
+    display: grid;
+    gap: 10px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .consult-check__list li {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    box-sizing: border-box;
+    height: 66px;
+    padding: 0 17px 0 20px;
+    font: var(--mif-body-16-semibold);
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .consult-check__list img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .consult-check__list b {
+    flex: 1;
+    font: inherit;
+  }
+
+  .consult-check__list li:last-child {
+    border: 2px solid #e5701e;
+  }
+
+  .consult-check__list li:last-child span {
+    color: var(--accent);
+  }
+
+  .consult-check__list[data-failed] li:last-child {
+    border: 0;
+  }
+
+  .consult-check__list[data-failed] li:last-child span {
+    color: #a8344a;
+  }
+
+  .consult-side__note {
+    margin: 0 5px -7px;
+    font: var(--mif-body-14-medium);
+    line-height: 20px;
+    color: var(--sub);
+  }
+
+  /* 네 줄까지 보이고 더 있으면 목록 안에서 스크롤한다 */
+  .consult-side .consult-history__list {
+    max-height: 348px;
+    overflow-y: auto;
+  }
+
+  .consult-side .consult-history__list .consult-chevron {
+    display: none;
+  }
+
+  .consult-side .consult-history__empty {
+    height: 316px;
+    padding-top: 77px;
+    background: #fff;
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+  }
+
+  .consult-side .consult-history__empty p {
+    margin: 5px 0 0;
+    font: var(--mif-body-14-medium);
+    line-height: 20px;
+    color: var(--sub);
+  }
+
+  /* 오늘 남은 횟수 */
+  .consult-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px 10px;
+    align-items: center;
+    height: 104px;
+    padding: 16px 20px 14px;
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .consult-left h3 {
+    width: 100%;
+    margin: 0;
+    font: var(--mif-body-16-semibold);
+    line-height: 23px;
+  }
+
+  .consult-left i {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    background: #fdebd2;
+    border-radius: 50%;
+  }
+
+  .consult-left i[data-used] {
+    background: #f6eadd;
+  }
+
+  .consult-left i[data-used] img {
+    opacity: 0.3;
+  }
+
+  .consult-left img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .consult-left strong {
+    margin-left: auto;
+    font: var(--mif-amount-24);
+    color: var(--accent);
+  }
+
+  .consult-left strong[data-none] {
+    color: var(--sub);
+  }
+
+  /* 첫 상담 도토리, 다시 물어볼 수 있는 때 */
+  .consult-side__line {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    height: 58px;
+    padding: 0 19px 0 18px;
+    margin: 0;
+    font: var(--mif-body-14-semibold);
+    background: var(--cream);
+    border-radius: 20px;
+  }
+
+  .consult-side__line img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .consult-side__line b {
+    margin-left: auto;
+    font: var(--mif-amount-16);
+    color: var(--accent);
+  }
+
+  .consult-side__line[data-locked] {
+    background: #ebe2fd;
+  }
+
+  .consult-side__line[data-locked] img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .consult-side__line[data-locked] b {
+    color: var(--mif-text-purple);
+  }
+
+  /* 불러오는 동안 글자 자리를 막대로 채운다 */
+  .consult-side [data-loading] {
+    animation: consult-bones 1.2s ease-in-out infinite alternate;
+  }
+
+  .consult-side [data-loading] :is(h3, strong, span, b) {
+    height: 14px;
+    overflow: hidden;
+    color: transparent;
+    background: var(--beige);
+    border-radius: 7px;
+  }
+
+  .consult-side [data-loading] h3 {
+    width: 148px;
+    margin: 4px 100px 5px 0;
+  }
+
+  .consult-side [data-loading] i {
+    background: var(--beige);
+    border-radius: 12px;
+  }
+
+  .consult-side [data-loading] i img {
+    display: none;
+  }
+
+  .consult-side__say {
+    display: flex;
+    gap: 10px;
+    font: var(--mif-body-14-medium);
+  }
+
+  .consult-side__say > span {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    overflow: hidden;
+    background: #fbe3c8;
+    border-radius: 50%;
+  }
+
+  .consult-side__say img {
+    display: block;
+    width: 100%;
+  }
+
+  .consult-side__say p {
+    flex: 1;
+    padding: 12px 16px;
+    margin: 0;
+    line-height: 22px;
+    background: #f6eadd;
+    border-radius: 5px 20px 20px;
+  }
+
+  .consult-side .common-button {
+    min-height: 48px;
+  }
+
+  /* 가운데 창 */
   .consult-sheet {
-    max-width: 440px;
+    max-width: 390px;
     margin: auto;
   }
 
   .consult-sheet__panel {
-    padding-bottom: 32px;
-    border-radius: 36px;
+    padding: 34px 24px 24px;
+    background: var(--mif-sand-100);
+    border-radius: 32px;
+  }
+
+  .consult-sheet header {
+    margin-bottom: 13px;
+  }
+
+  .consult-sheet header button:last-child {
+    margin-block: -12px -4px;
   }
 
   ::view-transition-group(consult-sheet) {
-    border-radius: 36px / 54px 54px 36px 36px;
+    background: var(--mif-sand-100) padding-box;
+    border-radius: 32px / 50px 50px 32px 32px;
+  }
+
+  .consult-decision {
+    padding-bottom: 18px;
+  }
+
+  .consult-decision[data-view='choose'] {
+    padding-bottom: 6px;
+  }
+
+  .consult-decision[data-view$='Date'] {
+    padding: 4px 0 16px;
+  }
+
+  .consult-decision:is([data-view='others'], [data-due][data-view='choose']) {
+    padding-bottom: 0;
+  }
+
+  .consult-decision .consult-due {
+    min-height: 56px;
+    border-radius: 22px;
+  }
+
+  .consult-choices button {
+    min-height: 64px;
+    padding-block: 8px;
+  }
+
+  .consult-choices strong {
+    margin-bottom: 3px;
+  }
+
+  .consult-sheet .consult-textbutton {
+    margin: 2px 0 -14px;
+  }
+
+  .consult-decision .consult-ask {
+    background: #fff;
+  }
+
+  .consult-decision .consult-later {
+    margin-bottom: 0;
+  }
+
+  /* 다른 방법 */
+  .consult-sheet .consult-others {
+    gap: 10px;
+    padding-top: 1px;
+  }
+
+  .consult-sheet .consult-others > * {
+    animation: none; /* 창이 올라올 때 이미 다 보인다 */
+  }
+
+  .consult-sheet .consult-others .consult-others__ask {
+    min-height: 44px;
+    padding-block: 4px;
+    margin-bottom: 2px;
+  }
+
+  .consult-sheet .consult-others summary {
+    min-height: 72px;
+    padding-block: 10px 11px;
+  }
+
+  .consult-sheet .consult-others summary p {
+    margin-top: 5px;
+  }
+
+  .consult-sheet .consult-others dl {
+    padding: 13px 0 7px;
+    margin-top: 4px;
+  }
+
+  .consult[data-side] .consult-sheet .consult-others .common-button {
+    min-height: 42px;
   }
 }

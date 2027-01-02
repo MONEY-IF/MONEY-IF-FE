@@ -8,10 +8,12 @@ import {
   ResumeLine,
   Thinking,
 } from '../src/pages/consult/ChatStates'
+import { FUNDS } from '../src/pages/consult/consultMock'
 import FailedStep from '../src/pages/consult/FailedStep'
 import LoadingStep from '../src/pages/consult/LoadingStep'
 import '../src/pages/consult/ConsultPage.css'
 
+const funds = { balance: 900_000, keep: FUNDS.keep, plans: FUNDS.plans }
 const STATES = ['다시 왔을 때', '생각 중', '날짜 바뀜', '계산 중', '계산 실패']
 
 /** 주소 뒤에 ?state=1 처럼 적으면 그 상태로 열린다 */
@@ -48,11 +50,10 @@ function Preview() {
               <DayChanged day="11월 13일" />
             </>
           )}
-          {state === 3 && <LoadingStep balance={900_000} planCount={4} />}
+          {state === 3 && <LoadingStep {...funds} />}
           {state === 4 && (
             <FailedStep
-              balance={900_000}
-              planCount={4}
+              {...funds}
               onEdit={() => setState(0)}
               onRetry={() => setState(3)}
             />

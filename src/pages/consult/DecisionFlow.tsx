@@ -9,15 +9,24 @@ import Chevron from './Chevron'
 import Confetti from './Confetti'
 import { TODAY, type Ask, type Plan } from './consultMock'
 import { addDays, daysBetween, monthDay } from './dates'
-import { saveDecision, type Decision } from './decisionMock'
+import { saveAgain, saveDecision, type Decision } from './decisionMock'
 import { formatWon } from './formatWon'
-import { LAST_DATE, outcomeOn, safePayday, type Outcome } from './judgeMock'
+import {
+  LAST_DATE,
+  outcomeOn,
+  safePayday,
+  type Other,
+  type Outcome,
+  type Verdict,
+} from './judgeMock'
+import OthersStep from './OthersStep'
 import PlanCard from './PlanCard'
 import Popup from './Popup'
 import Sheet from './Sheet'
 import { transition } from './transition'
 
-type View = 'choose' | 'amount' | 'plan' | 'planDate' | 'later' | 'laterDate'
+type View =
+  'others' | 'choose' | 'amount' | 'plan' | 'planDate' | 'later' | 'laterDate'
 
 type DecisionFlowProps = {
   ask: Ask
@@ -27,14 +36,28 @@ type DecisionFlowProps = {
   /** 같은 소비라고 답한 적어 둔 일정 */
   same: Plan | null
   /** 다른 방법에서 고른 금액과 날짜. 있으면 '어떻게 할래?'를 건너뛴다 */
-  pick?: { amount: number; date: string }
+  pick?: Other['pick']
+  /** PC에서는 다른 방법도 이 창에서 고른다. 있으면 그것부터 보여준다 */
+  others?: Verdict
+  /** 3-16 미뤄 둔 고민을 다시 물을 때. 완료 팝업 대신 홈에서 안내를 보여준다 */
+  again?: {
+    /** 미룬 날 */
+    since: string
+    /** 오늘 3번을 다 써서 다시 계산할 수 없는지 */
+    usedUp: boolean
+    onRecalc: () => void
+    onDone: (message: string) => void
+  }
   /** 결정이 저장된 순간 */
-  onSaved: (decision: Decision) => void
+  onSaved?: (decision: Decision) => void
   onClose: () => void
-  onHome: () => void
+  onHome?: () => void
 }
 
 const TOMORROW = addDays(TODAY, 1)
+
+/** 고른 방법을 이어서 확인할 화면 */
+const viewOf = (pick: Other['pick']) => (pick.date > TODAY ? 'plan' : 'amount')
 
 /** 그날 사면 어떻게 되는지 짧게 */
 function outcomeText({ level, savingCut }: Outcome) {
@@ -61,6 +84,8 @@ export default function DecisionFlow({
   intro,
   same,
   pick,
+  others,
+  again,
   onSaved,
   onClose,
   onHome,
@@ -76,7 +101,7 @@ export default function DecisionFlow({
     .filter((date) => date !== recommended && date <= LAST_DATE)
 
   const [view, setView] = useState<View>(
-    !pick ? 'choose' : pick.date > TODAY ? 'plan' : 'amount',
+    others ? 'others' : pick ? viewOf(pick) : 'choose',
   )
   const [amount, setAmount] = useState<number | null>(
     pick?.amount ?? ask.amount,
@@ -98,35 +123,60 @@ export default function DecisionFlow({
       setView(next)
     })
   const [saving, setSaving] = useState(false)
+  /** '다시 계산해 줘'를 눌러서 시트가 내려가는 중인지 */
+  const [recalc, setRecalc] = useState(false)
   // 저장하면 시트가 내려간 다음 완료 팝업이 나온다
   const [sheetGone, setSheetGone] = useState(false)
   const [done, setDone] = useState<{
     decision: Decision
     acorns: number
+    guideAcorns: number
   } | null>(null)
 
   async function save(decision: Decision) {
+    // 비활성화하면 포커스가 빠지니, 실패했을 때 돌려줄 버튼을 기억한다
+    const pressed = document.activeElement as HTMLElement
     // 버튼을 바로 비활성화해서 빠르게 두 번 눌러도 한 번만 저장한다
     flushSync(() => setSaving(true))
     try {
-      const acorns = await saveDecision(decision)
-      onSaved(decision)
-      setDone({ decision, acorns })
+      const reward = again
+        ? (await saveAgain(), { acorns: 0, guideAcorns: 0 })
+        : await saveDecision(decision)
+      onSaved?.(decision)
+      setDone({ decision, ...reward })
     } catch {
       // 시트와 적은 내용은 그대로 두고 다시 누를 수 있게 한다
-      setSaving(false)
+      flushSync(() => setSaving(false))
+      pressed.focus()
       toast.fail('저장을 못 했어. 다시 해볼까?')
     }
   }
 
-  // 저장 중에 시트를 닫았는데 실패하면 판정으로 돌아간다
-  useEffect(() => {
-    if (sheetGone && !saving) onClose()
-  }, [sheetGone, saving, onClose])
+  /** 미뤄 둔 고민에 답한 다음 홈에서 보여줄 안내 */
+  let message = ''
+  if (again && done?.decision.kind === 'later')
+    message = `${monthDay(done.decision.date)}에 다시 물어볼게`
+  else if (again && done)
+    message =
+      now.savingCut > 0
+        ? `저축 ${formatWon(now.savingCut)}을 지켰어!`
+        : '저축을 지키기로 했어'
 
-  if (sheetGone && !done) return null
+  const onAgainDone = again?.onDone
+  useEffect(() => {
+    if (!sheetGone) return
+    // 저장 중에 시트를 닫았는데 실패하면 판정으로 돌아간다
+    if (!saving) onClose()
+    else if (message) onAgainDone?.(message)
+  }, [sheetGone, saving, message, onClose, onAgainDone])
+
+  if (sheetGone && (again || !done)) return null
   if (sheetGone && done) {
-    const { decision, acorns } = done
+    const { decision, acorns, guideAcorns } = done
+    const goHome = () => {
+      onHome?.()
+      toast.reward(guideAcorns, '시작 가이드 완료')
+    }
     let detail = intro
       ? `통장에 ${formatWon(balance)} 그대로 있어`
       : '저축을 지키기로 했어'
@@ -155,9 +205,9 @@ export default function DecisionFlow({
         title={acorns > 0 ? `도토리 ${acorns}개를 받았어!` : '결정을 적어 뒀어'}
         detail={acorns > 0 ? detail : '오늘 판정 도토리는 다 받았어'}
         actions={(close) => (
-          <Button onClick={() => close(onHome)}>모아의 집으로</Button>
+          <Button onClick={() => close(goHome)}>모아의 집으로</Button>
         )}
-        onEscape={onHome}
+        onEscape={goHome}
       >
         {kept > 0 && (
           <p className="consult-popup__kept">
@@ -168,26 +218,38 @@ export default function DecisionFlow({
     )
   }
 
-  const choices: { name: string; detail: string; onClick: () => void }[] = [
+  const choices: {
+    name: string
+    detail: string
+    disabled?: boolean
+    onClick: () => void
+  }[] = [
+    again
+      ? {
+          name: '다시 계산해 줘',
+          detail: '오늘의 상담 횟수 1회를 사용해 다시 계산할게',
+          disabled: again.usedUp,
+          onClick: () => setRecalc(true),
+        }
+      : {
+          name: '살래',
+          detail: {
+            safe: intro
+              ? '저축은 그대로 지킬 수 있어'
+              : '저축을 지키면서 살 수 있어',
+            savings: `이번 달 저축이 ${formatWon(now.savingCut)} 줄어`,
+            line: '저축을 멈춰도 마지노선을 넘어',
+            short: '저축을 멈춰도 돈이 모자라',
+          }[now.level],
+          onClick: () => show(ask.date > TODAY ? 'plan' : 'amount'),
+        },
     {
-      name: '살래',
-      detail: {
-        safe: intro
-          ? '저축은 그대로 지킬 수 있어'
-          : '저축을 지키면서 살 수 있어',
-        savings: `이번 달 저축이 ${formatWon(now.savingCut)} 줄어`,
-        line: '저축을 멈춰도 마지노선을 넘어',
-        short: '저축을 멈춰도 돈이 모자라',
-      }[now.level],
-      onClick: () => show(ask.date > TODAY ? 'plan' : 'amount'),
-    },
-    {
-      name: '미룰래',
-      detail: '고른 날에 다시 물어볼게',
+      name: again ? '더 미룰래' : '미룰래',
+      detail: again ? '다시 물어볼 날을 골라 줘' : '고른 날에 다시 물어볼게',
       onClick: () => show('later'),
     },
     {
-      name: '안 살래',
+      name: again ? '이제 안 살래' : '안 살래',
       detail:
         now.savingCut > 0
           ? `저축 ${formatWon(now.savingCut)}을 지켜`
@@ -245,40 +307,78 @@ export default function DecisionFlow({
   }
 
   switch (view) {
+    case 'others':
+      sheet = {
+        tag: '다른 방법',
+        title: '저축을 지키는 방법이야',
+        body: others && (
+          <OthersStep
+            verdict={others}
+            onDecide={(pick) => {
+              setAmount(pick.amount)
+              if (pick.date > TODAY) setPlanDate(pick.date)
+              show(viewOf(pick))
+            }}
+          />
+        ),
+        footer: () => <></>,
+      }
+      break
+
     case 'choose':
       sheet = {
-        tag: '결정하기',
-        title: '어떻게 할래?',
-        subtitle: '뭘 골라도 도토리는 똑같이 줄게',
+        ...(again
+          ? {
+              tag: '미뤄 둔 고민',
+              title: `${ask.item}, 아직 사고 싶어?`,
+              subtitle: `${monthDay(again.since)}에 미뤄 둔 고민이야`,
+            }
+          : {
+              tag: '결정하기',
+              title: '어떻게 할래?',
+              subtitle: '뭘 골라도 도토리는 똑같이 줄게',
+            }),
         body: (
-          <div className="consult-choices">
-            {choices.map((choice) => (
-              <button
-                key={choice.name}
-                type="button"
-                className="consult-card"
-                disabled={saving}
-                onClick={choice.onClick}
-              >
-                <span>
-                  <strong>{choice.name}</strong>
-                  {choice.detail}
-                </span>
-                <Chevron />
-              </button>
-            ))}
-          </div>
+          <>
+            {again && (
+              <p className="consult-others__ask consult-due">
+                <span>{ask.item}</span>
+                <strong>{formatWon(ask.amount ?? 0)}</strong>
+              </p>
+            )}
+            <div className="consult-choices">
+              {choices.map((choice) => (
+                <button
+                  key={choice.name}
+                  type="button"
+                  className="consult-card"
+                  disabled={saving || recalc || choice.disabled}
+                  data-off={choice.disabled || undefined}
+                  onClick={choice.onClick}
+                >
+                  <span>
+                    <strong>{choice.name}</strong>
+                    {choice.detail}
+                  </span>
+                  <Chevron />
+                </button>
+              ))}
+            </div>
+          </>
         ),
-        footer: (close) => (
-          <button
-            type="button"
-            className="consult-textbutton"
-            disabled={saving}
-            onClick={close}
-          >
-            조금 더 고민할래
-          </button>
-        ),
+        footer: (close) =>
+          again ? (
+            <></>
+          ) : (
+            <button
+              type="button"
+              className="consult-textbutton"
+              disabled={saving}
+              onClick={close}
+            >
+              조금 더 고민할래
+            </button>
+          ),
       }
       break
 
@@ -479,11 +579,19 @@ export default function DecisionFlow({
   return (
     <Sheet
       {...rest}
-      leaving={!!done}
+      leaving={!!done || recalc}
       // 저장 중에 닫으면 기다렸다가 완료 팝업을 보여준다
-      onClose={() => (saving ? setSheetGone(true) : onClose())}
+      onClose={() => {
+        if (recalc) again?.onRecalc()
+        else if (saving) setSheetGone(true)
+        else onClose()
+      }}
     >
-      <div className="consult-decision" data-view={view}>
+      <div
+        className="consult-decision"
+        data-view={view}
+        data-due={again ? '' : undefined}
+      >
         {body}
       </div>
     </Sheet>

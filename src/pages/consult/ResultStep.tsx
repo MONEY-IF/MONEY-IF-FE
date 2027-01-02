@@ -1,26 +1,20 @@
-import { useState } from 'react'
+import { useContext, useRef, useState } from 'react'
 import chart from '../../assets/consult/chart.svg'
 import Button from '../../components/common/Button'
 import Bubble from './Bubble'
 import Chevron from './Chevron'
-import { formatWon, wonParts } from './formatWon'
 import GraphSheet from './GraphSheet'
 import EffectValue from './EffectValue'
 import type { Verdict } from './judgeMock'
 import { LEVELS } from './levels'
 import { moaImage } from './moaImages'
+import { SideContext } from './sideContext'
 import Stamp from './Stamp'
+import { transition } from './transition'
+import Won from './Won'
 
-function Won({ won }: { won: number }) {
-  const [major, minor] = wonParts(won)
-  return (
-    <dd>
-      {major} {minor && <small>{minor}</small>}
-    </dd>
-  )
-}
-
-function Face({ level }: { level: Verdict['level'] }) {
+/** 판정에 맞는 모아 얼굴 */
+export function Face({ level }: { level: Verdict['level'] }) {
   const face = moaImage(`face-${level}`)
   return (
     <div className="consult-result__face">
@@ -55,8 +49,19 @@ export default function ResultStep({
   onDecide,
 }: ResultStepProps) {
   const { level, item, amount, available } = verdict
+  const side = useContext(SideContext)
   const [graphOpen, setGraphOpen] = useState(false)
+  const graphButtonRef = useRef<HTMLButtonElement>(null)
   const gap = available - amount
+  const closeGraph = () => {
+    const close = () => {
+      setGraphOpen(false)
+      graphButtonRef.current?.focus()
+    }
+    // 휴대폰의 시트는 스스로 내려간 다음에 닫는다
+    if (side) transition('close', close)
+    else close()
+  }
 
   return (
     <div className="consult-result" data-level={level}>
@@ -80,11 +85,15 @@ export default function ResultStep({
           <dl className="consult-dash">
             <div>
               <dt>{item}</dt>
-              <Won won={amount} />
+              <dd>
+                <Won won={amount} split />
+              </dd>
             </div>
             <div>
               <dt>저축 지키며 쓸 수 있는 돈</dt>
-              <Won won={available} />
+              <dd>
+                <Won won={available} split />
+              </dd>
             </div>
           </dl>
           <h3>이대로 사면</h3>
@@ -100,20 +109,34 @@ export default function ResultStep({
             판정
             <Stamp />
             <strong>
-              {formatWon(Math.abs(gap))} {gap < 0 ? '초과' : '여유'}
+              <Won won={Math.abs(gap)} /> {gap < 0 ? '초과' : '여유'}
             </strong>
           </p>
-          <button
-            type="button"
-            className="consult-receipt__graph"
-            onClick={() => setGraphOpen(true)}
-          >
-            <img src={chart} alt="" />
-            판정 그래프 확인하기
-            <Chevron />
-          </button>
+          {!side && (
+            <button
+              type="button"
+              className="consult-receipt__graph"
+              onClick={() => setGraphOpen(true)}
+            >
+              <img src={chart} alt="" />
+              판정 그래프 확인하기
+              <Chevron />
+            </button>
+          )}
         </div>
       </section>
+
+      {side && past && (
+        <button
+          ref={graphButtonRef}
+          type="button"
+          className="consult-graphbutton"
+          aria-expanded={graphOpen}
+          onClick={() => (graphOpen ? closeGraph() : setGraphOpen(true))}
+        >
+          판정 그래프 {graphOpen ? '닫기' : '확인하기'}
+        </button>
+      )}
 
       {!past && (
         <div className="consult-actions consult-bottom">
@@ -126,12 +149,13 @@ export default function ResultStep({
         </div>
       )}
 
-      {graphOpen && (
+      {/* PC에서 방금 나온 판정은 그래프가 옆 칸에 늘 보인다 */}
+      {(graphOpen || (side && !past)) && (
         <GraphSheet
           verdict={verdict}
           past={past}
           face={<Face level={level} />}
-          onClose={() => setGraphOpen(false)}
+          onClose={closeGraph}
         />
       )}
     </div>

@@ -1,29 +1,22 @@
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
 import Button from '../../components/common/Button'
 import Bubble from './Bubble'
-import { formatWon } from './formatWon'
+import { Check } from './CheckIcons'
+import type { Plan } from './consultMock'
+import SideCheck from './SideCheck'
+import { SideContext } from './sideContext'
+import SidePart from './SidePart'
+import Won from './Won'
 
 type LoadingStepProps = {
   balance: number
+  keep: number
+  plans: Plan[]
+}
+
+type CheckListProps = {
+  balance: number
   planCount: number
-}
-
-function Check() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden>
-      <circle cx="11" cy="11" r="11" fill="#77573f" />
-      <path
-        d="M6 11.5L9.5 14.8L16 8"
-        stroke="#fff"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-type CheckListProps = LoadingStepProps & {
   /** 남는 돈 줄의 아이콘과 상태 */
   icon: ReactNode
   status: string
@@ -41,7 +34,9 @@ export function CheckList({
       <li className="consult-dash">
         <Check />
         <b>통장 잔액</b>
-        <span>{formatWon(balance)}</span>
+        <span>
+          <Won won={balance} />
+        </span>
       </li>
       <li className="consult-dash">
         <Check />
@@ -58,23 +53,34 @@ export function CheckList({
 }
 
 /** 계산 중 */
-export default function LoadingStep({ balance, planCount }: LoadingStepProps) {
+export default function LoadingStep({
+  balance,
+  keep,
+  plans,
+}: LoadingStepProps) {
+  const side = useContext(SideContext)
   return (
     <>
       <div role="status" className="consult-loading__say">
         <Bubble>계산하고 있어, 잠깐만!</Bubble>
       </div>
-      <div className="consult-card consult-loading">
-        <CheckList
-          balance={balance}
-          planCount={planCount}
-          icon={<i className="consult-loading__spinner" />}
-          status="계산하는 중"
-        />
-      </div>
-      <div className="consult-actions consult-bottom">
-        <Button disabled>계산하는 중</Button>
-      </div>
+      <SidePart tag="계산하는 중">
+        {side ? (
+          <SideCheck balance={balance} keep={keep} plans={plans} />
+        ) : (
+          <div className="consult-card consult-loading">
+            <CheckList
+              balance={balance}
+              planCount={plans.length}
+              icon={<i className="consult-loading__spinner" />}
+              status="계산하는 중"
+            />
+          </div>
+        )}
+        <div className="consult-actions consult-bottom">
+          <Button disabled>계산하는 중</Button>
+        </div>
+      </SidePart>
     </>
   )
 }

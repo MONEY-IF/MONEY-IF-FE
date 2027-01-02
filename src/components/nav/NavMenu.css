@@ -186,7 +186,8 @@
   }
 
   /* 상담 시트 안에서 화면이 바뀔 때는 시트 뒤에 어둡게 남아 있어야 한다 */
-  html[data-motion='sheet'] .nav-top {
+  html:is([data-motion='sheet'], [data-motion='card']:has(.consult-sheet))
+    .nav-top {
     view-transition-name: none;
   }
 

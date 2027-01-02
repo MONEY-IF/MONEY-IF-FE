@@ -54,6 +54,8 @@ export default function DueSheet({
     })
 
   async function save(answer: PlanAnswer, done: string) {
+    // 비활성화하면 포커스가 빠지니, 실패했을 때 돌려줄 버튼을 기억한다
+    const pressed = document.activeElement as HTMLElement
     // 버튼을 바로 비활성화해서 빠르게 두 번 눌러도 한 번만 저장한다
     flushSync(() => setSaving(true))
     try {
@@ -61,7 +63,8 @@ export default function DueSheet({
       setMessage(done)
     } catch {
       // 시트와 적은 내용은 그대로 두고 다시 누를 수 있게 한다
-      setSaving(false)
+      flushSync(() => setSaving(false))
+      pressed.focus()
       toast.fail('저장을 못 했어. 다시 해볼까?')
     }
   }

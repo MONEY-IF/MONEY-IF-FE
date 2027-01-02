@@ -1,10 +1,9 @@
 import { addDays, daysBetween, monthDay } from './dates'
 import type { Verdict } from './judgeMock'
 
-// 시안의 그래프 칸 크기. 0원 선은 아래에서 33px 위에 있다
-const WIDTH = 302
-const HEIGHT = 185
-const ZERO_Y = 152
+// 시안의 그래프 칸 크기. ZERO_Y는 0원 선, TEXT_Y는 날짜 글자의 높이다
+const SIZE = { WIDTH: 302, HEIGHT: 185, ZERO_Y: 152, TEXT_Y: 181 }
+const TALL_SIZE = { WIDTH: 292, HEIGHT: 252, ZERO_Y: 209, TEXT_Y: 247 }
 const TOP_Y = 8
 
 type Tick = { day: number; low?: boolean }
@@ -15,6 +14,8 @@ type BalanceChartProps = {
   today: string
   /** 선이 왼쪽부터 그려지게 할지 */
   draw: boolean
+  /** PC 옆 칸의 세로로 긴 그래프 */
+  tall?: boolean
 }
 
 /** 오늘부터 3개월 동안의 통장 잔액. 가장 위험한 날에 동그라미를 찍는다 */
@@ -22,7 +23,9 @@ export default function BalanceChart({
   verdict,
   today,
   draw,
+  tall = false,
 }: BalanceChartProps) {
+  const { WIDTH, HEIGHT, ZERO_Y, TEXT_Y } = tall ? TALL_SIZE : SIZE
   const { date, forecast, keep, low, emptyDate } = verdict
   const { skip, buy, paydays } = forecast
   const last = skip.length - 1
@@ -100,7 +103,7 @@ export default function BalanceChart({
         stroke="var(--graph)"
         strokeWidth="3"
       />
-      <text x="0" y="181" data-low={markDay === 0 || undefined}>
+      <text x="0" y={TEXT_Y} data-low={markDay === 0 || undefined}>
         {today}
       </text>
       {ticks.map((tick) => (
@@ -108,7 +111,7 @@ export default function BalanceChart({
           key={tick.day}
           // 위험한 날이 오늘과 가까우면 '오늘' 글자 뒤로 민다. 끝 날짜는 오른쪽에 맞춘다
           x={tick.day > last - 8 ? WIDTH - 1 : Math.max(50, x(tick.day))}
-          y={tick.low && lifted ? Math.min(markY, y(keep)) - 9 : 181}
+          y={tick.low && lifted ? Math.min(markY, y(keep)) - 9 : TEXT_Y}
           textAnchor={tick.day > last - 8 ? 'end' : 'middle'}
           data-low={tick.low}
         >

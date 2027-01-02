@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router'
+import { transition } from '../consult/transition'
 import { mockHome } from './homeMock'
 import HomePage, { type HomeLink } from './HomePage'
 
@@ -16,7 +17,7 @@ function HomeRoute() {
       data={mockHome}
       onOpen={(to) => {
         const path = PATHS[to]
-        if (path) navigate(path)
+        if (path) transition('open', () => navigate(path))
       }}
     />
   )

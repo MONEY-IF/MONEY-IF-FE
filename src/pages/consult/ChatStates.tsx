@@ -1,10 +1,12 @@
 import Bubble from './Bubble'
 import './ChatStates.css'
 
+type ResumeLineProps = { hidden?: boolean; onRestart: () => void }
+
 /** 30분 안에 다시 왔을 때 대화 맨 위에 두는 줄 */
-export function ResumeLine({ onRestart }: { onRestart: () => void }) {
+export function ResumeLine({ hidden, onRestart }: ResumeLineProps) {
   return (
-    <div className="consult-resume">
+    <div className="consult-resume" hidden={hidden}>
       이전에 진행하던 상담이야
       <button type="button" onClick={onRestart}>
         새로 물어볼래
@@ -19,7 +21,7 @@ export function Thinking() {
     <div role="status" className="consult-thinking">
       <Bubble>
         생각하고 있어
-        <span aria-hidden="true">
+        <span className="consult-dots" aria-hidden="true">
           <i />
           <i />
           <i />

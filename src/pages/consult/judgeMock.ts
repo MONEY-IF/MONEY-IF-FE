@@ -3,13 +3,18 @@ import { FUNDS, indexOfPlan, TODAY, type Ask, type Plan } from './consultMock'
 import { addDays, daysBetween, monthDay } from './dates'
 import { failOnce } from './failMock'
 import { formatWon, shortWon, wonParts } from './formatWon'
+import { KIND_ICONS, type PlanIcon } from './plan/planIcons'
 import { isFirst, nextNo } from './todayMock'
 
 /** 판정 4단계: 안전, 저축 침범, 마지노선 침범, 잔액 부족 */
 export type VerdictLevel = 'safe' | 'savings' | 'line' | 'short'
 
-/** 계산에 쓴 값 한 줄. 금액이 null이면 멈춘 저축 */
-export type UsedValue = { label: string; amount: number | null }
+/** 계산에 쓴 값 한 줄. 금액이 null이면 멈춘 저축, 아이콘은 일정에서 온 값에만 있다 */
+export type UsedValue = {
+  label: string
+  amount: number | null
+  icon?: PlanIcon
+}
 
 /** 이대로 사면 바뀌는 것 한 줄. from은 바뀌기 전 값, unit은 값 뒤에 연하게 쓰는 말 */
 export type Effect = {
@@ -220,6 +225,7 @@ export function calculate(
     moneyOut.push({
       label: `${savingName}${savings.length > 1 ? ` ${savings.length}번` : ''}`,
       amount: savings.reduce((sum, won) => sum + won, 0),
+      icon: KIND_ICONS.saving,
     })
   for (const plan of plans) {
     const times = until.filter((date) => isOn(plan, date)).length
@@ -229,14 +235,17 @@ export function calculate(
         ? `${monthDay(plan.date)} ${plan.name}`
         : `${plan.name}${times > 1 ? ` ${times}번` : ''}`,
       amount: -plan.amount * times,
+      icon: plan.icon ?? KIND_ICONS[plan.kind],
     })
   }
   if (lowDay > 0)
     moneyOut.push({
       label: `생활비 ${lowDay}일`,
       amount: amountOf('living') * lowDay,
+      icon: KIND_ICONS.living,
     })
-  if (!saving) moneyOut.push({ label: savingName, amount: null })
+  if (!saving)
+    moneyOut.push({ label: savingName, amount: null, icon: KIND_ICONS.saving })
 
   return {
     level,
@@ -258,9 +267,10 @@ export function calculate(
     moneyIn: [
       { label: '통장 잔액', amount: balance },
       ...paydays.flatMap((date) =>
-        incomesOn(date).map(({ name, amount }) => ({
+        incomesOn(date).map(({ name, amount, icon }) => ({
           label: `${Number(date.slice(5, 7))}월 ${name}`,
           amount,
+          icon: icon ?? KIND_ICONS.income,
         })),
       ),
     ],

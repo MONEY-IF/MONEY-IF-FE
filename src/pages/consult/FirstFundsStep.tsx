@@ -1,14 +1,17 @@
-import { useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import wallet from '../../assets/consult/wallet.svg'
 import Button from '../../components/common/Button'
 import Bubble from './Bubble'
 import type { Plan } from './consultMock'
+import { Guide, Levels } from './FirstGuide'
 import { formatWon } from './formatWon'
 import MoneySheet from './MoneySheet'
 import { fromPlan, toPlan } from './plan/planDraft'
 import PlanEditor from './plan/PlanEditor'
 import PlanList, { type Writable } from './PlanList'
 import PlanSheet from './PlanSheet'
+import { SideContext } from './sideContext'
+import SidePart, { SideSay } from './SidePart'
 import { transition } from './transition'
 
 type FirstFundsStepProps = {
@@ -33,10 +36,21 @@ export default function FirstFundsStep({
   onWritePlan,
   onJudge,
 }: FirstFundsStepProps) {
+  const side = !!useContext(SideContext)
   const [writing, setWriting] = useState<{
     what: Writable | 'balance' | 'add'
     at?: number
   } | null>(null)
+  const openerRef = useRef<Element>(null)
+  const write = (what: Writable | 'balance' | 'add', at?: number) => {
+    openerRef.current = document.activeElement
+    setWriting({ what, at })
+  }
+  // 다 적거나 닫으면 누르고 들어갔던 버튼으로 초점을 돌려준다
+  useEffect(() => {
+    if (!writing && openerRef.current instanceof HTMLElement)
+      openerRef.current.focus()
+  }, [writing])
   /** 방금 추가한 일정 */
   const [added, setAdded] = useState<Plan | null>(null)
   const what = writing?.what
@@ -74,7 +88,7 @@ export default function FirstFundsStep({
         <button
           type="button"
           className={`consult-pill ${balance === null ? 'consult-pill--fill' : ''}`}
-          onClick={() => setWriting({ what: 'balance' })}
+          onClick={() => write('balance')}
         >
           {balance === null ? '적기' : '수정'}
         </button>
@@ -82,17 +96,12 @@ export default function FirstFundsStep({
 
       <section className="consult-card consult-plans">
         <h2 className="consult-card__title">계산에 쓰는 일정</h2>
-        <PlanList
-          plans={plans}
-          keep={keep}
-          added={added}
-          onWrite={(what, at) => setWriting({ what, at })}
-        />
+        <PlanList plans={plans} keep={keep} added={added} onWrite={write} />
         {has('income') && (
           <button
             type="button"
             className="consult-add"
-            onClick={() => setWriting({ what: 'add' })}
+            onClick={() => write('add')}
           >
             + 수입·지출 추가
           </button>
@@ -100,10 +109,24 @@ export default function FirstFundsStep({
       </section>
 
       <div className="consult-actions consult-bottom">
-        <Button disabled={!ready} onClick={onJudge}>
+        <Button
+          disabled={!ready}
+          onClick={() => {
+            close()
+            onJudge()
+          }}
+        >
           판정하기
         </Button>
       </div>
+
+      {side && !writing && (
+        <SidePart tag="첫 소비 상담">
+          <Guide now={1} />
+          <h3 className="consult-side__title">결과는 이렇게 나와</h3>
+          <Levels />
+        </SidePart>
+      )}
 
       {what === 'balance' && (
         <MoneySheet
@@ -111,10 +134,24 @@ export default function FirstFundsStep({
           value={balance}
           onSave={onChangeBalance}
           onClose={close}
-        />
+        >
+          <SideSay>
+            지금 바로 쓸 수 있는 돈만
+            <br />
+            적금은 빼고 적어 줘
+          </SideSay>
+          <SideSay>
+            잔액이 바뀌면
+            <br />
+            언제든 고칠 수 있어
+          </SideSay>
+        </MoneySheet>
       )}
       {inEditor && (
         <PlanEditor
+          // PC는 적는 중에도 다른 줄을 누를 수 있다
+          key={`${what}${writing?.at}`}
+          side={side}
           entry={fromPlan(plan)}
           onSave={(entry) => {
             const changed = toPlan(entry)
@@ -129,6 +166,7 @@ export default function FirstFundsStep({
       )}
       {what === 'income' && !inEditor && (
         <PlanSheet
+          key={writing?.at}
           income={plan}
           plans={plans}
           onSave={savePlan}

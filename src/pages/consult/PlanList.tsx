@@ -2,14 +2,7 @@ import shield from '../../assets/consult/shield.svg'
 import Chevron from './Chevron'
 import type { Plan } from './consultMock'
 import { shortWon } from './formatWon'
-import { planIconImage, type PlanIcon } from './plan/planIcons'
-
-const ICONS: Record<Plan['kind'], PlanIcon> = {
-  income: 'income',
-  saving: 'goal',
-  trip: 'trip',
-  living: 'living',
-}
+import { KIND_ICONS, planIconImage } from './plan/planIcons'
 
 /** 아직 안 적은 줄 */
 const BLANKS: { kind: Plan['kind']; name: string; when: string }[] = [
@@ -61,7 +54,7 @@ export default function PlanList({
         {rows.map(({ kind, icon, name, when, amount, at }, i) => {
           const row = (
             <>
-              <img src={planIconImage(icon ?? ICONS[kind])} alt="" />
+              <img src={planIconImage(icon ?? KIND_ICONS[kind])} alt="" />
               <p>
                 <b>{name}</b> <span>{when}</span>
               </p>

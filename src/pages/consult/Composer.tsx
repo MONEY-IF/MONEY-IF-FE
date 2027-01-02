@@ -6,14 +6,16 @@ type ComposerProps =
       onSend: (text: string) => void
       locked?: false
     }
-  /** 하루 3번을 다 써서 더 물어볼 수 없다 */
-  | { locked: true; placeholder?: undefined; onSend?: undefined }
+  /** 하루 3번을 다 써서 더 물어볼 수 없다. 모아가 답하는 중이면 waiting */
+  | { locked: true | 'waiting'; placeholder?: undefined; onSend?: undefined }
 
 /** 채팅 입력창 */
 export default function Composer({
-  placeholder = '밤 12시가 지나면 다시 물어볼 수 있어',
-  onSend,
   locked,
+  placeholder = locked === 'waiting'
+    ? '모아가 답하고 있어'
+    : '밤 12시가 지나면 다시 물어볼 수 있어',
+  onSend,
 }: ComposerProps) {
   const [text, setText] = useState('')
   const question = text.trim()
@@ -24,13 +26,15 @@ export default function Composer({
       data-locked={locked}
       onSubmit={(e) => {
         e.preventDefault()
-        if (question) onSend?.(question)
+        if (!question) return
+        onSend?.(question)
+        setText('')
       }}
     >
       <textarea
         rows={1}
         maxLength={200}
-        disabled={locked}
+        disabled={!!locked}
         aria-label="사고 싶은 것과 금액"
         placeholder={placeholder}
         value={text}
