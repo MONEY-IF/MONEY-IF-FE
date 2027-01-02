@@ -1,10 +1,11 @@
 // 개발용 모아 미리보기 (pnpm dev 후 /examples/moa-preview.html). 실제 앱 화면에는 들어가지 않는다.
 // 주소로 처음 상태를 고를 수 있다 (예: /examples/moa-preview.html?stage=kid&motion=k-wr-cheer&condition=dirty)
-import { StrictMode, useState } from 'react'
+import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import Moa, {
   MOA_MOTIONS,
   type MoaCondition,
+  type MoaHandle,
   type MoaMotion,
   type MoaStage,
 } from '../src/components/moa/Moa'
@@ -37,6 +38,8 @@ function MoaPreview() {
   const [condition, setCondition] = useState<MoaCondition>(firstCondition)
   const [log, setLog] = useState('')
   const [shown, setShown] = useState(true)
+  const [lively, setLively] = useState(false)
+  const moaRef = useRef<MoaHandle>(null)
 
   const changeStage = (value: MoaStage) => {
     setStage(value)
@@ -57,6 +60,9 @@ function MoaPreview() {
         ))}
         <button onClick={() => setShown((v) => !v)}>
           {shown ? '숨기기' : '보이기'}
+        </button>
+        <button aria-pressed={lively} onClick={() => setLively((v) => !v)}>
+          혼자 움직이기
         </button>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
@@ -85,8 +91,9 @@ function MoaPreview() {
       <p style={{ minHeight: '1.5em' }}>
         motion: {motion ?? '(없음)'} {log && ` · ${log}`}
       </p>
-      {/* 체크무늬는 배경이 투명한지 보려는 것 */}
+      {/* 체크무늬는 배경이 투명한지 보려는 것. 모아를 누르면 그 부위에 맞게 반응한다 */}
       <div
+        onClick={(e) => moaRef.current?.touch({ x: e.clientX, y: e.clientY })}
         style={{
           background:
             'conic-gradient(#e9e4de 25%, #fff 0 50%, #e9e4de 0 75%, #fff 0) 0 0 / 24px 24px',
@@ -94,6 +101,8 @@ function MoaPreview() {
       >
         {shown && (
           <Moa
+            ref={moaRef}
+            lively={lively}
             stage={stage}
             condition={condition}
             motion={motion}
