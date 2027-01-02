@@ -5,6 +5,7 @@ import WelcomePage from './pages/auth/WelcomePage'
 import ConsultPage from './pages/consult/ConsultPage'
 import FinanceRoute from './pages/finance/FinanceRoute'
 import HomeRoute from './pages/home/HomeRoute'
+import NotFoundPage from './pages/not-found/NotFoundPage'
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
           element={<ConsultPage key="first" first />}
         />
         <Route path="/finance/*" element={<FinanceRoute />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
       {/* 메뉴가 없는 화면을 넣으면 그 화면에서는 navHidden을 켠다 */}
       <Toaster />

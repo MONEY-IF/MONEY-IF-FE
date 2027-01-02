@@ -69,7 +69,7 @@ export default function ValuesView({ verdict, face }: ValuesViewProps) {
           <strong>{title}</strong>
           <p>{detail}</p>
         </div>
-        {(level === 'line' || level === 'short') && (
+        {nextIncome && (level === 'line' || level === 'short') && (
           <Bubble>
             {withParticle(nextIncome.label, ['은', '는'])}{' '}
             {Number(nextIncome.date.slice(8))}일에 들어와
