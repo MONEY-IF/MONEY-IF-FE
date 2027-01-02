@@ -3017,8 +3017,13 @@ html:has(.consult-history[open]) {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 채팅창과 다른 방법. 스크롤되는 칸째로 바꿔서 고정된 제목 위로 넘치지 않게 한다 */
-html:is([data-motion='open'], [data-motion='back'], [data-motion='card'])
+/* 채팅창과 다른 방법. 스크롤되는 칸째로 바꿔서 고정된 제목 위로 넘치지 않게 한다.
+   시트가 떠 있으면 어두운 막 위로 올라와 밝아지므로 뺀다 */
+html:is(
+    [data-motion='open'],
+    [data-motion='back'],
+    [data-motion='card']:not(:has(.consult-sheet))
+  )
   .consult__steps {
   view-transition-name: consult-room;
   view-transition-group: contain;
@@ -3028,7 +3033,12 @@ html:is([data-motion='open'], [data-motion='back'], [data-motion='card'])
   overflow: clip;
 }
 
-html:is([data-motion='open'], [data-motion='back'], [data-motion='card']) .nav {
+html:is(
+    [data-motion='open'],
+    [data-motion='back'],
+    [data-motion='card']:not(:has(.consult-sheet))
+  )
+  .nav {
   view-transition-name: consult-nav;
 }
 
@@ -3096,7 +3106,7 @@ html:is([data-motion='open'], [data-motion='back'], [data-motion='card']) .nav {
 }
 
 /* 시트 안 화면. 시트 높이가 이어서 늘고 준다 */
-html[data-motion='sheet'] .consult-sheet {
+html:is([data-motion='sheet'], [data-motion='card']) .consult-sheet {
   view-transition-name: consult-sheet;
 }
 
@@ -3965,17 +3975,104 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
     min-height: 48px;
   }
 
+  /* 가운데 창 */
   .consult-sheet {
-    max-width: 440px;
+    max-width: 390px;
     margin: auto;
   }
 
   .consult-sheet__panel {
-    padding-bottom: 32px;
-    border-radius: 36px;
+    padding: 34px 24px 24px;
+    background: var(--mif-sand-100);
+    border-radius: 32px;
+  }
+
+  .consult-sheet header {
+    margin-bottom: 13px;
+  }
+
+  .consult-sheet header button:last-child {
+    margin-block: -12px -4px;
   }
 
   ::view-transition-group(consult-sheet) {
-    border-radius: 36px / 54px 54px 36px 36px;
+    background: var(--mif-sand-100) padding-box;
+    border-radius: 32px / 50px 50px 32px 32px;
+  }
+
+  .consult-decision {
+    padding-bottom: 18px;
+  }
+
+  .consult-decision[data-view='choose'] {
+    padding-bottom: 6px;
+  }
+
+  .consult-decision[data-view$='Date'] {
+    padding: 4px 0 16px;
+  }
+
+  .consult-decision:is([data-view='others'], [data-due][data-view='choose']) {
+    padding-bottom: 0;
+  }
+
+  .consult-decision .consult-due {
+    min-height: 56px;
+    border-radius: 22px;
+  }
+
+  .consult-choices button {
+    min-height: 64px;
+    padding-block: 8px;
+  }
+
+  .consult-choices strong {
+    margin-bottom: 3px;
+  }
+
+  .consult-sheet .consult-textbutton {
+    margin: 2px 0 -14px;
+  }
+
+  .consult-decision .consult-ask {
+    background: #fff;
+  }
+
+  .consult-decision .consult-later {
+    margin-bottom: 0;
+  }
+
+  /* 다른 방법 */
+  .consult-sheet .consult-others {
+    gap: 10px;
+    padding-top: 1px;
+  }
+
+  .consult-sheet .consult-others > * {
+    animation: none; /* 창이 올라올 때 이미 다 보인다 */
+  }
+
+  .consult-sheet .consult-others .consult-others__ask {
+    min-height: 44px;
+    padding-block: 4px;
+    margin-bottom: 2px;
+  }
+
+  .consult-sheet .consult-others summary {
+    min-height: 72px;
+    padding-block: 10px 11px;
+  }
+
+  .consult-sheet .consult-others summary p {
+    margin-top: 5px;
+  }
+
+  .consult-sheet .consult-others dl {
+    padding: 13px 0 7px;
+    margin-top: 4px;
+  }
+
+  .consult[data-side] .consult-sheet .consult-others .common-button {
+    min-height: 42px;
   }
 }

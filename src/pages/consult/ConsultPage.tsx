@@ -32,7 +32,7 @@ import FundsStep from './FundsStep'
 import HistoryDrawer from './HistoryDrawer'
 import { keepChat, lastDayOf, loadHistory, type PastChat } from './historyMock'
 import HistoryPanel from './HistoryPanel'
-import { judge, type Other } from './judgeMock'
+import { judge, type Other, type Verdict } from './judgeMock'
 import LimitStep from './LimitStep'
 import LoadingStep from './LoadingStep'
 import { moaImage } from './moaImages'
@@ -150,10 +150,11 @@ function ChatRoom({
   /** 스크롤되는 칸 */
   const roomRef = useRef<HTMLElement>(null)
   const chatRef = useRef<HTMLDivElement>(null)
-  /** 결정하기 시트가 열려 있으면 값이 있다. pick은 다른 방법에서 골랐을 때만 */
-  const [decision, setDecision] = useState<{ pick?: Other['pick'] } | null>(
-    null,
-  )
+  /** 결정하기 시트가 열려 있으면 값이 있다. pick은 다른 방법에서 골랐을 때, others는 PC에서 다른 방법을 열 때만 */
+  const [decision, setDecision] = useState<{
+    pick?: Other['pick']
+    others?: Verdict
+  } | null>(null)
   const [leaving, setLeaving] = useState(false)
   /** 적은 내용이 있는데 아직 판정이 안 나온 단계 */
   const judging = !['ask', 'result'].includes(step)
@@ -398,7 +399,9 @@ function ChatRoom({
             <>
               <ResultStep
                 verdict={verdict}
-                onOpenOthers={openOthers}
+                onOpenOthers={() =>
+                  side ? setDecision({ others: verdict }) : openOthers()
+                }
                 onDecide={() => setDecision({})}
               />
               {!past &&
@@ -531,7 +534,7 @@ function ChatRoom({
             balance={balance}
             intro={intro}
             same={same}
-            pick={decision.pick}
+            {...decision}
             onSaved={(decision) => {
               recordDecision(decision, ask.item, same)
               if (verdict) {

@@ -11,13 +11,22 @@ import { TODAY, type Ask, type Plan } from './consultMock'
 import { addDays, daysBetween, monthDay } from './dates'
 import { saveAgain, saveDecision, type Decision } from './decisionMock'
 import { formatWon } from './formatWon'
-import { LAST_DATE, outcomeOn, safePayday, type Outcome } from './judgeMock'
+import {
+  LAST_DATE,
+  outcomeOn,
+  safePayday,
+  type Other,
+  type Outcome,
+  type Verdict,
+} from './judgeMock'
+import OthersStep from './OthersStep'
 import PlanCard from './PlanCard'
 import Popup from './Popup'
 import Sheet from './Sheet'
 import { transition } from './transition'
 
-type View = 'choose' | 'amount' | 'plan' | 'planDate' | 'later' | 'laterDate'
+type View =
+  'others' | 'choose' | 'amount' | 'plan' | 'planDate' | 'later' | 'laterDate'
 
 type DecisionFlowProps = {
   ask: Ask
@@ -27,7 +36,9 @@ type DecisionFlowProps = {
   /** 같은 소비라고 답한 적어 둔 일정 */
   same: Plan | null
   /** 다른 방법에서 고른 금액과 날짜. 있으면 '어떻게 할래?'를 건너뛴다 */
-  pick?: { amount: number; date: string }
+  pick?: Other['pick']
+  /** PC에서는 다른 방법도 이 창에서 고른다. 있으면 그것부터 보여준다 */
+  others?: Verdict
   /** 3-16 미뤄 둔 고민을 다시 물을 때. 완료 팝업 대신 홈에서 안내를 보여준다 */
   again?: {
     /** 미룬 날 */
@@ -44,6 +55,9 @@ type DecisionFlowProps = {
 }
 
 const TOMORROW = addDays(TODAY, 1)
+
+/** 고른 방법을 이어서 확인할 화면 */
+const viewOf = (pick: Other['pick']) => (pick.date > TODAY ? 'plan' : 'amount')
 
 /** 그날 사면 어떻게 되는지 짧게 */
 function outcomeText({ level, savingCut }: Outcome) {
@@ -70,6 +84,7 @@ export default function DecisionFlow({
   intro,
   same,
   pick,
+  others,
   again,
   onSaved,
   onClose,
@@ -86,7 +101,7 @@ export default function DecisionFlow({
     .filter((date) => date !== recommended && date <= LAST_DATE)
 
   const [view, setView] = useState<View>(
-    !pick ? 'choose' : pick.date > TODAY ? 'plan' : 'amount',
+    others ? 'others' : pick ? viewOf(pick) : 'choose',
   )
   const [amount, setAmount] = useState<number | null>(
     pick?.amount ?? ask.amount,
@@ -284,6 +299,24 @@ export default function DecisionFlow({
   }
 
   switch (view) {
+    case 'others':
+      sheet = {
+        tag: '다른 방법',
+        title: '저축을 지키는 방법이야',
+        body: others && (
+          <OthersStep
+            verdict={others}
+            onDecide={(pick) => {
+              setAmount(pick.amount)
+              if (pick.date > TODAY) setPlanDate(pick.date)
+              show(viewOf(pick))
+            }}
+          />
+        ),
+        footer: () => <></>,
+      }
+      break
+
     case 'choose':
       sheet = {
         ...(again
