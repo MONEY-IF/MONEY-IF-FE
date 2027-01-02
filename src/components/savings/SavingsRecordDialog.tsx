@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Dialog from '../dialog/Dialog'
 import Button from '../common/Button'
 import AmountDateInput from '../input/AmountDateInput'
 import { isDateInRange, savingsDateRange } from '../../utils/input'
 import { savingsAmountState, savingsProgress } from '../../utils/savings'
 import acornMarker from '../../assets/home/acorn-marker.svg'
-import { toast } from '../toast/toast'
+import { removeToast, toast } from '../toast/toast'
 import './SavingsRecordDialog.css'
 
 type SavingsRecordDialogProps = {
@@ -48,6 +48,7 @@ export default function SavingsRecordDialog({
   checkDuplicate,
   previewReward,
 }: SavingsRecordDialogProps) {
+  const failureToast = useRef<number | null>(null)
   const range = savingsDateRange(periodStartDate, periodEndDate, today)
   const [amount, setAmount] = useState(initialAmount)
   const [date, setDate] = useState(initialDate)
@@ -105,9 +106,12 @@ export default function SavingsRecordDialog({
         return
       }
       await onSave({ amount, date })
+      if (failureToast.current !== null) removeToast(failureToast.current)
+      failureToast.current = null
       setAmount('')
     } catch {
-      toast.fail('저장을 못 했어. 다시 해볼까?')
+      if (failureToast.current !== null) removeToast(failureToast.current)
+      failureToast.current = toast.fail('저장을 못 했어. 다시 해볼까?')
     } finally {
       setSaving(false)
     }
