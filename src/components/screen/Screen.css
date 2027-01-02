@@ -10,7 +10,9 @@
   --screen-sub: #7a5f50;
   --screen-glow: var(--wp-line); /* 본문 패널 위쪽으로 번지는 색 */
 
-  min-height: 100dvh;
+  min-height: calc(
+    100dvh - var(--nav-top-height, 0px)
+  ); /* PC 상단 바만큼 뺀다 */
   color: var(--screen-ink);
   background: repeating-linear-gradient(
     90deg,
@@ -159,7 +161,7 @@
 
 .screen__body {
   position: relative;
-  min-height: calc(100dvh - 148px);
+  min-height: calc(100dvh - 148px - var(--nav-top-height, 0px));
   padding: 26px 24px;
   box-sizing: border-box;
   background: linear-gradient(#fff, #efe7e2 575px);

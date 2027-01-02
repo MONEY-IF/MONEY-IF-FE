@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import '../src/index.css'
 import SpeechBubble from '../src/components/speech-bubble/SpeechBubble'
 import GoalCard from '../src/pages/home/GoalCard'
-import HomeCounters from '../src/pages/home/HomeCounters'
+import HomeCounters from '../src/components/counters/HomeCounters'
 import HomeShortcuts from '../src/pages/home/HomeShortcuts'
 import LevelSign from '../src/pages/home/LevelSign'
 import {
