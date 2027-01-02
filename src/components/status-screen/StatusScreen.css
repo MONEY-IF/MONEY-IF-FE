@@ -1,0 +1,240 @@
+/*
+ * 기준: Figma UI 「13 공통 화면」 (390 x 844)
+ * 방과 모아는 화면 아래에 맞추고 안내판은 위에 건다. 낮은 화면에서는 둘이 겹치기 전에 스크롤한다.
+ */
+.status-screen {
+  --screen-width: min(
+    100vw,
+    480px
+  ); /* 이보다 넓은 화면에서는 가운데에 놓는다 */
+  --u: calc(var(--screen-width) / 390); /* 시안의 1px */
+  --talk-y: 474; /* 말풍선 꼬리 끝의 높이. 홈과 같다 */
+  /* 안내판을 건 못의 윗선. 시안에서는 58px */
+  --board-top: max(12px, min(58px, 7dvh), 8px + env(safe-area-inset-top, 0px));
+
+  position: relative;
+  box-sizing: border-box;
+  max-width: 480px;
+  /* 안내판 150 + 말풍선 76 + 말풍선 꼬리에서 바닥까지 */
+  min-height: max(
+    100dvh,
+    var(--board-top) + 224px + (844 - var(--talk-y)) * var(--u)
+  );
+  margin: 0 auto;
+  overflow: clip;
+  background: #fbf2d2;
+  color: var(--mif-text-default);
+  font-family: var(--mif-font-body);
+  letter-spacing: -0.02em;
+}
+
+.status-screen__scene {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(844 * var(--u));
+}
+
+.status-screen[data-stage='baby'] {
+  --talk-y: 510;
+}
+
+.status-screen[data-stage='teen'] {
+  --talk-y: 468;
+}
+
+.status-screen[data-stage='adult'] {
+  --talk-y: 458;
+}
+
+/* 홈과 같은 자리와 크기 */
+.status-screen__moa {
+  position: absolute;
+  top: calc(383 * var(--u));
+  left: calc(77 * var(--u));
+  width: calc(251.5 * var(--u));
+}
+
+.status-screen__talk {
+  position: absolute;
+  right: 0;
+  bottom: calc((844 - var(--talk-y)) * var(--u));
+  left: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.status-screen__talk .speech-bubble {
+  animation: status-appear 300ms ease-out;
+}
+
+/* ---------- 벽에 걸린 안내판 ---------- */
+.status-screen__board {
+  position: relative;
+  box-sizing: border-box;
+  width: min(310px, 100% - 32px);
+  min-height: 108px;
+  margin: 0 auto;
+  top: calc(var(--board-top) + 42px);
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border: 2px solid var(--mif-border-wood);
+  border-radius: 22px;
+  background: var(--mif-wood-frame);
+  box-shadow: var(--mif-elevation-wood);
+  text-align: center;
+}
+
+/* 못과 끈. 안내판 뒤로 살짝 들어간다 */
+.status-screen__board > svg {
+  position: absolute;
+  top: -44px;
+  left: calc(50% - 85px);
+  width: 170px;
+  height: 44px;
+  fill: none;
+  stroke: #b07b4f;
+  stroke-width: 4;
+}
+
+.status-screen__board circle {
+  fill: #f2998f;
+  stroke: none;
+}
+
+.status-screen__board > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  min-height: 92px;
+  margin: -4px;
+  padding: 4px 8px 0;
+  border: 2px solid var(--mif-border-paper);
+  border-radius: 15px;
+  background: var(--mif-bg-paper);
+}
+
+.status-screen__board h1,
+.status-screen__board p {
+  margin: 0;
+  animation: status-appear 260ms ease-out;
+}
+
+.status-screen__board h1 {
+  font: var(--mif-title-24);
+  letter-spacing: 0;
+}
+
+.status-screen__board p {
+  color: var(--mif-text-sub);
+  font: var(--mif-body-14-medium);
+  line-height: 20px;
+  word-break: keep-all;
+}
+
+/* ---------- 차례로 커지는 점 세 개 ---------- */
+.status-dots {
+  display: inline-flex;
+  gap: 11px;
+  align-items: center;
+  height: 20px;
+}
+
+.status-dots b {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mif-primary-300);
+  animation: status-dot 1200ms infinite;
+}
+
+.status-dots b:nth-child(2) {
+  animation-delay: 200ms;
+}
+
+.status-dots b:nth-child(3) {
+  animation-delay: 400ms;
+}
+
+@keyframes status-dot {
+  25% {
+    background: var(--mif-primary-600);
+    transform: scale(1.75);
+  }
+
+  50% {
+    background: var(--mif-primary-300);
+    transform: none;
+  }
+}
+
+/* ---------- 아래 버튼 ---------- */
+.common-button.status-screen__button {
+  --common-button-primary-bg: var(--mif-action-default);
+  --common-button-primary-border: transparent;
+  --common-button-primary-text: var(--mif-text-inverse);
+
+  position: absolute;
+  right: 24px;
+  bottom: max(24px, 6px + env(safe-area-inset-bottom, 0px));
+  left: 24px;
+  min-height: 54px;
+  border-radius: var(--mif-radius-button);
+  font: var(--mif-title-18);
+  animation: status-appear 260ms ease-out;
+}
+
+.common-button.status-screen__button:disabled {
+  background: #8b6a55;
+  color: var(--mif-text-inverse);
+}
+
+.status-screen__button .status-dots {
+  gap: 6px;
+  height: auto;
+}
+
+.status-screen__button .status-dots b {
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  animation-name: status-button-dot;
+}
+
+@keyframes status-button-dot {
+  25% {
+    transform: scale(1.7);
+  }
+
+  50% {
+    transform: none;
+  }
+}
+
+@keyframes status-appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-screen * {
+    animation: none;
+  }
+
+  .status-dots b:first-child {
+    transform: scale(1.75);
+  }
+
+  .status-screen__board .status-dots b:first-child {
+    background: var(--mif-primary-600);
+  }
+}
