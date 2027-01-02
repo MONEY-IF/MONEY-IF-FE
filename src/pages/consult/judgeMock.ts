@@ -1,8 +1,8 @@
 // 판정 API가 나올 때까지 쓰는 목 계산. 시안 그래프와 같은 규칙으로 하루씩 통장 잔액을 계산한다.
 import { FUNDS, TODAY, type Ask, type Plan } from './consultMock'
 import { addDays, daysBetween, monthDay } from './dates'
-import { formatWon } from './formatWon'
-import { today } from './todayMock'
+import { formatWon, shortWon } from './formatWon'
+import { isFirst, nextNo } from './todayMock'
 
 /** 판정 4단계: 안전, 저축 침범, 마지노선 침범, 잔고 부족 */
 export type VerdictLevel = 'safe' | 'savings' | 'line' | 'short'
@@ -48,12 +48,8 @@ export type Other = {
   pick: { amount: number; date: string }
 }
 
-const amountOf = (kind: Plan['kind']) =>
-  Math.abs(FUNDS.plans.find((p) => p.kind === kind)?.amount ?? 0)
-const INCOME = amountOf('income')
-const SAVING = amountOf('saving')
-const LIVING = amountOf('living')
-const FIRST_SAVING = 120_000
+const planOf = (kind: Plan['kind']) => FUNDS.plans.find((p) => p.kind === kind)
+const amountOf = (kind: Plan['kind']) => Math.abs(planOf(kind)?.amount ?? 0)
 const LAST_DAY = daysBetween(TODAY, '2027-02-12')
 const DAYS = Array.from({ length: LAST_DAY + 1 }, (_, day) =>
   addDays(TODAY, day),
@@ -62,10 +58,26 @@ const DAYS = Array.from({ length: LAST_DAY + 1 }, (_, day) =>
 /** 계산할 수 있는 마지막 날 */
 export const LAST_DATE = DAYS[LAST_DAY]
 
-const isPayday = (date: string) => date.endsWith('-10')
+/** 31일로 적었는데 30일까지만 있는 달이면 그달 마지막 날에 들어온다 */
+const incomesOn = (date: string) => {
+  const day = Number(date.slice(8))
+  const lastDay = addDays(date, 1).endsWith('-01')
+  return FUNDS.plans.filter(
+    ({ day: payday }) =>
+      payday && (day === payday || (lastDay && day < payday)),
+  )
+}
+const isPayday = (date: string) => incomesOn(date).length > 0
+/** 그날 들어오는 돈의 이름. 같은 날이면 '월급, 용돈' */
+const incomeNames = (date: string) =>
+  incomesOn(date)
+    .map((p) => p.name)
+    .join(', ')
 const savingOn = (date: string) => {
   if (!date.endsWith('-15')) return 0
-  return date === '2026-11-15' ? FIRST_SAVING : SAVING
+  return date === '2026-11-15'
+    ? (planOf('saving')?.thisMonth ?? 0)
+    : amountOf('saving')
 }
 
 type Scenario = {
@@ -77,15 +89,22 @@ type Scenario = {
 }
 
 function balances({ balance, saving, dated, buy }: Scenario): number[] {
+  const living = amountOf('living')
   let left = balance
   return DAYS.map((date, day) => {
-    if (day > 0) left -= LIVING
-    if (day > 0 && isPayday(date)) left += INCOME
+    if (day > 0) left -= living
+    if (day > 0) for (const income of incomesOn(date)) left += income.amount
     if (saving) left -= savingOn(date)
     for (const plan of dated) if (date === plan.date) left += plan.amount
     if (date === buy?.date) left -= buy.amount
     return left
   })
+}
+
+/** 앞말에 맞는 조사를 붙인다. 월급이, 알바비가. 한글로 끝나지 않으면 받침이 없는 것으로 친다 */
+export function withParticle(word: string, [closed, open]: [string, string]) {
+  const last = word.charCodeAt(word.length - 1) - 0xac00
+  return word + (last >= 0 && last < 11_172 && last % 28 ? closed : open)
 }
 
 function effectsOf(
@@ -94,21 +113,26 @@ function effectsOf(
   over: number,
 ): Verdict['effects'] {
   const [, month, day] = low.date.split('-').map(Number)
+  // 첫 판정에서는 목표 물건 대신 이번 달 저축과 저축할 날을 보여준다
+  const first = isFirst()
+  const saving = first ? savingOn('2026-11-15') : amountOf('saving')
   const lowText = `${month}/${day}에 ${formatWon(Math.abs(low.left))}`
   // 저축과 목표 날짜는 시안 예시 그대로라 금액을 바꾸면 맞지 않을 수 있다
   if (level === 'safe')
     return [
-      { label: '11월 저축', value: '30만 그대로' },
-      { label: '노트북 목표', value: '12/15 그대로' },
+      { label: '이번 달 저축', value: `${shortWon(saving)} 그대로` },
+      first
+        ? { label: '저축할 날', value: '11/15 그대로' }
+        : { label: '노트북 목표', value: '12/15 그대로' },
       { label: '다음 달 모아', value: '건강하게 그대로' },
     ]
   if (level === 'savings')
     return [
       {
-        label: '11월 저축',
-        value: `30만에서 ${formatWon(Math.max(0, SAVING - over)).replace(/ 원$/, '')}으로`,
+        label: '이번 달 저축',
+        value: `${shortWon(saving)}에서 ${shortWon(Math.max(0, saving - over))}으로`,
       },
-      { label: '노트북 목표', value: '12/15에서 1/15로' },
+      ...(first ? [] : [{ label: '노트북 목표', value: '12/15에서 1/15로' }]),
       { label: '다음 달 모아', value: '지금 그대로' },
     ]
   return [
@@ -157,21 +181,25 @@ export function calculate(
   const until = DAYS.slice(0, lowDay + 1)
   const paydays = until.slice(1).filter(isPayday)
   const savings = until.map(savingOn).filter(Boolean)
-  const nextPayday =
-    DAYS.slice(lowDay + 1).find(isPayday) ?? addDays(DAYS[LAST_DAY], 26)
+  const savingName = planOf('saving')?.name ?? ''
+  let nextPayday = addDays(low.date, 1)
+  while (!isPayday(nextPayday)) nextPayday = addDays(nextPayday, 1)
 
   const moneyOut: UsedValue[] = [{ label: ask.item, amount }]
   if (saving && savings.length > 0)
     moneyOut.push({
-      label: `노트북 모으기${savings.length > 1 ? ` ${savings.length}번` : ''}`,
+      label: `${savingName}${savings.length > 1 ? ` ${savings.length}번` : ''}`,
       amount: savings.reduce((sum, won) => sum + won, 0),
     })
   for (const { name, date, amount } of dated)
     if (date && until.includes(date))
       moneyOut.push({ label: `${monthDay(date)} ${name}`, amount: -amount })
   if (lowDay > 0)
-    moneyOut.push({ label: `생활비 ${lowDay}일`, amount: LIVING * lowDay })
-  if (!saving) moneyOut.push({ label: '노트북 모으기', amount: null })
+    moneyOut.push({
+      label: `생활비 ${lowDay}일`,
+      amount: amountOf('living') * lowDay,
+    })
+  if (!saving) moneyOut.push({ label: savingName, amount: null })
 
   return {
     level,
@@ -187,14 +215,16 @@ export function calculate(
     emptyDate: emptyDay < 0 ? null : DAYS[emptyDay],
     moneyIn: [
       { label: '통장 잔액', amount: balance },
-      ...paydays.map((date) => ({
-        label: `${Number(date.slice(5, 7))}월 알바비`,
-        amount: INCOME,
-      })),
+      ...paydays.flatMap((date) =>
+        incomesOn(date).map(({ name, amount }) => ({
+          label: `${Number(date.slice(5, 7))}월 ${name}`,
+          amount,
+        })),
+      ),
     ],
     moneyOut,
     nextIncome: {
-      label: `${Number(nextPayday.slice(5, 7))}월 알바비`,
+      label: `${Number(nextPayday.slice(5, 7))}월 ${incomeNames(nextPayday)}`,
       date: nextPayday,
     },
   }
@@ -212,7 +242,7 @@ export function outcomeOn(
   return { level, savingCut: level === 'savings' ? amount - available : 0 }
 }
 
-/** 저축을 지키며 살 수 있는 첫 알바비 날 */
+/** 저축을 지키며 살 수 있는 첫 월급날 */
 export function safePayday(
   ask: Ask,
   balance: number,
@@ -227,7 +257,7 @@ export function safePayday(
   )
 }
 
-/** 저축을 지키며 살 수 있는 금액, 안전해지는 첫 알바비 날, 저축을 줄이는 방법 순서 */
+/** 저축을 지키며 살 수 있는 금액, 안전해지는 첫 월급날, 저축을 줄이는 방법 순서 */
 export function findOthers(
   ask: Ask,
   balance: number,
@@ -253,7 +283,7 @@ export function findOthers(
   if (payday)
     others.push({
       title: `${monthDay(payday)}에 사기`,
-      detail: '알바비가 들어온 다음이야',
+      detail: `${withParticle(incomeNames(payday), ['이', '가'])} 들어온 다음이야`,
       ...kept,
       pick: { amount, date: payday },
     })
@@ -280,7 +310,7 @@ export async function judge(
   await new Promise((resolve) => setTimeout(resolve, 1500))
   return {
     ...calculate(ask, balance, same),
-    no: String(7 + today.length).padStart(4, '0'),
+    no: String(nextNo()).padStart(4, '0'),
     others: findOthers(ask, balance, same),
   }
 }

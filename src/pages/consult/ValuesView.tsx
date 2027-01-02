@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import Bubble from './Bubble'
 import { monthDay } from './dates'
 import { formatWon } from './formatWon'
-import type { UsedValue, Verdict } from './judgeMock'
+import { withParticle, type UsedValue, type Verdict } from './judgeMock'
 
 const total = (values: UsedValue[]) =>
   formatWon(values.reduce((sum, value) => sum + (value.amount ?? 0), 0))
@@ -71,7 +71,8 @@ export default function ValuesView({ verdict, face }: ValuesViewProps) {
         </div>
         {(level === 'line' || level === 'short') && (
           <Bubble>
-            {nextIncome.label}는 {Number(nextIncome.date.slice(8))}일에 들어와
+            {withParticle(nextIncome.label, ['은', '는'])}{' '}
+            {Number(nextIncome.date.slice(8))}일에 들어와
           </Bubble>
         )}
       </div>

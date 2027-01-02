@@ -1,19 +1,13 @@
 import { useState } from 'react'
-import income from '../../assets/consult/income.svg'
-import living from '../../assets/consult/living.svg'
-import saving from '../../assets/consult/saving.svg'
-import shield from '../../assets/consult/shield.svg'
-import trip from '../../assets/consult/trip.svg'
 import wallet from '../../assets/consult/wallet.svg'
 import Button from '../../components/common/Button'
 import AmountInput from './AmountInput'
 import Bubble from './Bubble'
 import type { Plan } from './consultMock'
 import { formatWon } from './formatWon'
+import PlanList from './PlanList'
 import PlanSheet from './PlanSheet'
 import Popup from './Popup'
-
-const ICONS = { income, saving, trip, living }
 
 type FundsStepProps = {
   /** 처음 하는 상담인지 */
@@ -26,11 +20,6 @@ type FundsStepProps = {
   onChangeBalance: (balance: number) => void
   onAddPlan: (plan: Plan) => void
   onJudge: () => void
-}
-
-/** 표에서는 딱 떨어지는 '원'을 빼고 부호를 붙인다. +70만, -1만, -9,600원 */
-function shortWon(won: number) {
-  return formatWon(Math.abs(won)).replace(/ 원$/, '')
 }
 
 /** 3-4 판정 재료. 통장 잔액과 계산에 쓰는 일정을 확인한다 */
@@ -106,25 +95,7 @@ export default function FundsStep({
 
       <section className="consult-card consult-plans">
         <h2 className="consult-card__title">계산에 쓰는 일정</h2>
-        <ul className="consult-dash">
-          {plans.map((plan, i) => (
-            <li key={i}>
-              <img src={ICONS[plan.kind]} alt="" />
-              <p>
-                <b>{plan.name}</b> <span>{plan.when}</span>
-              </p>
-              <strong data-income={plan.amount > 0 || undefined}>
-                {plan.amount > 0 ? '+' : '-'}
-                {shortWon(plan.amount)}
-              </strong>
-            </li>
-          ))}
-        </ul>
-        <p className="consult-keep">
-          <img src={shield} alt="" />
-          <span>마지노선 · 통장에 꼭 남길 돈</span>
-          <strong>{shortWon(keep)}</strong>
-        </p>
+        <PlanList plans={plans} keep={keep} />
         <button
           type="button"
           className="consult-add"
@@ -141,7 +112,11 @@ export default function FundsStep({
       </div>
 
       {adding && (
-        <PlanSheet onAdd={onAddPlan} onClose={() => setAdding(false)} />
+        <PlanSheet
+          plans={plans}
+          onSave={onAddPlan}
+          onClose={() => setAdding(false)}
+        />
       )}
 
       {linking === 'ask' && (

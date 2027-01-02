@@ -24,3 +24,8 @@ export function wonParts(won: number): [string, string] {
 export function formatWon(won: number): string {
   return wonParts(won).join(' ').trim()
 }
+
+/** 표와 짧은 문장에서는 딱 떨어지는 '원'을 뺀다. 70만, 1만, 9,600원 */
+export function shortWon(won: number): string {
+  return formatWon(Math.abs(won)).replace(/ 원$/, '')
+}
