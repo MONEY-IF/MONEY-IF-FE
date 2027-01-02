@@ -13,6 +13,14 @@ const REWARD = 10
 // 하루에 몇 번까지 주는지는 정책 확인이 필요하다. 다 받은 화면을 볼 수 있게 3번으로 둔다
 let rewardsLeft = 3
 
+/** 정한 것을 한마디로. 예정지출(plan)로 정한 것은 아직 몰라서 비워 둔다 */
+export const RESULTS = {
+  buy: '샀어',
+  later: '미뤘어',
+  skip: '안 샀어',
+  plan: '',
+}
+
 /** 결정을 저장하고 받은 도토리 수를 돌려준다. 오늘 받을 만큼 받았으면 0 */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function saveDecision(_: Decision): Promise<number> {

@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import Chevron from './Chevron'
-import { TODAY } from './consultMock'
-import { daysBetween } from './dates'
-import { formatWon } from './formatWon'
-import { lastDayOf, type PastChat } from './historyMock'
-import { LEVELS } from './levels'
-import { moaImage } from './moaImages'
+import HistoryList from './HistoryList'
+import type { PastChat } from './historyMock'
 
 type HistoryDrawerProps = {
   /** 불러오는 중이면 null */
@@ -69,66 +64,14 @@ export default function HistoryDrawer({
           </button>
         </header>
 
-        {!chats && (
-          <ul
-            className="consult-history__list"
-            role="status"
-            aria-label="이전 대화를 불러오는 중"
-          >
-            {[1, 2, 3, 4].map((n) => (
-              <li key={n} className="consult-history__bones">
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {chats?.length === 0 && (
-          <div className="consult-history__empty">
-            <img src={moaImage('header')} alt="" />
-            <strong>아직 나눈 대화가 없어</strong>
-            <p>사고 싶은 게 생기면 물어봐!</p>
-          </div>
-        )}
-
-        {!!chats?.length && (
-          <ul className="consult-history__list">
-            {chats.map((chat) => {
-              const { item, amount, date, level } = chat.verdict
-              return (
-                <li key={chat.id}>
-                  <button
-                    type="button"
-                    aria-current={chat.id === current || undefined}
-                    onClick={() => {
-                      onPick(chat)
-                      close()
-                    }}
-                  >
-                    <span>
-                      {item}
-                      <strong>{formatWon(amount)}</strong>
-                      <small>
-                        {date.replaceAll('-', '/')}
-                        {daysBetween(TODAY, lastDayOf(chat)) === 1 &&
-                          ' · 내일 사라져'}
-                      </small>
-                    </span>
-                    <span>
-                      <b data-level={level}>{LEVELS[level].name}</b>
-                      {chat.decision === 'buy' ? '샀어' : '안 샀어'}
-                    </span>
-                    <Chevron />
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        )}
+        <HistoryList
+          chats={chats}
+          current={current}
+          onPick={(chat) => {
+            onPick(chat)
+            close()
+          }}
+        />
       </div>
     </dialog>
   )

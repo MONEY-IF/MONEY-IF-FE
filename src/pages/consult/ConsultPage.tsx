@@ -4,6 +4,8 @@ import Button from '../../components/common/Button'
 import NavMenu from '../../components/nav/NavMenu'
 import Screen from '../../components/screen/Screen'
 import { toast } from '../../components/toast/toast'
+import { useWide } from '../../hooks/useWide'
+import { mockHome } from '../home/homeMock'
 import AskStep from './AskStep'
 import Bubble from './Bubble'
 import {
@@ -20,6 +22,7 @@ import { ResumeLine, Thinking } from './ChatStates'
 import Composer from './Composer'
 import ConfirmStep from './ConfirmStep'
 import { DUE_PLAN, findSamePlan, FUNDS, LATER, understand } from './consultMock'
+import { monthDay } from './dates'
 import DecisionFlow from './DecisionFlow'
 import DueSheet from './DueSheet'
 import DuplicateStep from './DuplicateStep'
@@ -27,7 +30,8 @@ import FailedStep from './FailedStep'
 import FirstFundsStep from './FirstFundsStep'
 import FundsStep from './FundsStep'
 import HistoryDrawer from './HistoryDrawer'
-import { keepChat, loadHistory, type PastChat } from './historyMock'
+import { keepChat, lastDayOf, loadHistory, type PastChat } from './historyMock'
+import HistoryPanel from './HistoryPanel'
 import { judge, type Other } from './judgeMock'
 import LimitStep from './LimitStep'
 import LoadingStep from './LoadingStep'
@@ -193,6 +197,8 @@ function ChatRoom({
       ...steps.map((step) => ({ round, step })),
     ])
   }
+  /** PC에서는 이전 대화가 옆 칸에 늘 보인다. 첫 판정 PC는 아직 한 칸이다 */
+  const side = useWide() && !intro
   /** 이전 대화 목록. 불러오는 중이면 null */
   const [history, setHistory] = useState<PastChat[] | null>(null)
   const [historyOpen, setHistoryOpen] = useState(false)
@@ -259,6 +265,10 @@ function ChatRoom({
       setOthersOpen(true)
     })
   }
+
+  useEffect(() => {
+    if (side && !history) loadHistory().then(setHistory)
+  }, [side, history])
 
   function openHistory() {
     setHistoryOpen(true)
@@ -415,19 +425,25 @@ function ChatRoom({
       subtitle: '저축을 지키는 방법을 찾아봤어',
       onBack: () => transition('back', () => setOthersOpen(false)),
     }
+  const closePast = () => transition('back', () => setPastChat(null))
   if (pastChat)
     header = {
       title: '이전 대화',
       // 산 날에 쓸 문구는 시안에 없다
-      subtitle:
-        pastChat.decision === 'buy' ? undefined : '이날에는 구매하지 않았어',
-      onBack: () => transition('back', () => setPastChat(null)),
+      subtitle: [
+        pastChat.decision !== 'buy' && '이날에는 구매하지 않았어',
+        side && `${monthDay(lastDayOf(pastChat))}까지 볼 수 있어`,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      onBack: side ? undefined : closePast,
     }
 
   return (
     <div
       className="consult"
       data-intro={intro || undefined}
+      data-side={side || undefined}
       data-past={!!pastChat || undefined}
       onClickCapture={touchChat}
       onKeyDownCapture={touchChat}
@@ -468,7 +484,7 @@ function ChatRoom({
               )
             })}
           </div>
-          {othersOpen && verdict && (
+          {othersOpen && verdict && !pastChat && (
             <OthersStep
               verdict={verdict}
               onDecide={(pick) => setDecision({ pick })}
@@ -491,12 +507,14 @@ function ChatRoom({
             pick={decision.pick}
             onSaved={(decision) => {
               recordDecision(decision, ask.item, same)
-              if (verdict)
+              if (verdict) {
                 keepChat({
                   question: rounds[nth].question,
                   verdict,
                   decision: decision.kind,
                 })
+                loadHistory().then(setHistory)
+              }
               clearChat()
             }}
             onClose={() => setDecision(null)}
@@ -579,6 +597,19 @@ function ChatRoom({
           />
         )}
       </Screen>
+      {side && (
+        <HistoryPanel
+          chats={history}
+          current={pastChat?.id}
+          onPick={(chat) =>
+            transition('open', () => {
+              setSeen(true)
+              setPastChat(chat)
+            })
+          }
+          onBack={closePast}
+        />
+      )}
       {/* 첫 판정을 하는 동안에는 메뉴를 숨긴다 */}
       {!intro && (
         <NavMenu
@@ -588,6 +619,7 @@ function ChatRoom({
             if (tab === 'home') goHome()
           }}
           onRecord={() => {}}
+          info={{ ...mockHome.counters, ...mockHome.pcMenu }}
         />
       )}
     </div>

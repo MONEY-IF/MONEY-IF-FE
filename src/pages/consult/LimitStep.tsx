@@ -3,6 +3,7 @@ import headphone from '../../assets/consult/headphone.svg'
 import shoe from '../../assets/consult/shoe.svg'
 import Bubble from './Bubble'
 import Composer from './Composer'
+import { RESULTS } from './decisionMock'
 import { formatWon } from './formatWon'
 import HistoryButton from './HistoryButton'
 import { today } from './todayMock'
@@ -13,9 +14,6 @@ const ICONS: Record<string, string> = {
   운동화: shoe,
   여행: bag,
 }
-
-/** 예정지출(plan)로 정했거나 결정을 안 했으면 비워 둔다 */
-const RESULTS = { buy: '샀어', later: '미뤘어', skip: '안 샀어', plan: '' }
 
 /** 하루 3번을 다 쓴 날 다시 들어왔을 때 */
 export default function LimitStep({

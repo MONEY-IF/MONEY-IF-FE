@@ -77,8 +77,9 @@ export function startConsult() {
 /** 다음 판정서 번호. 첫 판정이 아니면 어제까지 6번 받은 것으로 친다 */
 export const nextNo = () => (first ? 1 : 7) + today.length
 
-/** 하루에 3번까지 물어볼 수 있다 */
-export const isUsedUp = () => today.length >= 3
+/** 하루에 물어볼 수 있는 횟수 */
+export const MAX_A_DAY = 3
+export const isUsedUp = () => today.length >= MAX_A_DAY
 
 /** 판정이 나오면 잔액과 함께 기억한다 */
 export function recordVerdict({ item, amount }: Verdict, balance: number) {
