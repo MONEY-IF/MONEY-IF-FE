@@ -8,6 +8,7 @@ import {
   type Plan,
 } from './consultMock'
 import type { Decision } from './decisionMock'
+import { failOnce } from './failMock'
 import type { Verdict } from './judgeMock'
 
 /** 오늘 받은 판정과 내가 한 결정 */
@@ -109,6 +110,7 @@ export type PlanAnswer =
 /** 구매 예정일이 된 예정지출을 정리한다. 날짜를 옮긴 게 아니면 일정에서 뺀다 */
 export async function settlePlan(plan: Plan, answer: PlanAnswer) {
   await new Promise((resolve) => setTimeout(resolve, 400))
+  failOnce('save')
   const at = indexOfPlan(plan)
   if (answer.kind === 'moved') {
     const { amount, date } = answer
