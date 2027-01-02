@@ -414,7 +414,12 @@
   border-radius: 27px;
 }
 
-.plan-editor > .plan-submit {
+/* 옆 칸에서만 아래에 붙는다 */
+.plan-foot {
+  display: contents;
+}
+
+.plan-foot > .plan-submit {
   flex: none;
 }
 

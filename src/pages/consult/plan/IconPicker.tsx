@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import Chevron from '../Chevron'
-import { PLAN_ICONS, planIconImage, type PlanIcon } from './planIcons'
+import {
+  ALL_ICONS,
+  PLAN_ICONS,
+  planIconImage,
+  type PlanIcon,
+} from './planIcons'
 
 type IconButtonProps = {
   icon: PlanIcon
@@ -8,7 +13,7 @@ type IconButtonProps = {
   onSelect: (icon: PlanIcon) => void
 }
 
-export function IconButton({ icon, selected, onSelect }: IconButtonProps) {
+function IconButton({ icon, selected, onSelect }: IconButtonProps) {
   return (
     <button
       type="button"
@@ -44,7 +49,7 @@ type IconStripProps = {
 }
 
 /** 옆으로 넘기는 아이콘 줄. 양옆 화살표와 아래 막대로 넘길 수 있다는 걸 보여준다 */
-export function IconStrip({ icons, value, onChange }: IconStripProps) {
+function IconStrip({ icons, value, onChange }: IconStripProps) {
   const ref = useRef<HTMLDivElement>(null)
   /** 전체 너비를 1로 봤을 때 지금 보이는 자리 */
   const [seen, setSeen] = useState({ start: 0, size: 1 })
@@ -113,6 +118,84 @@ export function IconStrip({ icons, value, onChange }: IconStripProps) {
             marginLeft: `${seen.start * 100}%`,
           }}
         />
+      </div>
+    </div>
+  )
+}
+
+type CommonIconsProps = IconStripProps & {
+  disabled?: boolean
+  /** [전체보기]를 눌렀을 때 */
+  onOpenAll: () => void
+}
+
+/** 자주 쓰는 아이콘 */
+export function CommonIcons({
+  disabled,
+  onOpenAll,
+  ...strip
+}: CommonIconsProps) {
+  return (
+    <div className="plan-icons">
+      <div className="plan-tabs plan-tabs--small">
+        <button type="button" aria-pressed>
+          자주 써요
+        </button>
+        <button
+          type="button"
+          aria-pressed={false}
+          disabled={disabled}
+          onClick={onOpenAll}
+        >
+          전체보기
+        </button>
+      </div>
+      <IconStrip {...strip} />
+    </div>
+  )
+}
+
+type AllIconsProps = {
+  value: PlanIcon | null
+  onBack: () => void
+  onPick: (icon: PlanIcon) => void
+}
+
+/** 아이콘 전체보기. 아래 버튼을 눌러야 정해진다 */
+export function AllIcons({ value, onBack, onPick }: AllIconsProps) {
+  const [picked, setPicked] = useState(value)
+  return (
+    <div className="plan-editor">
+      <div className="plan-icons plan-icons--all">
+        <div className="plan-tabs plan-tabs--small">
+          <button type="button" aria-pressed={false} onClick={onBack}>
+            자주 써요
+          </button>
+          <button type="button" aria-pressed>
+            전체보기
+          </button>
+        </div>
+        <span className="plan-icons__count">{ALL_ICONS.length}개</span>
+        <div className="plan-icons__grid">
+          {ALL_ICONS.map((option) => (
+            <IconButton
+              key={option}
+              icon={option}
+              selected={option === picked}
+              onSelect={setPicked}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="plan-foot">
+        <button
+          type="button"
+          className="plan-submit"
+          disabled={!picked}
+          onClick={() => picked && onPick(picked)}
+        >
+          이 아이콘으로 할래
+        </button>
       </div>
     </div>
   )

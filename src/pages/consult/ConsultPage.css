@@ -3464,6 +3464,11 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
     width: 35.5%;
   }
 
+  /* 낮은 화면에서 숫자가 아래 버튼 위로 올라오지 않게 한다 */
+  .consult-guide {
+    isolation: isolate;
+  }
+
   .consult-guide ol {
     align-self: stretch;
     justify-content: center;
@@ -3612,6 +3617,116 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
     margin-bottom: calc(13px - var(--tight) * 0.16);
   }
 
+  /* 첫 판정에서 적는 칸. 버튼은 아래에 붙어 있다 */
+  .consult-side__body > .consult-write {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: 16px;
+    outline: 0;
+  }
+
+  .consult-write .consult-money {
+    gap: 18px;
+  }
+
+  .consult-write .consult-money__chips {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .consult-write > .consult-side__say {
+    margin-top: 14px;
+  }
+
+  .consult-write > .consult-side__say + .consult-side__say {
+    margin-top: -2px;
+  }
+
+  .consult-write > .consult-guide {
+    margin-top: calc(20px - var(--tight) * 0.25);
+  }
+
+  /* 직접 적기를 고르면 나오는 칸 */
+  .consult-write .consult-form {
+    animation: consult-fade-in 220ms ease-out;
+  }
+
+  .consult-write .plan-editor {
+    gap: calc(14px - var(--tight) * 0.075);
+    padding: 0;
+  }
+
+  .consult-write > .plan-editor:last-child {
+    flex: 1;
+  }
+
+  .consult-write .consult-money + .plan-editor {
+    margin-top: 8px;
+  }
+
+  .consult-write .plan-tabs:not(.plan-tabs--small) {
+    height: 46px;
+  }
+
+  .consult-write .plan-field {
+    height: 50px;
+  }
+
+  .consult-write :is(.plan-name, .plan-row) {
+    row-gap: 8px;
+  }
+
+  .consult-write .plan-name {
+    grid-template-columns: 50px 1fr auto;
+  }
+
+  .consult-write .plan-name__icon {
+    height: 50px;
+  }
+
+  /* 더 넘길 수 있는 쪽은 아이콘이 흐려진다 */
+  .consult-write .plan-strip__icons {
+    gap: 10px;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--left, 0) calc(100% - var(--right, 0px)),
+      transparent
+    );
+  }
+
+  .consult-write .plan-strip__arrow:enabled + .plan-strip__icons {
+    --left: 20px;
+  }
+
+  .consult-write .plan-strip__icons:has(+ .plan-strip__arrow:enabled) {
+    --right: 20px;
+  }
+
+  .consult-write .plan-strip__bar {
+    margin-top: 10px;
+  }
+
+  .consult-write :is(.plan-actions, .plan-foot) {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    margin-top: auto;
+    background: var(--mif-sand-100);
+    box-shadow:
+      0 -8px 0 8px var(--mif-sand-100),
+      0 16px 0 8px var(--mif-sand-100);
+  }
+
+  .consult-write .plan-foot > .plan-submit {
+    flex: 1;
+  }
+
+  .consult-write .plan-submit {
+    min-height: 48px;
+  }
+
   .consult-side .consult-plans {
     padding: 22px 16px;
     margin-top: 4px;
@@ -3758,10 +3873,6 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
   .consult-side .consult-more {
     min-height: 48px;
     padding: 0 20px;
-  }
-
-  .consult-side .consult-more .consult-chevron {
-    display: block;
   }
 
   /* 계산 내역 */
@@ -3962,7 +4073,7 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
     overflow-y: auto;
   }
 
-  .consult-side .consult-chevron {
+  .consult-side .consult-history__list .consult-chevron {
     display: none;
   }
 
