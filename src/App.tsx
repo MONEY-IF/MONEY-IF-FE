@@ -1,13 +1,18 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import Toaster from './components/toast/Toaster'
+import LoginPage from './pages/auth/LoginPage'
+import WelcomePage from './pages/auth/WelcomePage'
 import ConsultPage from './pages/consult/ConsultPage'
 import HomeRoute from './pages/home/HomeRoute'
 
 function App() {
   return (
-    <BrowserRouter>
+    // 주소를 바꾸면 화면도 바로 바뀌어야 transition()이 앞뒤 모습을 이을 수 있다
+    <BrowserRouter useTransitions={false}>
       <Routes>
         <Route path="/" element={<HomeRoute />} />
+        <Route path="/welcome" element={<WelcomePage />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/consult" element={<ConsultPage />} />
         {/* 가입한 다음 처음 해보는 판정. key가 달라야 새 화면으로 열린다 */}
         <Route

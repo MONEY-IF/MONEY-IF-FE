@@ -1,0 +1,110 @@
+/* 기준: Figma UI 「만 14세 미만 (1-3-E1)」 「로그인을 5번 틀렸을 때 (1-2-E1)」의 팝업 (330 x 204). 바탕과 제목은 공통 팝업이 그린다 */
+.confirm-dialog {
+  margin: -6px 0 2px; /* 공통 팝업보다 제목과 글 사이가 좁고 아래가 조금 넓다 */
+  font-family: 'IBM Plex Sans KR', sans-serif;
+  text-align: center;
+}
+
+.confirm-dialog > p {
+  margin: 0;
+  color: var(--mif-text-sub);
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  line-height: 16px;
+  word-break: keep-all;
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.confirm-dialog .confirm-dialog__cancel,
+.confirm-dialog .confirm-dialog__confirm {
+  --common-button-primary-border: transparent;
+
+  min-height: 54px;
+  padding-top: 17px; /* 글자를 2px 내린다 */
+  border-radius: var(--mif-radius-button);
+  font-weight: 400;
+  font-size: 18px;
+  font-family: Jua, sans-serif;
+  line-height: 1;
+}
+
+.confirm-dialog .confirm-dialog__cancel {
+  --common-button-primary-bg: var(--mif-sand-400);
+  --common-button-primary-text: var(--mif-text-default);
+
+  flex: none;
+  width: 104px;
+}
+
+.confirm-dialog .confirm-dialog__confirm {
+  --common-button-primary-bg: var(--mif-action-default);
+  --common-button-primary-text: var(--mif-text-inverse);
+
+  flex: 1;
+}
+
+/*
+ * 열릴 때 살짝 커지며 나타나고, 닫힐 때 사라진다. 크기와 속도는 상담 화면 팝업과 같다.
+ * 공통 팝업에 움직임이 생기면 여기부터 아래까지 지운다.
+ */
+.common-dialog:has(.confirm-dialog) {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 180ms ease-in,
+    transform 180ms ease-in,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+.common-dialog:has(.confirm-dialog)::backdrop {
+  opacity: 0;
+  transition:
+    opacity 180ms ease-in,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+.common-dialog[open]:has(.confirm-dialog) {
+  opacity: 1;
+  transform: none;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.common-dialog[open]:has(.confirm-dialog)::backdrop {
+  opacity: 1;
+  transition-duration: 240ms;
+  transition-timing-function: ease-out;
+}
+
+/* 열리기 직전의 모습 */
+@starting-style {
+  .common-dialog[open]:has(.confirm-dialog) {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  .common-dialog[open]:has(.confirm-dialog)::backdrop {
+    opacity: 0;
+  }
+}
+
+/* 움직임 줄이기를 켠 사람에게는 커지지 않고 흐려지기만 한다 */
+@media (prefers-reduced-motion: reduce) {
+  .common-dialog:has(.confirm-dialog) {
+    transform: none;
+  }
+
+  @starting-style {
+    .common-dialog[open]:has(.confirm-dialog) {
+      transform: none;
+    }
+  }
+}
