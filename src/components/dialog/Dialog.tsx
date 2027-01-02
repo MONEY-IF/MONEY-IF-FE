@@ -11,6 +11,7 @@ type DialogProps = {
   closeOnEscape?: boolean
   variant?: 'center' | 'sheet'
   showClose?: boolean
+  className?: string
   focusTitle?: boolean
 }
 
@@ -24,6 +25,7 @@ export default function Dialog({
   closeOnEscape = true,
   variant = 'center',
   showClose = false,
+  className = '',
   focusTitle = false,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -35,12 +37,22 @@ export default function Dialog({
     if (!dialog.open) return
     programmaticCloses.current += 1
     dialog.close()
+    if (!document.querySelector('.common-dialog[open]'))
+      document.documentElement.removeAttribute('data-dialog-scrollbar')
   }
 
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      if (!document.querySelector('.common-dialog[open]')) {
+        document.documentElement.toggleAttribute(
+          'data-dialog-scrollbar',
+          window.innerWidth > document.documentElement.clientWidth,
+        )
+      }
+      dialog.showModal()
+    }
     if (!open && dialog.open) closeDialog(dialog)
     return () => {
       closeDialog(dialog)
@@ -50,7 +62,7 @@ export default function Dialog({
   return (
     <dialog
       ref={ref}
-      className={`common-dialog common-dialog--${variant}`}
+      className={`common-dialog common-dialog--${variant} ${className}`}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault()

@@ -47,6 +47,7 @@ function push(kind: ToastKind, message: string, options?: ToastOptions) {
   }
   queue = [...queue, item]
   emit()
+  return item.id
 }
 
 export const toast = {
@@ -68,7 +69,7 @@ export const toast = {
   },
   /** 실패 토스트. 예: toast.fail('저장을 못 했어. 다시 해볼까?') */
   fail(message: string, options?: ToastOptions) {
-    push('fail', message, options)
+    return push('fail', message, options)
   },
 }
 

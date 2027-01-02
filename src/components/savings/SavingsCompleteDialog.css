@@ -1,0 +1,106 @@
+.savings-complete {
+  text-align: center;
+  font-family: 'IBM Plex Sans KR', sans-serif;
+  color: #7a5f50;
+}
+.savings-complete p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 14px;
+  font-weight: 600;
+}
+.savings-complete__progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 30px;
+  margin: 0 0 18px;
+}
+.savings-complete__progress strong {
+  color: #b04a0a;
+  font-size: 18px;
+}
+.savings-complete__track {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  border-radius: 6px;
+  background: #f3e8dc;
+}
+.savings-complete__track div {
+  height: 100%;
+  border-radius: inherit;
+  background: #f5913e;
+}
+.savings-complete__track img {
+  position: absolute;
+  top: -9px;
+  width: 30px;
+  height: 30px;
+  transform: translateX(-50%);
+}
+.savings-complete__reward {
+  box-sizing: border-box;
+  display: grid;
+  min-height: 50px;
+  place-items: center;
+  margin-bottom: 26px;
+  padding: 8px;
+  border-radius: 18px;
+  background: #fbf4ec;
+  color: #b04a0a;
+  font-weight: 700;
+}
+.savings-complete__confirm {
+  width: 100%;
+  height: 54px;
+  border: 0;
+  border-radius: 26px;
+  color: white;
+  background: #77573f;
+  font:
+    18px Jua,
+    sans-serif;
+  cursor: pointer;
+}
+.savings-complete__undo {
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: #7a5f50;
+  text-decoration: underline;
+  font:
+    600 14px 'IBM Plex Sans KR',
+    sans-serif;
+  cursor: pointer;
+}
+.savings-complete-dialog .common-dialog__title {
+  font-size: 28px;
+  line-height: 28px;
+  margin-bottom: 14px;
+}
+.savings-complete-dialog .common-dialog__content {
+  padding: 36px 30px 14px;
+}
+.savings-complete__confetti {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 100%;
+  height: 90px;
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .savings-complete__confirm {
+    height: 48px;
+  }
+  .savings-complete__confirm:not(:disabled):hover {
+    background: #664833;
+  }
+  .savings-complete__confirm:not(:disabled):active {
+    background: #4a3024;
+  }
+}

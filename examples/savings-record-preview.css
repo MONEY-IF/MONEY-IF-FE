@@ -1,0 +1,12 @@
+.savings-preview-controls {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  display: flex;
+  gap: 12px;
+  padding: 8px;
+  background: white;
+  color: #333;
+  font-size: 12px;
+}
