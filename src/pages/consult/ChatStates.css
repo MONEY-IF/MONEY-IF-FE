@@ -2,6 +2,7 @@
 
 /* ---------- 30분 안에 다시 왔을 때 ---------- */
 .consult-resume {
+  flex: none;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -25,6 +26,21 @@
   background: none;
   border: 0;
   border-radius: var(--mif-radius-full);
+}
+
+.screen__body > .consult-resume {
+  margin: 16px max(24px, (100% - 720px) / 2) 0;
+}
+
+@media (max-width: 345px) {
+  .consult-resume {
+    gap: 0;
+    padding-left: 14px;
+  }
+
+  .consult-resume button {
+    padding: 0 10px;
+  }
 }
 
 /* ---------- 모아가 답을 쓰는 중 ---------- */

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import Button from '../../components/common/Button'
+import { toast } from '../../components/toast/toast'
 import AmountCard from './AmountCard'
 import Calendar from './Calendar'
 import Chevron from './Chevron'
@@ -41,8 +42,10 @@ export default function DueSheet({
 
   // 저장과 시트 내려가기가 둘 다 끝나면 마친다. 저장 중에 먼저 닫아도 기다린다
   useEffect(() => {
-    if (gone && message) onDone(message)
-  }, [gone, message, onDone])
+    if (!gone) return
+    if (message) onDone(message)
+    else if (!saving) onClose()
+  }, [gone, message, saving, onDone, onClose])
 
   const show = (next: View) =>
     transition('sheet', () => {
@@ -53,8 +56,14 @@ export default function DueSheet({
   async function save(answer: PlanAnswer, done: string) {
     // 버튼을 바로 비활성화해서 빠르게 두 번 눌러도 한 번만 저장한다
     flushSync(() => setSaving(true))
-    await settlePlan(plan, answer)
-    setMessage(done)
+    try {
+      await settlePlan(plan, answer)
+      setMessage(done)
+    } catch {
+      // 시트와 적은 내용은 그대로 두고 다시 누를 수 있게 한다
+      setSaving(false)
+      toast.fail('저장을 못 했어. 다시 해볼까?')
+    }
   }
 
   const buy = (deduct: boolean) =>

@@ -1,4 +1,5 @@
 // 결정 저장 API가 나올 때까지 쓰는 목 데이터
+import { failOnce } from './failMock'
 
 export type Decision =
   /** deduct면 통장 잔액에서 바로 뺀다 */
@@ -16,6 +17,7 @@ let rewardsLeft = 3
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function saveDecision(_: Decision): Promise<number> {
   await new Promise((resolve) => setTimeout(resolve, 400))
+  failOnce('save')
   if (rewardsLeft === 0) return 0
   rewardsLeft -= 1
   return REWARD
