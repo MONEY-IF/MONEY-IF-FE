@@ -4,12 +4,12 @@ import Button from '../../components/common/Button'
 import AmountInput from './AmountInput'
 import Bubble from './Bubble'
 import type { Plan } from './consultMock'
-import { formatWon } from './formatWon'
 import { toPlan } from './plan/planDraft'
 import PlanEditor from './plan/PlanEditor'
 import PlanList from './PlanList'
 import Popup from './Popup'
 import { transition } from './transition'
+import Won from './Won'
 
 type FundsStepProps = {
   /** 처음 하는 상담인지 */
@@ -77,7 +77,7 @@ export default function FundsStep({
                 onChange={setDraft}
               />
             ) : (
-              formatWon(balance)
+              <Won won={balance} />
             )}
           </strong>
         </div>
@@ -191,7 +191,9 @@ export default function FundsStep({
             <img src={wallet} alt="" />
             <p>
               지금 통장 잔액
-              <strong>{formatWon(balance)}</strong>
+              <strong>
+                <Won won={balance} />
+              </strong>
             </p>
           </div>
         </Popup>

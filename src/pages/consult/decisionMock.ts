@@ -22,3 +22,9 @@ export async function saveDecision(_: Decision): Promise<number> {
   rewardsLeft -= 1
   return REWARD
 }
+
+/** 미뤄 둔 고민에 다시 답한 것을 저장한다. 도토리는 처음 결정할 때만 준다 */
+export async function saveAgain() {
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  failOnce('save')
+}

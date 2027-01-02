@@ -397,6 +397,35 @@
   color: var(--sub);
 }
 
+/* 큰 금액은 띄어 쓴 곳에서만 줄을 바꾼다. 붙여 쓴 긴 이름은 그대로 끊는다 */
+.consult-receipt,
+.consult-values,
+.consult-balance strong {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 1억이 넘는 금액. 글자는 그대로 두고 누를 수만 있게 한다 */
+.consult-won {
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.consult-won:disabled {
+  cursor: default;
+}
+
+.consult-won:focus-visible {
+  outline: 3px solid var(--brown);
+  outline-offset: 2px;
+}
+
 /* ---------- 아래 버튼 ---------- */
 .consult-actions {
   display: grid;
@@ -1975,6 +2004,12 @@ html:has(.consult-sheet[open]) {
 
 .consult-choices button:hover:not(:disabled) {
   background: var(--field);
+}
+
+/* 오늘 3번을 다 써서 못 누를 때. 저장 중에는 흐려지지 않는다 */
+.consult-choices button[data-off] {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .consult-choices strong {

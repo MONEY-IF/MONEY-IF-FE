@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import Button from '../../components/common/Button'
 import Bubble from './Bubble'
-import { formatWon } from './formatWon'
+import Won from './Won'
 
 type LoadingStepProps = {
   balance: number
@@ -41,7 +41,9 @@ export function CheckList({
       <li className="consult-dash">
         <Check />
         <b>통장 잔액</b>
-        <span>{formatWon(balance)}</span>
+        <span>
+          <Won won={balance} />
+        </span>
       </li>
       <li className="consult-dash">
         <Check />
