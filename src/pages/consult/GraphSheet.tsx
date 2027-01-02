@@ -39,6 +39,8 @@ function explain(verdict: Verdict): [string, string, string] {
 
 type GraphSheetProps = {
   verdict: Verdict
+  /** 이전 대화면 '오늘' 대신 '그날'이라고 쓴다 */
+  past: boolean
   /** 계산 내역에서 말하는 모아 얼굴 */
   face: ReactNode
   onClose: () => void
@@ -47,6 +49,7 @@ type GraphSheetProps = {
 /** 3-7 판정 그래프. 계산 내역은 같은 시트에서 내용만 바꿔 보여준다 */
 export default function GraphSheet({
   verdict,
+  past,
   face,
   onClose,
 }: GraphSheetProps) {
@@ -56,8 +59,9 @@ export default function GraphSheet({
   const { amount, available, date, forecast } = verdict
   const gap = available - amount
   const [title, first, second] = explain(verdict)
+  const today = past ? '그날' : '오늘'
   const buyDay =
-    forecast.buyDate === date ? '오늘' : `${monthDay(forecast.buyDate)}에`
+    forecast.buyDate === date ? today : `${monthDay(forecast.buyDate)}에`
 
   if (showValues)
     return (
@@ -76,7 +80,7 @@ export default function GraphSheet({
     <Sheet
       tag="판정 그래프"
       title={`왜 ${formatWon(Math.abs(gap))} ${gap < 0 ? '초과' : '여유'}일까?`}
-      subtitle="오늘부터 3개월 동안의 통장 잔액이야"
+      subtitle={`${today}부터 3개월 동안의 통장 잔액이야`}
       onClose={onClose}
     >
       <div className="consult-card consult-graph">
@@ -85,7 +89,7 @@ export default function GraphSheet({
           <li>{buyDay} 살 때</li>
           <li>마지노선</li>
         </ul>
-        <BalanceChart verdict={verdict} draw={!seen} />
+        <BalanceChart verdict={verdict} today={today} draw={!seen} />
       </div>
       <div className="consult-explain">
         <strong>{title}</strong>

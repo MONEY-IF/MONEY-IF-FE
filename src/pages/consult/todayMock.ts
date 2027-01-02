@@ -99,6 +99,32 @@ export function writePlan(plan: Plan, at?: number): Plan[] {
   return FUNDS.plans
 }
 
+/** 구매 예정일에 한 대답 */
+export type PlanAnswer =
+  /** deduct면 통장 잔액에서 바로 뺀다 */
+  | { kind: 'bought'; amount: number; deduct: boolean }
+  | { kind: 'moved'; amount: number; date: string }
+  | { kind: 'dropped' }
+
+/** 구매 예정일이 된 예정지출을 정리한다. 날짜를 옮긴 게 아니면 일정에서 뺀다 */
+export async function settlePlan(plan: Plan, answer: PlanAnswer) {
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  const at = indexOfPlan(plan)
+  if (answer.kind === 'moved') {
+    const { amount, date } = answer
+    const [, month, day] = date.split('-').map(Number)
+    writePlan(
+      { ...plan, amount: -amount, date, when: `${month}/${day}` },
+      at < 0 ? undefined : at,
+    )
+    return
+  }
+  FUNDS.plans = FUNDS.plans.filter((_, i) => i !== at)
+  if (answer.kind === 'bought' && answer.deduct)
+    FUNDS.balance = (FUNDS.balance ?? 0) - answer.amount
+  saveFunds()
+}
+
 /** 마지막 판정에 대한 결정을 기억한다. same은 같은 소비라고 답한 적어 둔 일정 */
 export function recordDecision(
   decision: Decision,

@@ -1,8 +1,9 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import Button from '../../components/common/Button'
 import NavMenu from '../../components/nav/NavMenu'
 import Screen from '../../components/screen/Screen'
+import { toast } from '../../components/toast/toast'
 import AskStep from './AskStep'
 import Bubble from './Bubble'
 import {
@@ -17,16 +18,20 @@ import {
 } from './chatStorage'
 import Composer from './Composer'
 import ConfirmStep from './ConfirmStep'
-import { findSamePlan, FUNDS, understand } from './consultMock'
+import { DUE_PLAN, findSamePlan, FUNDS, understand } from './consultMock'
 import DecisionFlow from './DecisionFlow'
+import DueSheet from './DueSheet'
 import DuplicateStep from './DuplicateStep'
 import FirstFundsStep from './FirstFundsStep'
 import FundsStep from './FundsStep'
+import HistoryDrawer from './HistoryDrawer'
+import { keepChat, loadHistory, type PastChat } from './historyMock'
 import { judge, type Other } from './judgeMock'
 import LimitStep from './LimitStep'
 import LoadingStep from './LoadingStep'
 import { moaImage } from './moaImages'
 import OthersStep from './OthersStep'
+import PastChatView from './PastChatView'
 import Popup from './Popup'
 import ResultStep from './ResultStep'
 import {
@@ -138,6 +143,14 @@ function ChatRoom({ first }: { first: boolean }) {
     setRounds([...rounds, newRound(question, balance)])
     setTurns([...turns, { round: nth + 1, step: 'confirm' }])
   }
+  /** 이전 대화 목록. 불러오는 중이면 null */
+  const [history, setHistory] = useState<PastChat[] | null>(null)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  /** 다시 보고 있는 이전 대화 */
+  const [pastChat, setPastChat] = useState<PastChat | null>(null)
+  // 알림에서 열지 상담을 열 때 바로 물을지 정해지기 전까지는 주소에 ?due를 붙여서 본다
+  const [params] = useSearchParams()
+  const [dueOpen, setDueOpen] = useState(params.has('due'))
   const moa = moaImage(intro ? 'header-baby' : 'header')
   /** 판정이 나오기 전이면 먼저 물어본다 */
   const goHome = () => (judging ? setLeaving(true) : navigate('/'))
@@ -186,13 +199,19 @@ function ChatRoom({ first }: { first: boolean }) {
     })
   }
 
-  // 다른 방법은 맨 위부터, 돌아오면 대화의 끝부터 보여준다
+  function openHistory() {
+    setHistoryOpen(true)
+    if (!history) loadHistory().then(setHistory)
+  }
+
+  // 다른 방법과 이전 대화는 맨 위부터, 돌아오면 대화의 끝부터 보여준다
   useEffect(() => {
-    if (!othersOpen && !seen) return
+    const away = othersOpen || !!pastChat
+    if (!away && !seen) return
     // 낮은 가로 화면에서는 칸이 아니라 페이지가 스크롤된다
     for (const box of [roomRef.current, document.documentElement])
-      box?.scrollTo(0, othersOpen ? 0 : box.scrollHeight)
-  }, [othersOpen, seen])
+      box?.scrollTo(0, away ? 0 : box.scrollHeight)
+  }, [othersOpen, pastChat, seen])
 
   /** 단계마다 내가 한 대답. 다음 단계로 넘어가면 말풍선으로 남는다 */
   function reply(turn: Turn) {
@@ -213,7 +232,7 @@ function ChatRoom({ first }: { first: boolean }) {
   function renderTurn(turn: Turn, past: boolean) {
     const { first, ask, asksAmount, balance, keep, plans, verdict } =
       rounds[turn.round]
-    if (limited) return <LimitStep />
+    if (limited) return <LimitStep onOpenHistory={openHistory} />
     if (turn.step === 'ask')
       return (
         <AskStep
@@ -222,6 +241,7 @@ function ChatRoom({ first }: { first: boolean }) {
             update(newRound(question, balance))
             say('confirm')
           }}
+          onOpenHistory={openHistory}
         />
       )
     if (!ask) return null
@@ -302,31 +322,40 @@ function ChatRoom({ first }: { first: boolean }) {
     }
   }
 
+  let header: { title: string; subtitle?: string; onBack?: () => void } = {
+    title: '소비 상담',
+    subtitle: intro
+      ? '첫 소비 상담, 함께 시작해 보자!'
+      : '사기 전에 모아에게 물어봐!',
+    onBack: intro ? goHome : undefined,
+  }
+  if (othersOpen)
+    header = {
+      title: '다른 방법',
+      subtitle: '저축을 지키는 방법을 찾아봤어',
+      onBack: () => transition('back', () => setOthersOpen(false)),
+    }
+  if (pastChat)
+    header = {
+      title: '이전 대화',
+      // 산 날에 쓸 문구는 시안에 없다
+      subtitle:
+        pastChat.decision === 'buy' ? undefined : '이날에는 구매하지 않았어',
+      onBack: () => transition('back', () => setPastChat(null)),
+    }
+
   return (
     <div
       className="consult"
       data-intro={intro || undefined}
+      data-past={!!pastChat || undefined}
       onClickCapture={touchChat}
       onKeyDownCapture={touchChat}
       onInputCapture={touchChat}
     >
       <Screen
         theme="yellow"
-        title={othersOpen ? '다른 방법' : '소비 상담'}
-        subtitle={
-          othersOpen
-            ? '저축을 지키는 방법을 찾아봤어'
-            : intro
-              ? '첫 소비 상담, 함께 시작해 보자!'
-              : '사기 전에 모아에게 물어봐!'
-        }
-        onBack={
-          othersOpen
-            ? () => transition('back', () => setOthersOpen(false))
-            : intro
-              ? goHome
-              : undefined
-        }
+        {...header}
         mascot={moa && <img className="consult__moa" src={moa} alt="" />}
       >
         <main ref={roomRef} className="consult__steps">
@@ -334,7 +363,7 @@ function ChatRoom({ first }: { first: boolean }) {
             ref={chatRef}
             className="consult-chat"
             role="log"
-            hidden={othersOpen}
+            hidden={othersOpen || !!pastChat}
           >
             {turns.map((turn, i) => {
               const past = i < turns.length - 1
@@ -361,6 +390,13 @@ function ChatRoom({ first }: { first: boolean }) {
               onDecide={(pick) => setDecision({ pick })}
             />
           )}
+          {pastChat && (
+            <PastChatView
+              key={pastChat.id}
+              chat={pastChat}
+              onOpenList={openHistory}
+            />
+          )}
         </main>
         {decision && ask && (
           <DecisionFlow
@@ -371,10 +407,39 @@ function ChatRoom({ first }: { first: boolean }) {
             pick={decision.pick}
             onSaved={(decision) => {
               recordDecision(decision, ask.item, same)
+              if (verdict)
+                keepChat({
+                  question: rounds[nth].question,
+                  verdict,
+                  decision: decision.kind,
+                })
               clearChat()
             }}
             onClose={() => setDecision(null)}
             onHome={() => navigate('/')}
+          />
+        )}
+        {historyOpen && (
+          <HistoryDrawer
+            chats={history}
+            current={pastChat?.id}
+            onPick={(chat) => {
+              setSeen(true)
+              setPastChat(chat)
+            }}
+            onClose={() => setHistoryOpen(false)}
+          />
+        )}
+        {dueOpen && (
+          <DueSheet
+            plan={DUE_PLAN}
+            balance={FUNDS.balance ?? 0}
+            onClose={() => setDueOpen(false)}
+            onDone={(message) => {
+              setDueOpen(false)
+              navigate('/')
+              toast.done(message)
+            }}
           />
         )}
         {leaving && judging && (

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import acorn from '../../assets/consult/acorn.svg'
 import Button from '../../components/common/Button'
-import AmountInput from './AmountInput'
+import AmountCard from './AmountCard'
 import Calendar from './Calendar'
 import Chevron from './Chevron'
 import Confetti from './Confetti'
@@ -11,6 +11,7 @@ import { addDays, daysBetween, monthDay } from './dates'
 import { saveDecision, type Decision } from './decisionMock'
 import { formatWon } from './formatWon'
 import { LAST_DATE, outcomeOn, safePayday, type Outcome } from './judgeMock'
+import PlanCard from './PlanCard'
 import Popup from './Popup'
 import Sheet from './Sheet'
 import { transition } from './transition'
@@ -275,40 +276,13 @@ export default function DecisionFlow({
         title: '얼마에 살 거야?',
         subtitle: '금액이 달라졌으면 고쳐 줘',
         body: (
-          <>
-            <div className="consult-frame">
-              <div>
-                {editing ? (
-                  <AmountInput
-                    label="살 금액"
-                    placeholder="0"
-                    autoFocus
-                    value={amount}
-                    onChange={setAmount}
-                  />
-                ) : (
-                  <strong>{(amount ?? 0).toLocaleString('ko-KR')}원</strong>
-                )}
-                <button
-                  type="button"
-                  disabled={editing && !amount}
-                  onClick={() => setEditing(!editing)}
-                >
-                  {editing ? '다 고쳤어' : '고치기'} <Chevron />
-                </button>
-              </div>
-            </div>
-            <div className="consult-ask" aria-live="polite">
-              <strong>
-                {tooMuch
-                  ? '통장 잔액보다 큰 금액이야'
-                  : `통장 잔액에서 ${formatWon(amount ?? 0)} 뺄까?`}
-              </strong>
-              {tooMuch
-                ? `통장에는 ${formatWon(balance)}이 있어`
-                : `${formatWon(balance)}에서 ${formatWon(balance - (amount ?? 0))}이 돼`}
-            </div>
-          </>
+          <AmountCard
+            amount={amount}
+            balance={balance}
+            editing={editing}
+            onChange={setAmount}
+            onEdit={setEditing}
+          />
         ),
         footer: () => (
           <>
@@ -352,39 +326,15 @@ export default function DecisionFlow({
         onBack: () => show('amount'),
         body: (
           <>
-            <div className="consult-card consult-plan">
-              <div>
-                <span>{ask.item}</span>
-                {editing ? (
-                  <AmountInput
-                    label="살 금액"
-                    placeholder="0"
-                    autoFocus
-                    value={amount}
-                    onChange={setAmount}
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    aria-label={`금액 ${formatWon(amount ?? 0)} 고치기`}
-                    onClick={() => setEditing(true)}
-                  >
-                    {formatWon(amount ?? 0)} <Chevron />
-                  </button>
-                )}
-              </div>
-              <div className="consult-dash">
-                <span>살 날</span>
-                <button
-                  type="button"
-                  aria-label={`살 날 ${monthDay(planDate)} 고치기`}
-                  disabled={!amount}
-                  onClick={() => show('planDate')}
-                >
-                  {monthDay(planDate)} <Chevron />
-                </button>
-              </div>
-            </div>
+            <PlanCard
+              item={ask.item}
+              amount={amount}
+              date={planDate}
+              editing={editing}
+              onChange={setAmount}
+              onEdit={() => setEditing(true)}
+              onPickDate={() => show('planDate')}
+            />
             <div className="consult-ask">
               <strong>예정지출에 넣을까?</strong>
               통장 잔액 {formatWon(balance)}은 그대로야
