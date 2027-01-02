@@ -15,7 +15,8 @@ export type { MoaCondition }
 
 /**
  * 단계별 동작. 각 목록의 첫 번째가 기본 동작(숨쉬기)이다.
- * 지침·꼬질 동작은 condition으로 고르므로 여기에 넣지 않는다.
+ * 지침·꼬질은 condition으로 고르므로 여기에 넣지 않는다. 어떤 동작이든 세 상태에서 모두 쓸 수 있다.
+ * 목표를 채웠을 때의 만세는 네 단계 모두 '기운 반짝'(wr-cheer)이다.
  */
 export const MOA_MOTIONS = {
   baby: [
@@ -27,6 +28,7 @@ export const MOA_MOTIONS = {
     'b-roll', // 까르르 웃기
     'b-tap', // 배 톡톡
     'b-sleep', // 새근새근 잠 (반복)
+    'b-wr-cheer', // 기운 반짝 (목표 달성 만세)
   ],
   kid: [
     'k-idle', // 기본 대기
@@ -36,8 +38,9 @@ export const MOA_MOTIONS = {
     'k-fly', // 슈퍼 점프
     'k-badge', // 방패 자랑
     'k-try', // 끙차 도전
-    'k-cheer', // 해냈다! (목표 달성 만세)
+    'k-cheer', // 해냈다!
     'k-sleep', // 잠자기 (반복)
+    'k-wr-cheer', // 기운 반짝 (목표 달성 만세)
   ],
   teen: [
     's-idle', // 기본 대기
@@ -48,8 +51,9 @@ export const MOA_MOTIONS = {
     's-raise', // 저요! 손들기
     's-coin', // 동전 톡 받기
     's-ribbon', // 리본 고쳐 매기
-    's-cheer', // 목표 달성! (만세)
+    's-cheer', // 목표 달성!
     's-sleep', // 꾸벅꾸벅 (반복)
+    's-wr-cheer', // 기운 반짝 (목표 달성 만세)
   ],
   adult: [
     'idle', // 기본 대기
@@ -58,11 +62,12 @@ export const MOA_MOTIONS = {
     'jump', // 점프
     'hug', // 도토리 꼭 안기
     'collect', // 도토리 줍기
-    'celebrate', // 저축 성공! (목표 달성 만세)
+    'celebrate', // 저축 성공!
     'sleep', // 잠자기 (반복)
     'wake', // 일어나기
     'tail', // 꼬리 살랑
     'ears', // 귀 쫑긋
+    'wr-cheer', // 기운 반짝 (목표 달성 만세)
   ],
 } as const
 
@@ -90,7 +95,7 @@ if (import.meta.env.DEV && missingParts.length > 0)
 
 interface MoaProps {
   stage?: MoaStage
-  /** 상태. 지침·꼬질이면 숨쉬기 대신 그 상태의 동작을 하고 있는다 */
+  /** 상태. 무슨 동작을 하든 지침은 지친 눈과 처진 자세, 꼬질은 흙과 나뭇잎이 이어진다 */
   condition?: MoaCondition
   /**
    * 재생할 동작. 바뀔 때마다 재생한다.

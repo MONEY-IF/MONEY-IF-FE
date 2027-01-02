@@ -1,5 +1,5 @@
 // 개발용 모아 미리보기 (pnpm dev 후 /examples/moa-preview.html). 실제 앱 화면에는 들어가지 않는다.
-// 주소로 처음 상태를 고를 수 있다 (예: /examples/moa-preview.html?stage=kid&motion=k-cheer&condition=dirty)
+// 주소로 처음 상태를 고를 수 있다 (예: /examples/moa-preview.html?stage=kid&motion=k-wr-cheer&condition=dirty)
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import Moa, {
