@@ -95,7 +95,7 @@ async function requestReissue() {
   // https나 localhost가 아니면 locks가 없다. 그때는 그냥 보낸다
   const { accessToken } = await (navigator.locks?.request('reissue', request) ??
     request())
-  setAccessToken(accessToken)
+  return accessToken
 }
 
 let reissuing: Promise<void> | null = null
@@ -107,6 +107,10 @@ let reissuing: Promise<void> | null = null
 export function reissue(): Promise<void> {
   const usedToken = accessToken
   reissuing ??= requestReissue()
+    .then((token) => {
+      // 기다리는 동안 로그인하거나 로그아웃했으면 그대로 둔다
+      if (accessToken === usedToken) setAccessToken(token)
+    })
     .catch((error: ApiError) => {
       // 서버가 거절했을 때만 로그인이 풀린 것이다. 인터넷이나 서버 문제면 다음 요청에서 다시 해본다
       if (error.status >= 400 && error.status < 500) expire(usedToken)

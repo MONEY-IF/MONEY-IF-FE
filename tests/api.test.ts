@@ -194,3 +194,18 @@ test('재발급이 늦게 실패해도 그사이 새로 한 로그인은 풀지 
     assert.deepEqual(calls, ['/a'])
   }
 })
+
+test('재발급을 기다리는 동안 로그인하거나 로그아웃했으면 그대로 둔다', async () => {
+  for (const after of ['login', null]) {
+    valid = 'reissued'
+    setAccessToken('old')
+    const waiting = reissue()
+    setAccessToken(after)
+    await waiting
+    valid = 'login'
+    calls = []
+    await api('/a')
+    // 로그인했으면 그 토큰을 쓰고, 로그아웃했으면 토큰 없이 보낸다
+    assert.equal(reissues(), after ? 0 : 1)
+  }
+})
