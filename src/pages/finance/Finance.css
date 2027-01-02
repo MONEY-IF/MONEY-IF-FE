@@ -1,0 +1,282 @@
+/* 기준: Figma UI 「11 내 정보」의 재정 프로필, 고정 수입과 지출 (390 x 844) */
+.finance {
+  /* 상담 팝업(Popup)이 쓰는 색 */
+  --ink: var(--mif-text-default);
+  --sub: var(--mif-text-sub);
+
+  font-family: var(--mif-font-body);
+  letter-spacing: -0.02em;
+}
+
+.finance .screen__body {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+
+.finance .screen__body > * {
+  flex: none;
+}
+
+/* 좁은 휴대폰에서는 모아가 제목을 가려서 줄인다 */
+@media (max-width: 380px) {
+  .finance .screen__mascot {
+    right: 14px;
+    transform: scale(0.9);
+    transform-origin: right bottom;
+  }
+}
+
+@media (max-width: 359px) {
+  .finance .screen__mascot {
+    right: 8px;
+    transform: scale(0.75);
+  }
+}
+
+.finance-card {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  background: var(--mif-bg-surface);
+  border-radius: 22px;
+  box-shadow: var(--mif-elevation-card);
+}
+
+.finance-row {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 12px 6px 11px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--mif-text-default);
+  font: var(--mif-body-16-semibold);
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.finance-row:focus-visible {
+  outline: 3px solid var(--mif-text-accent);
+  outline-offset: -3px;
+}
+
+.finance-row > img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+.finance-row > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.finance-row strong {
+  display: block;
+  overflow: hidden;
+  font-weight: inherit;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finance-row small {
+  display: block;
+  margin-top: 4px;
+  color: var(--mif-text-sub);
+  font: var(--mif-body-14-medium);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.finance-row > b,
+.finance-row > svg {
+  flex: none;
+  color: var(--mif-action-default);
+  font-weight: inherit;
+}
+
+.finance-row > svg {
+  margin-left: -4px;
+}
+
+.finance .consult-popup {
+  box-sizing: border-box;
+}
+
+/* ---------- 재정 프로필 ---------- */
+.finance-card--profile {
+  padding: 6px 0;
+  margin-top: 2px;
+  border-radius: 26px;
+}
+
+.finance-card--profile li + li {
+  margin: 0 20px;
+  border-top: 1px dashed var(--mif-sand-650);
+}
+
+.finance-card--profile .finance-row {
+  min-height: 71px;
+  padding: 0 4px 0 0;
+}
+
+.finance-card--profile li:first-child {
+  margin: 0 20px;
+}
+
+/* ---------- 고정 수입과 지출 ---------- */
+.finance-section {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.finance-section h2,
+.finance-section > b {
+  margin: 0 4px 12px;
+  font: var(--mif-title-18);
+  letter-spacing: 0;
+}
+
+.finance-section > b {
+  color: var(--mif-text-accent);
+  font: 700 16px/18px var(--mif-font-body);
+  letter-spacing: inherit;
+}
+
+.finance-section > b[data-empty] {
+  color: var(--mif-text-sub);
+  font-weight: 600;
+}
+
+.finance-section .finance-card {
+  grid-column: 1 / -1;
+  padding: 6px 8px;
+}
+
+.finance-section .finance-card--empty {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  font: var(--mif-body-16-semibold);
+}
+
+/* 방금 바뀐 줄 */
+.finance-row[data-changed] {
+  background: var(--mif-primary-50);
+  animation: finance-changed 500ms ease-out;
+}
+
+@keyframes finance-changed {
+  from {
+    background: transparent;
+  }
+}
+
+.finance-note {
+  margin: 0;
+  color: var(--mif-text-sub);
+  font: var(--mif-body-14-medium);
+  letter-spacing: inherit;
+  text-align: center;
+}
+
+.finance-card--profile + .finance-note {
+  margin: 22px 0 32px;
+}
+
+/* 목록이 길어도 버튼은 늘 아래에 보인다 */
+.finance-add {
+  position: sticky;
+  bottom: 0;
+  padding: 20px 24px max(40px, 16px + env(safe-area-inset-bottom, 0px));
+  margin: auto -24px 0;
+  background: linear-gradient(transparent, #efe7e2 20px);
+}
+
+.finance-add .common-button,
+.finance-cancel,
+.finance-delete {
+  --common-button-primary-bg: var(--mif-action-default);
+  --common-button-primary-border: transparent;
+  --common-button-primary-text: var(--mif-text-inverse);
+
+  min-height: 54px;
+  border-radius: var(--mif-radius-button);
+  font: var(--mif-title-18);
+}
+
+.common-button.finance-cancel {
+  --common-button-primary-bg: var(--mif-sand-400);
+  --common-button-primary-text: var(--mif-text-default);
+}
+
+.common-button.finance-delete {
+  --common-button-primary-bg: var(--mif-red-600);
+}
+
+/* ---------- 두 화면 사이의 이동. consult/transition.ts가 html에 data-motion을 붙인 동안만 쓰인다 ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html:is([data-motion='open'], [data-motion='back']) .finance {
+    view-transition-name: finance-page;
+  }
+
+  ::view-transition-group(finance-page) {
+    overflow: clip;
+  }
+
+  ::view-transition-old(finance-page),
+  ::view-transition-new(finance-page) {
+    mix-blend-mode: normal;
+  }
+
+  [data-motion='open']::view-transition-new(finance-page) {
+    animation-name: finance-from-right;
+  }
+
+  [data-motion='open']::view-transition-old(finance-page) {
+    animation-name: finance-to-left;
+  }
+
+  [data-motion='back']::view-transition-new(finance-page) {
+    animation-name: finance-from-left;
+  }
+
+  /* 나가는 화면이 위에서 걷힌다 */
+  [data-motion='back']::view-transition-old(finance-page) {
+    z-index: 1;
+    animation-name: finance-to-right;
+  }
+}
+
+@keyframes finance-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes finance-to-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes finance-from-left {
+  from {
+    transform: translateX(-30%);
+  }
+}
+
+@keyframes finance-to-left {
+  to {
+    transform: translateX(-30%);
+  }
+}

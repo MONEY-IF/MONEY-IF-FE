@@ -1,11 +1,13 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import Toaster from './components/toast/Toaster'
 import ConsultPage from './pages/consult/ConsultPage'
+import FinanceRoute from './pages/finance/FinanceRoute'
 import HomeRoute from './pages/home/HomeRoute'
 
 function App() {
   return (
-    <BrowserRouter>
+    // 주소를 바꾸면 화면도 바로 바뀌어야 transition()이 앞뒤 모습을 이을 수 있다
+    <BrowserRouter useTransitions={false}>
       <Routes>
         <Route path="/" element={<HomeRoute />} />
         <Route path="/consult" element={<ConsultPage />} />
@@ -14,6 +16,7 @@ function App() {
           path="/consult/first"
           element={<ConsultPage key="first" first />}
         />
+        <Route path="/finance/*" element={<FinanceRoute />} />
       </Routes>
       {/* 메뉴가 없는 화면을 넣으면 그 화면에서는 navHidden을 켠다 */}
       <Toaster />
