@@ -42,6 +42,18 @@ const SCREENS: [string, HomeData][] = [
     '첫 방문 · 목표 없음',
     { ...mockNoGoalHome, startGuide: mockFirstHome.startGuide },
   ],
+  [
+    '끝자리까지 있는 금액',
+    {
+      ...mockHome,
+      goal: {
+        goal: 300_000,
+        saved: 187_000,
+        remaining: 113_000,
+        percent: 62.33,
+      },
+    },
+  ],
 ]
 
 const NOTICES = [
