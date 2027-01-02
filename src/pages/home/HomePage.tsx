@@ -1,7 +1,7 @@
 import NavMenu, { type NavTab } from '../../components/nav/NavMenu'
 import SpeechBubble from '../../components/speech-bubble/SpeechBubble'
 import GoalCard from './GoalCard'
-import HomeCounters from './HomeCounters'
+import HomeCounters from '../../components/counters/HomeCounters'
 import type { HomeData } from './homeMock'
 import HomeMoa from './HomeMoa'
 import HomeRoom from './HomeRoom'
