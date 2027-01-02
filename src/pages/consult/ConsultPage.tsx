@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import Button from '../../components/common/Button'
 import NavMenu from '../../components/nav/NavMenu'
@@ -16,12 +16,14 @@ import {
   type Step,
   type Turn,
 } from './chatStorage'
+import { ResumeLine, Thinking } from './ChatStates'
 import Composer from './Composer'
 import ConfirmStep from './ConfirmStep'
 import { DUE_PLAN, findSamePlan, FUNDS, understand } from './consultMock'
 import DecisionFlow from './DecisionFlow'
 import DueSheet from './DueSheet'
 import DuplicateStep from './DuplicateStep'
+import FailedStep from './FailedStep'
 import FirstFundsStep from './FirstFundsStep'
 import FundsStep from './FundsStep'
 import HistoryDrawer from './HistoryDrawer'
@@ -96,11 +98,29 @@ export default function ConsultPage({ first = false }: { first?: boolean }) {
     }
   }, [])
 
-  return <ChatRoom key={room} first={first} />
+  return (
+    <ChatRoom
+      key={room}
+      first={first}
+      onRestart={() =>
+        transition('back', () => {
+          clearChat()
+          setRoom((prev) => prev + 1)
+        })
+      }
+    />
+  )
 }
 
 /** 채팅방 하나에 대화가 쌓이고, 판정이 끝나면 다음 질문이 이어진다 */
-function ChatRoom({ first }: { first: boolean }) {
+function ChatRoom({
+  first,
+  onRestart,
+}: {
+  first: boolean
+  /** 하던 상담을 지우고 새로 물어본다 */
+  onRestart: () => void
+}) {
   const navigate = useNavigate()
   /** 잠깐 나갔다 왔으면 이어갈 대화가 있다 */
   const [saved] = useState(() => openRoom(first))
@@ -120,6 +140,8 @@ function ChatRoom({ first }: { first: boolean }) {
   const [othersOpen, setOthersOpen] = useState(false)
   /** 다른 방법이나 다른 화면에 다녀오면 이미 본 대화가 다시 떠오르지 않게 한다 */
   const [seen, setSeen] = useState(!!saved)
+  /** 돌아와서 아직 아무 대답도 안 했는지. 기다리던 답이 도착한 것은 대답이 아니다 */
+  const [resumed, setResumed] = useState(!!saved)
   /** 스크롤되는 칸 */
   const roomRef = useRef<HTMLElement>(null)
   const chatRef = useRef<HTMLDivElement>(null)
@@ -129,19 +151,29 @@ function ChatRoom({ first }: { first: boolean }) {
   )
   const [leaving, setLeaving] = useState(false)
   /** 적은 내용이 있는데 아직 판정이 안 나온 단계 */
-  const judging = ['confirm', 'duplicate', 'funds', 'loading'].includes(step)
+  const judging = !['ask', 'result'].includes(step)
   /** 지금 질문의 값을 바꾼다 */
   const update = (change: Partial<Round>) =>
     setRounds((prev) => [...prev.slice(0, -1), { ...prev[nth], ...change }])
   const say = (next: Step) => {
     setSeen(false)
+    setResumed(false)
     setTurns([...turns, { round: nth, step: next }])
   }
+  /** 기다리던 말풍선을 다음 단계로 바꾼다 */
+  const swap = useCallback((next: Step) => {
+    setSeen(false)
+    setTurns((prev) => [
+      ...prev.slice(0, -1),
+      { ...prev[prev.length - 1], step: next },
+    ])
+  }, [])
   /** 판정이 끝난 뒤 같은 채팅방에서 새 질문을 한다. 잔액은 이어서 쓴다 */
   const askAgain = (question: string) => {
     setSeen(false)
+    setResumed(false)
     setRounds([...rounds, newRound(question, balance)])
-    setTurns([...turns, { round: nth + 1, step: 'confirm' }])
+    setTurns([...turns, { round: nth + 1, step: 'thinking' }])
   }
   /** 이전 대화 목록. 불러오는 중이면 null */
   const [history, setHistory] = useState<PastChat[] | null>(null)
@@ -160,25 +192,35 @@ function ChatRoom({ first }: { first: boolean }) {
   }, [turns, rounds])
 
   useEffect(() => {
+    if (step !== 'thinking') return
+    // 말을 이해하는 시간을 흉내 낸다. API가 나오면 응답을 기다린다
+    const timer = setTimeout(() => swap('confirm'), 900)
+    return () => clearTimeout(timer)
+  }, [step, swap])
+
+  useEffect(() => {
     // 나갈지 묻는 동안에는 결과를 받지 않는다. 계속하면 다시 계산한다
     if (step !== 'loading' || !ask || leaving) return
     // 계산 중에 화면을 떠나면 늦게 온 결과는 버린다
     let left = false
-    judge(ask, balance, same).then((result) => {
-      if (left) return
-      recordVerdict(result, balance)
-      setSeen(false)
-      setRounds((prev) => [
-        ...prev.slice(0, -1),
-        { ...prev[nth], verdict: result },
-      ])
-      // '계산하고 있어'는 결과로 바뀐다
-      setTurns((prev) => [...prev.slice(0, -1), { round: nth, step: 'result' }])
-    })
+    judge(ask, balance, same).then(
+      (result) => {
+        if (left) return
+        recordVerdict(result, balance)
+        setRounds((prev) => [
+          ...prev.slice(0, -1),
+          { ...prev[nth], verdict: result },
+        ])
+        swap('result')
+      },
+      () => {
+        if (!left) swap('failed')
+      },
+    )
     return () => {
       left = true
     }
-  }, [step, ask, balance, same, nth, leaving])
+  }, [step, ask, balance, same, nth, leaving, swap])
 
   // 새 대화가 나오면 따라 내려간다. 길면 내 대답부터, 판정은 버튼까지 보이게 판정부터 보여준다
   useEffect(() => {
@@ -239,7 +281,7 @@ function ChatRoom({ first }: { first: boolean }) {
           intro={intro}
           onAsk={(question) => {
             update(newRound(question, balance))
-            say('confirm')
+            say('thinking')
           }}
           onOpenHistory={openHistory}
         />
@@ -247,6 +289,8 @@ function ChatRoom({ first }: { first: boolean }) {
     if (!ask) return null
     const samePlan = findSamePlan(ask)
     switch (turn.step) {
+      case 'thinking':
+        return <Thinking />
       case 'confirm':
         return (
           <ConfirmStep
@@ -297,6 +341,23 @@ function ChatRoom({ first }: { first: boolean }) {
         )
       case 'loading':
         return <LoadingStep balance={balance ?? 0} planCount={plans.length} />
+      case 'failed':
+        return (
+          <FailedStep
+            balance={balance ?? 0}
+            planCount={plans.length}
+            // 바로 앞의 잔액과 일정으로 돌아가서 고친다
+            onEdit={() => {
+              setSeen(false)
+              setResumed(false)
+              setTurns(turns.slice(0, -1))
+            }}
+            onRetry={() => {
+              setResumed(false)
+              swap('loading')
+            }}
+          />
+        )
       case 'result':
         return (
           verdict && (
@@ -358,6 +419,10 @@ function ChatRoom({ first }: { first: boolean }) {
         {...header}
         mascot={moa && <img className="consult__moa" src={moa} alt="" />}
       >
+        {/* 긴 대화는 끝부터 보여서 스크롤되는 칸 밖에 둔다. 이어서 답하면 사라진다 */}
+        {resumed && !othersOpen && !pastChat && (
+          <ResumeLine onRestart={onRestart} />
+        )}
         <main ref={roomRef} className="consult__steps">
           <div
             ref={chatRef}
@@ -437,7 +502,8 @@ function ChatRoom({ first }: { first: boolean }) {
             onClose={() => setDueOpen(false)}
             onDone={(message) => {
               setDueOpen(false)
-              navigate('/')
+              // 뒤로 가도 이미 대답한 것을 다시 묻지 않게 한다
+              navigate('/', { replace: true })
               toast.done(message)
             }}
           />

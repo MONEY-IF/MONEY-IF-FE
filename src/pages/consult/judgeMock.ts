@@ -1,6 +1,7 @@
 // 판정 API가 나올 때까지 쓰는 목 계산. 시안 그래프와 같은 규칙으로 하루씩 통장 잔액을 계산한다.
 import { FUNDS, indexOfPlan, TODAY, type Ask, type Plan } from './consultMock'
 import { addDays, daysBetween, monthDay } from './dates'
+import { failOnce } from './failMock'
 import { formatWon, shortWon, wonParts } from './formatWon'
 import { isFirst, nextNo } from './todayMock'
 
@@ -351,6 +352,7 @@ export async function judge(
   same: Plan | null,
 ): Promise<Verdict> {
   await new Promise((resolve) => setTimeout(resolve, 1500))
+  failOnce('judge')
   return {
     ...calculate(ask, balance, same),
     no: String(nextNo()).padStart(4, '0'),

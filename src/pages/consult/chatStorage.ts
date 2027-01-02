@@ -2,7 +2,14 @@ import type { Ask, Plan } from './consultMock'
 import type { Verdict } from './judgeMock'
 
 export type Step =
-  'ask' | 'confirm' | 'duplicate' | 'funds' | 'loading' | 'result'
+  | 'ask'
+  | 'thinking'
+  | 'confirm'
+  | 'duplicate'
+  | 'funds'
+  | 'loading'
+  | 'failed'
+  | 'result'
 
 /** 질문 하나에서 판정까지. 채팅방에는 여러 개가 이어진다 */
 export type Round = {
