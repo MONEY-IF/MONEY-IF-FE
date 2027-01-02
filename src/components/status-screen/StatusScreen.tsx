@@ -64,6 +64,15 @@ const STATUS: Record<StatusKind, Status> = {
   },
 }
 
+// 글꼴은 화면에 나온 글자만 그때그때 받아온다. 인터넷이 끊긴 뒤에는 받을 수 없으니
+// 앱을 열 때 오류 화면의 글자를 미리 받아둔다
+for (const kind of ['offline', 'server', 'failed', 'retrying'] as const) {
+  const { title, detail = '', line, button } = STATUS[kind]
+  document.fonts.load('24px Jua', title + button)
+  document.fonts.load("500 14px 'IBM Plex Sans KR'", detail)
+  document.fonts.load("600 14px 'IBM Plex Sans KR'", line)
+}
+
 const SLEEP: Record<MoaStage, MoaMotion> = {
   baby: 'b-sleep',
   kid: 'k-sleep',
@@ -71,9 +80,9 @@ const SLEEP: Record<MoaStage, MoaMotion> = {
   adult: 'sleep',
 }
 
-const room = (window: string): RoomItem[] => [
+const room = (window: RoomItem): RoomItem[] => [
   ['wall-floor', 0, 0, 390, 844],
-  [window, 22, 250, 132, 156],
+  window,
   ['frame', 208, 308, 56, 74],
   ['shelf', 296, 327, 92, 150],
   ['garland', -67, 420, 162, 40],
@@ -84,8 +93,8 @@ const room = (window: string): RoomItem[] => [
   ['plant', 20, 652, 50, 78],
 ]
 
-const DAY = room('window-sunny')
-const NIGHT = room('window-night')
+const DAY = room(['window-curtain', 22, 253, 132, 156])
+const NIGHT = room(['window-night', 22, 250, 132, 156])
 
 const dots = (
   <i className="status-dots" aria-hidden="true">
