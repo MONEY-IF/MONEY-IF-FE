@@ -53,7 +53,8 @@ function AuthRoom({ moa, stage, line }: AuthRoomProps) {
           <div className="auth-room__moa">
             {line && (
               <div className="auth-room__talk" role="status">
-                <SpeechBubble text={line} />
+                {/* 말이 바뀌면 새로 그려서 다시 떠오르게 한다 */}
+                <SpeechBubble key={line} text={line} />
               </div>
             )}
             <Moa stage={stage} />

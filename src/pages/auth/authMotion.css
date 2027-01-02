@@ -56,6 +56,20 @@
   }
 }
 
+/* 안내 문구와 말풍선이 나타날 때 */
+@keyframes auth-appear {
+  from {
+    opacity: 0;
+    transform: translateY(var(--auth-rise, 6px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth {
+    --auth-rise: 0px;
+  }
+}
+
 @keyframes auth-from-right {
   from {
     transform: translateX(100%);

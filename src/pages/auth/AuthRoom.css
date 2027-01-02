@@ -77,6 +77,10 @@
   transform: translateX(-50%);
 }
 
+.auth-room__talk .speech-bubble {
+  animation: auth-appear 300ms ease-out;
+}
+
 .auth-room__talk .speech-bubble__talk {
   padding: 14px 24px;
   border-radius: 23px;

@@ -103,6 +103,11 @@
   line-height: 14px;
 }
 
+/* 글이 들어올 때만 나타나는 움직임을 준다 */
+.login__error:not(:empty) {
+  animation: auth-appear 220ms ease-out;
+}
+
 .login__error img {
   margin: -2px 0 -2px 4px;
 }
