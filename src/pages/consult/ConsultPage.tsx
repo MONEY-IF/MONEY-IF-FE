@@ -184,6 +184,8 @@ function ChatRoom({
       ? ['funds', 'loading']
       : ['ask', 'funds', 'loading']
     setLaterOpen(false)
+    // 새로고침하거나 돌아와도 다시 묻지 않게 주소에서 ?later를 뺀다
+    navigate('/consult', { replace: true })
     setSeen(false)
     setRounds(keep ? [...rounds, next] : [next])
     setTurns([
@@ -524,7 +526,8 @@ function ChatRoom({
               onRecalc: recalculate,
               onDone: (message) => {
                 setLaterOpen(false)
-                navigate('/')
+                // 뒤로 가도 이미 대답한 것을 다시 묻지 않게 한다
+                navigate('/', { replace: true })
                 toast.done(message)
               },
             }}
