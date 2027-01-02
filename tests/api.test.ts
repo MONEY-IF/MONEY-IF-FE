@@ -29,6 +29,7 @@ globalThis.fetch = async (input, init) => {
   if (path === '/offline') throw new TypeError('Failed to fetch')
   if (path === '/html') return new Response('<html>', { status: 200 })
   if (path === '/empty') return new Response(null, { status: 204 })
+  if (path.startsWith('/401/')) return reply(401, path.slice(5))
   if (path === '/api/auth/login') {
     const { email } = JSON.parse(String(init?.body))
     if (email === 'ok') return reply(200, 'GLOBAL_200', { accessToken: valid })
@@ -143,4 +144,68 @@ test('쓰는 중에 로그인이 풀리면 한 번만 알린다', async () => {
   // 로그인한 적이 없으면 알리지 않는다
   await assert.rejects(api('/a'))
   assert.equal(expired, 1)
+})
+
+// Node 22에는 navigator.locks가 없다
+const noLocks = { skip: !navigator.locks }
+test('다른 탭이 재발급하는 동안에는 기다렸다가 보낸다', noLocks, async () => {
+  let finish = () => {}
+  const otherTab = navigator.locks.request(
+    'reissue',
+    () => new Promise<void>((resolve) => (finish = resolve)),
+  )
+  const mine = reissue()
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  assert.equal(reissues(), 0)
+  finish()
+  await Promise.all([otherTab, mine])
+  assert.equal(reissues(), 1)
+})
+
+test('재발급으로 풀 수 없는 401이면 바로 로그인이 풀렸다고 알린다', async () => {
+  let expired = 0
+  onLoginExpired(() => expired++)
+  for (const code of ['AUTH_401_2', 'AUTH_401_3', 'GLOBAL_401']) {
+    setAccessToken('new')
+    expired = 0
+    await Promise.allSettled([api(`/401/${code}`), api(`/401/${code}`)])
+    assert.equal(expired, 1, code)
+  }
+  assert.equal(reissues(), 0)
+  // 로그인 화면에서 틀린 것은 로그인이 풀린 게 아니다
+  setAccessToken('new')
+  await login('wrong', 'pw')
+  await login('kakao', 'pw')
+  assert.equal(expired, 1)
+})
+
+test('재발급이 늦게 실패해도 그사이 새로 한 로그인은 풀지 않는다', async () => {
+  let expired = 0
+  onLoginExpired(() => expired++)
+  for (const before of [null, 'old']) {
+    setAccessToken(before)
+    canRefresh = false
+    const late = reissue()
+    setAccessToken('new')
+    await assert.rejects(late)
+    assert.equal(expired, 0, `${before}`)
+    calls = []
+    await api('/a')
+    assert.deepEqual(calls, ['/a'])
+  }
+})
+
+test('재발급을 기다리는 동안 로그인하거나 로그아웃했으면 그대로 둔다', async () => {
+  for (const after of ['login', null]) {
+    valid = 'reissued'
+    setAccessToken('old')
+    const waiting = reissue()
+    setAccessToken(after)
+    await waiting
+    valid = 'login'
+    calls = []
+    await api('/a')
+    // 로그인했으면 그 토큰을 쓰고, 로그아웃했으면 토큰 없이 보낸다
+    assert.equal(reissues(), after ? 0 : 1)
+  }
 })
