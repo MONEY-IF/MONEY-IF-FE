@@ -97,7 +97,7 @@ export const FIRST_PLANS: Plan[] = [
     name: '저축 목표',
     when: '매달 15일',
     amount: -300_000,
-    thisMonth: 190_000,
+    thisMonth: 300_000,
   },
 ]
 

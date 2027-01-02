@@ -383,7 +383,7 @@ export default function PlanEditor({
               </div>
             </div>
             <div className="plan-actions">
-              {entry && (
+              {entry && onDelete && (
                 <button
                   type="button"
                   className="plan-delete"
