@@ -109,6 +109,8 @@ export default function PlanEditor({
 
   const set = (change: Partial<PlanDraft>) =>
     setDraft((old) => ({ ...old, ...change }))
+  const turn = (direction: PlanDraft['direction']) =>
+    transition('sheet', () => set({ direction }))
   const open = (next: NonNullable<typeof picking>) =>
     transition('sheet', () => setPicking(next))
 
@@ -171,7 +173,12 @@ export default function PlanEditor({
         ) : picking ? (
           <div className="plan-editor plan-editor--date" key="date">
             <div className="plan-question">
-              <button type="button" aria-label="뒤로" onClick={() => back()}>
+              <button
+                type="button"
+                aria-label="뒤로"
+                autoFocus
+                onClick={() => back()}
+              >
                 <Chevron />
               </button>
               <h3>{isIncome ? '며칠에 들어와?' : '며칠에 쓸 거야?'}</h3>
@@ -236,7 +243,7 @@ export default function PlanEditor({
                   type="button"
                   aria-pressed={!isIncome}
                   disabled={saving}
-                  onClick={() => set({ direction: 'out' })}
+                  onClick={() => turn('out')}
                 >
                   나가는 돈
                 </button>
@@ -244,7 +251,7 @@ export default function PlanEditor({
                   type="button"
                   aria-pressed={isIncome}
                   disabled={saving}
-                  onClick={() => set({ direction: 'in' })}
+                  onClick={() => turn('in')}
                 >
                   들어오는 돈
                 </button>

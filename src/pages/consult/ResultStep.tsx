@@ -10,6 +10,7 @@ import { LEVELS } from './levels'
 import { moaImage } from './moaImages'
 import { SideContext } from './sideContext'
 import Stamp from './Stamp'
+import { transition } from './transition'
 import Won from './Won'
 
 /** 판정에 맞는 모아 얼굴 */
@@ -52,6 +53,15 @@ export default function ResultStep({
   const [graphOpen, setGraphOpen] = useState(false)
   const graphButtonRef = useRef<HTMLButtonElement>(null)
   const gap = available - amount
+  const closeGraph = () => {
+    const close = () => {
+      setGraphOpen(false)
+      graphButtonRef.current?.focus()
+    }
+    // 휴대폰의 시트는 스스로 내려간 다음에 닫는다
+    if (side) transition('close', close)
+    else close()
+  }
 
   return (
     <div className="consult-result" data-level={level}>
@@ -122,7 +132,7 @@ export default function ResultStep({
           type="button"
           className="consult-graphbutton"
           aria-expanded={graphOpen}
-          onClick={() => setGraphOpen(!graphOpen)}
+          onClick={() => (graphOpen ? closeGraph() : setGraphOpen(true))}
         >
           판정 그래프 {graphOpen ? '닫기' : '확인하기'}
         </button>
@@ -145,10 +155,7 @@ export default function ResultStep({
           verdict={verdict}
           past={past}
           face={<Face level={level} />}
-          onClose={() => {
-            setGraphOpen(false)
-            graphButtonRef.current?.focus()
-          }}
+          onClose={closeGraph}
         />
       )}
     </div>

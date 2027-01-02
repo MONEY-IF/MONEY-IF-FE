@@ -87,7 +87,8 @@ function IconStrip({ icons, value, onChange }: IconStripProps) {
         type="button"
         className="plan-strip__arrow"
         aria-label="이전 아이콘"
-        disabled={seen.start < 0.01}
+        // disabled로 막으면 포커스가 빠져서 Esc로 닫을 수 없다
+        aria-disabled={seen.start < 0.01}
         onClick={() => move(-1)}
       >
         <Chevron />
@@ -106,7 +107,7 @@ function IconStrip({ icons, value, onChange }: IconStripProps) {
         type="button"
         className="plan-strip__arrow"
         aria-label="다음 아이콘"
-        disabled={seen.start + seen.size > 0.99}
+        aria-disabled={seen.start + seen.size > 0.99}
         onClick={() => move(1)}
       >
         <Chevron />
@@ -168,7 +169,7 @@ export function AllIcons({ value, onBack, onPick }: AllIconsProps) {
     <div className="plan-editor">
       <div className="plan-icons plan-icons--all">
         <div className="plan-tabs plan-tabs--small">
-          <button type="button" aria-pressed={false} onClick={onBack}>
+          <button type="button" aria-pressed={false} autoFocus onClick={onBack}>
             자주 써요
           </button>
           <button type="button" aria-pressed>

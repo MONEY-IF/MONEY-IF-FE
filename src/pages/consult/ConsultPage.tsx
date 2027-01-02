@@ -1,5 +1,9 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import {
+  useNavigate,
+  useSearchParams,
+  type NavigateOptions,
+} from 'react-router'
 import Button from '../../components/common/Button'
 import NavMenu from '../../components/nav/NavMenu'
 import Screen from '../../components/screen/Screen'
@@ -222,8 +226,10 @@ function ChatRoom({
   const [dueOpen, setDueOpen] = useState(params.has('due'))
   const [laterOpen, setLaterOpen] = useState(params.has('later'))
   const moa = moaImage(intro ? 'header-baby' : 'header')
+  const toHome = (options?: NavigateOptions) =>
+    transition('back', () => navigate('/', options))
   /** 판정이 나오기 전이면 먼저 물어본다 */
-  const goHome = () => (judging ? setLeaving(true) : navigate('/'))
+  const goHome = () => (judging ? setLeaving(true) : toHome())
 
   useEffect(() => {
     if (turns.length > 1) saveChat({ turns, rounds })
@@ -471,8 +477,8 @@ function ChatRoom({
         mascot={moa && <img className="consult__moa" src={moa} alt="" />}
       >
         {/* 긴 대화는 끝부터 보여서 스크롤되는 칸 밖에 둔다. 이어서 답하면 사라진다 */}
-        {resumed && !othersOpen && !pastChat && (
-          <ResumeLine onRestart={onRestart} />
+        {!!saved && !othersOpen && !pastChat && (
+          <ResumeLine hidden={!resumed} onRestart={onRestart} />
         )}
         <main ref={roomRef} className="consult__steps">
           <div
@@ -555,7 +561,7 @@ function ChatRoom({
               clearChat()
             }}
             onClose={() => setDecision(null)}
-            onHome={() => navigate('/')}
+            onHome={toHome}
           />
         )}
         {historyOpen && (
@@ -582,7 +588,7 @@ function ChatRoom({
               onDone: (message) => {
                 setLaterOpen(false)
                 // 뒤로 가도 이미 대답한 것을 다시 묻지 않게 한다
-                navigate('/', { replace: true })
+                toHome({ replace: true })
                 toast.done(message)
               },
             }}
@@ -597,7 +603,7 @@ function ChatRoom({
             onDone={(message) => {
               setDueOpen(false)
               // 뒤로 가도 이미 대답한 것을 다시 묻지 않게 한다
-              navigate('/', { replace: true })
+              toHome({ replace: true })
               toast.done(message)
             }}
           />
@@ -617,10 +623,12 @@ function ChatRoom({
                 <Button
                   variant="secondary"
                   onClick={() =>
-                    close(() => {
-                      clearChat()
-                      navigate('/')
-                    })
+                    close(() =>
+                      transition('back', () => {
+                        clearChat()
+                        navigate('/')
+                      }),
+                    )
                   }
                 >
                   나갈래

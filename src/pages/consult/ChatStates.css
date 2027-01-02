@@ -15,6 +15,28 @@
   border-radius: var(--mif-radius-full);
 }
 
+/* 이어서 답하면 접히면서 사라진다 */
+@media (prefers-reduced-motion: no-preference) {
+  .consult-resume {
+    max-height: 60px;
+    overflow: clip;
+    transition:
+      max-height 240ms ease-out,
+      min-height 240ms ease-out,
+      margin 240ms ease-out,
+      opacity 160ms ease-out,
+      display 240ms allow-discrete;
+  }
+}
+
+.screen__body > .consult-resume[hidden] {
+  display: none;
+  min-height: 0;
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+}
+
 .consult-resume button {
   flex: none;
   min-height: 44px;

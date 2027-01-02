@@ -1589,14 +1589,6 @@ html:has(.consult-sheet[open]) {
   width: 100%;
 }
 
-.consult-form__note {
-  margin: 14px 0 -8px;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--sub);
-  text-align: center;
-}
-
 /* ---------- 3-7 판정 그래프 ---------- */
 .consult-graph {
   padding: 18px 20px 13px;
@@ -2551,6 +2543,12 @@ html:has(.consult-history[open]) {
   box-shadow: var(--shadow);
 }
 
+/* 불러온 목록은 회색 자리 위로 서서히 나타난다 */
+.consult-history__list:not([role]),
+.consult-history__empty {
+  animation: consult-fade-in 240ms ease-out;
+}
+
 .consult-history__list > li {
   position: relative;
 }
@@ -3273,7 +3271,15 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
     margin: 36px max(38px, (100% - 720px) / 2) 0;
   }
 
-  .consult[data-side] .consult-resume + .consult__steps {
+  .consult[data-side] .screen__body > .consult-resume[hidden] {
+    margin-top: 0;
+  }
+
+  .consult[data-side] .consult-resume[hidden] + .consult__steps {
+    transition: padding-top 240ms ease-out;
+  }
+
+  .consult[data-side] .consult-resume:not([hidden]) + .consult__steps {
     /* 이어서 하기 줄만큼 판정서 여백을 줄인다 */
     --tight: 80px;
 
@@ -3569,7 +3575,7 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
   }
 
   .consult[data-side]
-    .consult-resume
+    .consult-resume:not([hidden])
     + .consult__steps
     .consult-turn:not([data-past]):has(.consult-balance) {
     min-height: calc(100dvh - 342px);
@@ -3695,11 +3701,14 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
     );
   }
 
-  .consult-write .plan-strip__arrow:enabled + .plan-strip__icons {
+  .consult-write
+    .plan-strip__arrow[aria-disabled='false']
+    + .plan-strip__icons {
     --left: 20px;
   }
 
-  .consult-write .plan-strip__icons:has(+ .plan-strip__arrow:enabled) {
+  .consult-write
+    .plan-strip__icons:has(+ .plan-strip__arrow[aria-disabled='false']) {
     --right: 20px;
   }
 
