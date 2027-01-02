@@ -3,6 +3,7 @@ import Toaster from './components/toast/Toaster'
 import LoginPage from './pages/auth/LoginPage'
 import WelcomePage from './pages/auth/WelcomePage'
 import ConsultPage from './pages/consult/ConsultPage'
+import FinanceRoute from './pages/finance/FinanceRoute'
 import HomeRoute from './pages/home/HomeRoute'
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
           path="/consult/first"
           element={<ConsultPage key="first" first />}
         />
+        <Route path="/finance/*" element={<FinanceRoute />} />
       </Routes>
       {/* 메뉴가 없는 화면을 넣으면 그 화면에서는 navHidden을 켠다 */}
       <Toaster />
