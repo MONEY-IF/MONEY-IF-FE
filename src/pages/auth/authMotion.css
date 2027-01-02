@@ -1,0 +1,101 @@
+/*
+ * 첫 소개와 로그인 사이의 이동. consult/transition.ts가 html에 data-motion을 붙인 동안만 쓰인다.
+ * 모바일은 화면째로 옆으로 밀리고, PC는 방을 그대로 둔 채 게시판만 드나든다.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @media (max-width: 1023px) {
+    html[data-motion] :is(.auth, .welcome) {
+      view-transition-name: auth-page;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    html[data-motion] .auth .screen {
+      view-transition-name: auth-board;
+    }
+  }
+
+  ::view-transition-group(auth-page) {
+    overflow: clip;
+  }
+
+  ::view-transition-old(auth-page),
+  ::view-transition-new(auth-page) {
+    mix-blend-mode: normal;
+  }
+
+  [data-motion='open']::view-transition-new(auth-page) {
+    animation-name: auth-from-right;
+  }
+
+  [data-motion='open']::view-transition-old(auth-page) {
+    animation-name: auth-to-left;
+  }
+
+  [data-motion='back']::view-transition-new(auth-page) {
+    animation-name: auth-from-left;
+  }
+
+  /* 나가는 화면이 위에서 걷힌다 */
+  [data-motion='back']::view-transition-old(auth-page) {
+    z-index: 1;
+    animation-name: auth-to-right;
+  }
+
+  /* 홈으로 갈 때처럼 짝이 없으면 밀지 않고 서서히 사라진다 */
+  [data-motion]::view-transition-old(auth-page):only-child {
+    animation-name: auth-fade-out;
+  }
+
+  [data-motion='open']::view-transition-new(auth-board) {
+    animation-name: auth-board-in;
+  }
+
+  [data-motion='back']::view-transition-old(auth-board) {
+    animation-name: auth-board-out;
+  }
+}
+
+@keyframes auth-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes auth-to-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes auth-from-left {
+  from {
+    transform: translateX(-30%);
+  }
+}
+
+@keyframes auth-to-left {
+  to {
+    transform: translateX(-30%);
+  }
+}
+
+@keyframes auth-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes auth-board-in {
+  from {
+    opacity: 0;
+    transform: translateX(-80px);
+  }
+}
+
+@keyframes auth-board-out {
+  to {
+    opacity: 0;
+    transform: translateX(-80px);
+  }
+}

@@ -3,6 +3,7 @@ import Screen from '../../components/screen/Screen'
 import { useWide } from '../../hooks/useWide'
 import AuthRoom from './AuthRoom'
 import './AuthScreen.css'
+import './authMotion.css'
 
 // 모아 그림은 저장소에 없다 (src/assets/moa-still/.gitignore). 없으면 자리를 비운다
 const [moa] = Object.values(
