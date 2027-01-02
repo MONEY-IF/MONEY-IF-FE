@@ -7,10 +7,10 @@ let latest: ViewTransition | undefined
 
 /**
  * 화면을 바꿀 때 이전 모습에서 새 모습으로 이어지게 한다. 움직임은 ConsultPage.css의 data-motion에 있다.
- * 지원하지 않는 브라우저에서는 바로 바뀐다.
+ * 지원하지 않는 브라우저에서는 바로 바뀐다. 늦게 바뀌는 화면이면 update가 Promise를 돌려준다.
  * 입력칸을 여는 곳에는 쓰지 않는다. 한 박자 늦게 바뀌어서 아이폰에서 키보드가 안 올라올 수 있다.
  */
-export function transition(motion: Motion, update: () => void) {
+export function transition(motion: Motion, update: () => void | Promise<void>) {
   if (!document.startViewTransition) {
     update()
     return
