@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import Button from '../../components/common/Button'
 import Chip from '../../components/chip/Chip'
 import Dialog from '../../components/dialog/Dialog'
@@ -91,7 +91,8 @@ const display = (value: string) => formatAmountInput(value)
 const valid = (value: string) =>
   /^\d+$/.test(value) &&
   Number.isSafeInteger(Number(value)) &&
-  Number(value) > 0
+  Number(value) > 0 &&
+  Number(value) < 1_000_000_000
 
 export default function SavingsGoalSetup({
   onComplete,
@@ -111,6 +112,7 @@ export default function SavingsGoalSetup({
   const monthlyId = useId()
   const reasonId = useId()
   const goalId = useId()
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const validGoal = valid(monthlyAmount) && (!goalAmount || valid(goalAmount))
   const validSchedule =
     schedule === 'month-end' ||
@@ -142,7 +144,12 @@ export default function SavingsGoalSetup({
     <div className="goal-setup">
       <div className="goal-setup__backdrop">{backdrop}</div>
       <main className="goal-setup__sheet" aria-labelledby="goal-sheet-title">
-        <h1 id="goal-sheet-title" className="goal-setup__sign">
+        <h1
+          ref={titleRef}
+          id="goal-sheet-title"
+          className="goal-setup__sign"
+          tabIndex={-1}
+        >
           {step === 'goal' ? '월 저축 목표' : '저축하는 날'}
         </h1>
         {step === 'goal' ? (
@@ -161,7 +168,9 @@ export default function SavingsGoalSetup({
                     inputMode="numeric"
                     value={display(monthlyAmount)}
                     onChange={(event) =>
-                      setMonthlyAmount(amountDigits(event.currentTarget.value))
+                      setMonthlyAmount(
+                        amountDigits(event.currentTarget.value).slice(0, 10),
+                      )
                     }
                     placeholder="금액 입력하기"
                   />
@@ -198,6 +207,7 @@ export default function SavingsGoalSetup({
               </label>
               <input
                 id={reasonId}
+                maxLength={50}
                 value={goalName}
                 onChange={(event) => setGoalName(event.currentTarget.value)}
                 placeholder="모으는 이유 (선택)"
@@ -210,7 +220,9 @@ export default function SavingsGoalSetup({
                 inputMode="numeric"
                 value={display(goalAmount)}
                 onChange={(event) =>
-                  setGoalAmount(amountDigits(event.currentTarget.value))
+                  setGoalAmount(
+                    amountDigits(event.currentTarget.value).slice(0, 10),
+                  )
                 }
                 placeholder="모을 금액"
               />
@@ -218,14 +230,20 @@ export default function SavingsGoalSetup({
             {((monthlyAmount && !valid(monthlyAmount)) ||
               (goalAmount && !valid(goalAmount))) && (
               <p className="goal-setup__error" role="alert">
-                1원 이상의 금액을 입력해 줘
+                {Number(monthlyAmount) >= 1_000_000_000 ||
+                Number(goalAmount) >= 1_000_000_000
+                  ? '10억 원보다 적게 입력해 줘'
+                  : '1원 이상의 금액을 입력해 줘'}
               </p>
             )}
             <Button
               fullWidth
               className="goal-primary"
               disabled={!validGoal}
-              onClick={() => setStep('schedule')}
+              onClick={() => {
+                setStep('schedule')
+                requestAnimationFrame(() => titleRef.current?.focus())
+              }}
             >
               다음
             </Button>
@@ -329,7 +347,10 @@ export default function SavingsGoalSetup({
             <button
               type="button"
               className="goal-setup__skip"
-              onClick={() => setStep('goal')}
+              onClick={() => {
+                setStep('goal')
+                requestAnimationFrame(() => titleRef.current?.focus())
+              }}
             >
               이전
             </button>

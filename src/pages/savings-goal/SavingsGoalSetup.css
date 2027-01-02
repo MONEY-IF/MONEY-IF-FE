@@ -48,7 +48,7 @@
   border: 2px solid var(--mif-border-paper);
   border-radius: 13px;
   background: var(--mif-bg-paper);
-  font: 700 28px/1 var(--mif-font-body);
+  font: 700 20px/1 var(--mif-font-body);
 }
 .goal-setup__amount-input {
   display: grid;
