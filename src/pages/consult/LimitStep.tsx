@@ -1,3 +1,4 @@
+import { useContext } from 'react'
 import bag from '../../assets/consult/bag.svg'
 import headphone from '../../assets/consult/headphone.svg'
 import shoe from '../../assets/consult/shoe.svg'
@@ -6,6 +7,7 @@ import Composer from './Composer'
 import { RESULTS } from './decisionMock'
 import { formatWon } from './formatWon'
 import HistoryButton from './HistoryButton'
+import { SideContext } from './sideContext'
 import { today } from './todayMock'
 
 /** 시안에 그림이 있는 물건만. 나머지는 그림 자리를 비워 둔다 */
@@ -22,6 +24,7 @@ export default function LimitStep({
   /** [이전 대화]를 눌렀을 때 */
   onOpenHistory: () => void
 }) {
+  const side = useContext(SideContext)
   return (
     <>
       <Bubble>오늘은 세 번 다 봤어</Bubble>
@@ -42,8 +45,12 @@ export default function LimitStep({
         </ul>
       </section>
 
-      <HistoryButton onClick={onOpenHistory} />
-      <Composer locked />
+      {!side && (
+        <>
+          <HistoryButton onClick={onOpenHistory} />
+          <Composer locked />
+        </>
+      )}
     </>
   )
 }

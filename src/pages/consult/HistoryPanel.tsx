@@ -4,7 +4,7 @@ import consult from '../../assets/nav/consult.svg'
 import Button from '../../components/common/Button'
 import HistoryList from './HistoryList'
 import type { PastChat } from './historyMock'
-import { moaImage } from './moaImages'
+import { SideSay } from './SidePart'
 import { MAX_A_DAY, today } from './todayMock'
 
 /** 오늘 더 물어볼 수 있는 횟수마다 쓰는 말 */
@@ -33,7 +33,6 @@ export default function HistoryPanel({
   onBack,
 }: HistoryPanelProps) {
   const left = Math.max(0, MAX_A_DAY - today.length)
-  const face = moaImage('profile')
 
   return (
     <aside className="consult-side" aria-labelledby="consult-side-title">
@@ -90,14 +89,11 @@ export default function HistoryPanel({
         )}
 
         {current === undefined && chats?.length === 0 && (
-          <div className="consult-side__say">
-            <span>{face && <img src={face} alt="" />}</span>
-            <p>
-              사라, 마라 하지 않아
-              <br />
-              계산만 보여 줄게
-            </p>
-          </div>
+          <SideSay>
+            사라, 마라 하지 않아
+            <br />
+            계산만 보여 줄게
+          </SideSay>
         )}
       </div>
     </aside>

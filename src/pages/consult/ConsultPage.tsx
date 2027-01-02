@@ -40,6 +40,7 @@ import OthersStep from './OthersStep'
 import PastChatView from './PastChatView'
 import Popup from './Popup'
 import ResultStep from './ResultStep'
+import { SideContext } from './sideContext'
 import {
   isFirst,
   isFirstDone,
@@ -172,7 +173,11 @@ function ChatRoom({
       { ...prev[prev.length - 1], step: next },
     ])
   }, [])
-  /** 판정이 끝난 뒤 같은 채팅방에서 새 질문을 한다. 잔액은 이어서 쓴다 */
+  const askFirst = (question: string) => {
+    update(newRound(question, rounds[nth].balance))
+    say('thinking')
+  }
+  /** 같은 채팅방에서 새 질문을 한다. 잔액은 이어서 쓴다 */
   const askAgain = (question: string) => {
     setSeen(false)
     setResumed(false)
@@ -197,8 +202,10 @@ function ChatRoom({
       ...steps.map((step) => ({ round, step })),
     ])
   }
-  /** PC에서는 이전 대화가 옆 칸에 늘 보인다. 첫 판정 PC는 아직 한 칸이다 */
+  /** PC에서는 채팅방 오른쪽에 옆 칸이 있다. 첫 판정 PC는 아직 한 칸이다 */
   const side = useWide() && !intro
+  /** 지금 단계의 카드와 버튼이 들어가는 옆 칸 자리. 비어 있으면 이전 대화가 보인다 */
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
   /** 이전 대화 목록. 불러오는 중이면 null */
   const [history, setHistory] = useState<PastChat[] | null>(null)
   const [historyOpen, setHistoryOpen] = useState(false)
@@ -285,7 +292,9 @@ function ChatRoom({
   }, [othersOpen, pastChat, seen])
 
   /** 단계마다 내가 한 대답. 다음 단계로 넘어가면 말풍선으로 남는다 */
-  function reply(turn: Turn) {
+  function reply(turn: Turn, next: Turn) {
+    // 답하는 대신 새로 물어봤을 때. 판정을 본 뒤이거나 PC에서 입력창에 적었을 때다
+    if (next.round !== turn.round) return rounds[next.round].question
     switch (turn.step) {
       case 'ask':
         return rounds[turn.round].question
@@ -295,8 +304,6 @@ function ChatRoom({
         return rounds[turn.round].same ? '같아' : '달라'
       case 'funds':
         return '판정해 줘'
-      case 'result':
-        return rounds[turn.round + 1].question
     }
   }
 
@@ -306,14 +313,7 @@ function ChatRoom({
     if (limited) return <LimitStep onOpenHistory={openHistory} />
     if (turn.step === 'ask')
       return (
-        <AskStep
-          intro={intro}
-          onAsk={(question) => {
-            update(newRound(question, balance))
-            say('thinking')
-          }}
-          onOpenHistory={openHistory}
-        />
+        <AskStep intro={intro} onAsk={askFirst} onOpenHistory={openHistory} />
       )
     if (!ask) return null
     const samePlan = findSamePlan(ask)
@@ -325,6 +325,8 @@ function ChatRoom({
           <ConfirmStep
             ask={ask}
             asksAmount={asksAmount}
+            balance={balance ?? 0}
+            keep={keep}
             onChange={(changed) => update({ ask: changed })}
             onConfirm={() => say(samePlan ? 'duplicate' : 'funds')}
           />
@@ -335,6 +337,8 @@ function ChatRoom({
             <DuplicateStep
               ask={ask}
               plan={samePlan}
+              balance={balance ?? 0}
+              keep={keep}
               onAnswer={(answer) => {
                 update({ same: answer ? samePlan : null })
                 say('funds')
@@ -369,12 +373,13 @@ function ChatRoom({
           />
         )
       case 'loading':
-        return <LoadingStep balance={balance ?? 0} planCount={plans.length} />
+        return <LoadingStep balance={balance ?? 0} keep={keep} plans={plans} />
       case 'failed':
         return (
           <FailedStep
             balance={balance ?? 0}
-            planCount={plans.length}
+            keep={keep}
+            plans={plans}
             // 바로 앞의 잔액과 일정으로 돌아가서 고친다
             onEdit={() => {
               setSeen(false)
@@ -398,6 +403,7 @@ function ChatRoom({
               />
               {!past &&
                 !intro &&
+                !side &&
                 (isUsedUp() ? (
                   <Composer locked />
                 ) : (
@@ -477,9 +483,15 @@ function ChatRoom({
                     tabIndex={-1}
                     data-enter={(!past && !seen) || undefined}
                   >
-                    {renderTurn(turn, past)}
+                    <SideContext
+                      value={
+                        side ? { slot: past || pastChat ? null : slot } : null
+                      }
+                    >
+                      {renderTurn(turn, past)}
+                    </SideContext>
                   </fieldset>
-                  {past && <Bubble mine>{reply(turn)}</Bubble>}
+                  {past && <Bubble mine>{reply(turn, turns[i + 1])}</Bubble>}
                 </Fragment>
               )
             })}
@@ -498,6 +510,21 @@ function ChatRoom({
             />
           )}
         </main>
+        {side && !othersOpen && !pastChat && (
+          <Composer
+            {...(limited || (step === 'result' && isUsedUp())
+              ? { locked: true }
+              : step === 'thinking'
+                ? { locked: 'waiting' }
+                : {
+                    placeholder:
+                      step === 'result'
+                        ? '다른 것도 물어봐도 돼'
+                        : '뭔지, 얼마인지 적어 줘',
+                    onSend: step === 'ask' ? askFirst : askAgain,
+                  })}
+          />
+        )}
         {decision && ask && (
           <DecisionFlow
             ask={ask}
@@ -598,17 +625,20 @@ function ChatRoom({
         )}
       </Screen>
       {side && (
-        <HistoryPanel
-          chats={history}
-          current={pastChat?.id}
-          onPick={(chat) =>
-            transition('open', () => {
-              setSeen(true)
-              setPastChat(chat)
-            })
-          }
-          onBack={closePast}
-        />
+        <>
+          <div ref={setSlot} className="consult-slot" />
+          <HistoryPanel
+            chats={history}
+            current={pastChat?.id}
+            onPick={(chat) =>
+              transition('open', () => {
+                setSeen(true)
+                setPastChat(chat)
+              })
+            }
+            onBack={closePast}
+          />
+        </>
       )}
       {/* 첫 판정을 하는 동안에는 메뉴를 숨긴다 */}
       {!intro && (

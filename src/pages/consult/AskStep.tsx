@@ -1,3 +1,4 @@
+import { useContext } from 'react'
 import bag from '../../assets/consult/bag.svg'
 import headphone from '../../assets/consult/headphone.svg'
 import shoe from '../../assets/consult/shoe.svg'
@@ -5,6 +6,7 @@ import Bubble from './Bubble'
 import Chevron from './Chevron'
 import Composer from './Composer'
 import HistoryButton from './HistoryButton'
+import { SideContext } from './sideContext'
 
 const EXAMPLES = [
   { icon: headphone, text: '오늘 30만 원짜리 헤드폰 사도 돼?' },
@@ -28,6 +30,7 @@ type AskStepProps = {
 
 /** 3-1 물어보기 */
 export default function AskStep({ intro, onAsk, onOpenHistory }: AskStepProps) {
+  const side = useContext(SideContext)
   return (
     <>
       {intro && (
@@ -60,9 +63,11 @@ export default function AskStep({ intro, onAsk, onOpenHistory }: AskStepProps) {
         </ul>
       </section>
 
-      {/* 첫 판정에는 이전 대화가 없다 */}
-      {!intro && <HistoryButton onClick={onOpenHistory} />}
-      <Composer placeholder="뭔지, 얼마인지 적어 줘" onSend={onAsk} />
+      {/* 첫 판정에는 이전 대화가 없다. PC는 이전 대화가 옆 칸에, 입력창이 채팅방 아래에 늘 있다 */}
+      {!intro && !side && <HistoryButton onClick={onOpenHistory} />}
+      {!side && (
+        <Composer placeholder="뭔지, 얼마인지 적어 줘" onSend={onAsk} />
+      )}
     </>
   )
 }

@@ -19,7 +19,7 @@ export function Thinking() {
     <div role="status" className="consult-thinking">
       <Bubble>
         생각하고 있어
-        <span aria-hidden="true">
+        <span className="consult-dots" aria-hidden="true">
           <i />
           <i />
           <i />
