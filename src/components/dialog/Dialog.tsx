@@ -37,12 +37,22 @@ export default function Dialog({
     if (!dialog.open) return
     programmaticCloses.current += 1
     dialog.close()
+    if (!document.querySelector('.common-dialog[open]'))
+      document.documentElement.removeAttribute('data-dialog-scrollbar')
   }
 
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      if (!document.querySelector('.common-dialog[open]')) {
+        document.documentElement.toggleAttribute(
+          'data-dialog-scrollbar',
+          window.innerWidth > document.documentElement.clientWidth,
+        )
+      }
+      dialog.showModal()
+    }
     if (!open && dialog.open) closeDialog(dialog)
     return () => {
       closeDialog(dialog)

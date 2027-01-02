@@ -1,4 +1,4 @@
-html {
+html[data-dialog-scrollbar]:has(.common-dialog[open]) {
   scrollbar-gutter: stable;
 }
 
