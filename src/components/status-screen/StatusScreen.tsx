@@ -100,7 +100,7 @@ const room = (window: RoomItem): RoomItem[] => [
 ]
 
 const DAY = room(['window-curtain', 22, 253, 132, 156])
-const NIGHT = room(['window-night', 22, 250, 132, 156])
+const NIGHT = room(['window-night', 22, 253, 132, 156])
 
 const dots = (
   <i className="status-dots" aria-hidden="true">
