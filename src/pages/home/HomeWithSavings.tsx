@@ -40,6 +40,7 @@ export default function HomeWithSavings({
   checkDuplicate,
 }: Props) {
   const [draft, setDraft] = useState<RecordInput | null>(null)
+  const [pendingGuideReward, setPendingGuideReward] = useState(0)
   const [completed, setCompleted] = useState<{
     id: string
     result: SavingsResult
@@ -59,7 +60,12 @@ export default function HomeWithSavings({
       {draft && data.goal && (
         <SavingsRecordDialog
           open
-          onClose={() => setDraft(null)}
+          onClose={() => {
+            setDraft(null)
+            if (pendingGuideReward > 0)
+              toast.reward(pendingGuideReward, '시작 가이드 완료')
+            setPendingGuideReward(0)
+          }}
           initialAmount={draft.amount}
           initialDate={draft.date}
           periodStartDate={periodStartDate}
@@ -72,7 +78,12 @@ export default function HomeWithSavings({
           onSave={async (input) => {
             const saved = await saveRecord(input)
             setDraft(null)
-            setCompleted({ ...saved, input })
+            setCompleted({
+              ...saved,
+              guideRewardAcorn: saved.guideRewardAcorn + pendingGuideReward,
+              input,
+            })
+            setPendingGuideReward(0)
           }}
         />
       )}
@@ -92,8 +103,7 @@ export default function HomeWithSavings({
           onUndo={async () => {
             if (!completed) return
             await undoRecord(completed.id)
-            if (completed.guideRewardAcorn > 0)
-              toast.reward(completed.guideRewardAcorn, '시작 가이드 완료')
+            setPendingGuideReward(completed.guideRewardAcorn)
             setDraft(completed.input)
             setCompleted(null)
           }}
