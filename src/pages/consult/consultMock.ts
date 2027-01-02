@@ -90,7 +90,7 @@ export const FIRST_PLANS: Plan[] = [
   {
     kind: 'saving',
     name: '저축 목표',
-    when: '15일 · 이번 달은 19만',
+    when: '매달 15일',
     amount: -300_000,
     thisMonth: 190_000,
   },
@@ -105,6 +105,13 @@ export function withPlan(plans: Plan[], plan: Plan, at?: number): Plan[] {
     (a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind),
   )
 }
+
+/** 적어 둔 일정 중 plan과 같은 것의 자리. 이름과 날짜가 같아도 금액이 다르면 다른 일정이다 */
+export const indexOfPlan = (plan: Plan | null) =>
+  FUNDS.plans.findIndex(
+    (p) =>
+      p.name === plan?.name && p.date === plan.date && p.amount === plan.amount,
+  )
 
 /** 예정지출(날짜가 정해진 지출) 중 금액이 같은 것. 무엇을 같은 소비로 볼지는 서버가 정한다 */
 export function findSamePlan(ask: Ask): Plan | undefined {

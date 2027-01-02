@@ -20,7 +20,7 @@ export type Round = {
   keep: number
   /** 계산에 쓰는 일정 */
   plans: Plan[]
-  /** 같은 소비라고 답한 적어둔 일정 */
+  /** 같은 소비라고 답한 적어 둔 일정 */
   same: Plan | null
   verdict: Verdict | null
 }
@@ -32,7 +32,7 @@ type Chat = { turns: Turn[]; rounds: Round[] }
 type SavedChat = Chat & { at: number }
 
 /** 저장하는 모양이 바뀌면 숫자를 올린다. 예전 모양은 불러오지 않는다 */
-const KEY = 'consult-chat-v4'
+const KEY = 'consult-chat-v5'
 const KEEP_MS = 30 * 60 * 1000
 
 function read(): SavedChat | null {

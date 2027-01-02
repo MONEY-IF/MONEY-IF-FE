@@ -5,6 +5,7 @@ import Bubble from './Bubble'
 import Chevron from './Chevron'
 import { formatWon, wonParts } from './formatWon'
 import GraphSheet from './GraphSheet'
+import EffectValue from './EffectValue'
 import type { Verdict } from './judgeMock'
 import { moaImage } from './moaImages'
 import Stamp from './Stamp'
@@ -13,7 +14,7 @@ const LEVELS = {
   safe: { name: '안전', line: '저축 그대로 지키면서 살 수 있어!' },
   savings: { name: '저축 침범', line: '지금 사면 저축이 줄어!' },
   line: { name: '마지노선 침범', line: '저축을 멈춰도 네가 정한 선을 넘어' },
-  short: { name: '잔고 부족', line: '저축을 멈춰도 돈이 모자라' },
+  short: { name: '잔액 부족', line: '저축을 멈춰도 돈이 모자라' },
 }
 
 function Won({ won }: { won: number }) {
@@ -74,9 +75,10 @@ export default function ResultStep({
         <div className="consult-receipt__paper">
           <header>
             <h2 className="consult-card__title">소비 판정서</h2>
-            <span>
-              {verdict.date.replaceAll('-', '.')} · No.{verdict.no}
-            </span>
+            <p>
+              <span>{verdict.date.replaceAll('-', '.')}</span>
+              <span>No.{verdict.no}</span>
+            </p>
           </header>
           <dl className="consult-dash">
             <div>
@@ -93,7 +95,7 @@ export default function ResultStep({
             {verdict.effects.map((effect) => (
               <div key={effect.label}>
                 <dt>{effect.label}</dt>
-                <dd>{effect.value}</dd>
+                <EffectValue {...effect} />
               </div>
             ))}
           </dl>
