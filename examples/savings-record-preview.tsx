@@ -13,6 +13,8 @@ function Preview() {
   const [paid, setPaid] = useState([25, 50])
   const [failSave, setFailSave] = useState(false)
   const [failUndo, setFailUndo] = useState(false)
+  const [guideReady, setGuideReady] = useState(false)
+  const [guidePaid, setGuidePaid] = useState(false)
   const [records, setRecords] = useState<{ amount: string; date: string }[]>([])
   const goal = 300000
   const reached = (total: number) =>
@@ -22,6 +24,14 @@ function Preview() {
   return (
     <>
       <div className="savings-preview-controls">
+        <label>
+          <input
+            type="checkbox"
+            checked={guideReady}
+            onChange={(event) => setGuideReady(event.target.checked)}
+          />{' '}
+          시작 가이드 완료 보상 테스트
+        </label>
         <label>
           <input
             type="checkbox"
@@ -82,8 +92,11 @@ function Preview() {
           setLast(value)
           setRecords([...records, { amount, date }])
           setSaved(saved + value)
+          const guideRewardAcorn = guideReady && !guidePaid ? 20 : 0
+          if (guideRewardAcorn) setGuidePaid(true)
           return {
             id: 'preview',
+            guideRewardAcorn,
             result: {
               savedAmount: saved + value,
               goalAmount: goal,
