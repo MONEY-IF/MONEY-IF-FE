@@ -41,7 +41,6 @@ const BOXES = {
   d_footL: [257, 1085, 201, 106],
   d_footR: [501, 1089, 192, 99],
   d_cape: [162, 827, 935, 346],
-  mess: [73, 162, 779, 291], // 꼬질: 삐친 털
   leaf: [523, 247, 191, 97], // 꼬질: 머리에 붙은 나뭇잎
 } as const satisfies Record<string, Box>
 

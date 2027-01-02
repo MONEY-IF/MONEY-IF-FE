@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import Bubble from './Bubble'
 import { monthDay } from './dates'
 import { formatWon } from './formatWon'
-import type { UsedValue, Verdict } from './judgeMock'
+import { withParticle, type UsedValue, type Verdict } from './judgeMock'
 
 const total = (values: UsedValue[]) =>
   formatWon(values.reduce((sum, value) => sum + (value.amount ?? 0), 0))
@@ -50,7 +50,7 @@ type ValuesViewProps = {
   face: ReactNode
 }
 
-/** 3-7 계산에 쓴 값. 가장 위험한 날까지 들어오고 나가는 돈을 보여준다 */
+/** 3-7 계산 내역. 가장 위험한 날까지 들어오고 나가는 돈을 보여준다 */
 export default function ValuesView({ verdict, face }: ValuesViewProps) {
   const { level, moneyIn, moneyOut, nextIncome } = verdict
   const [title, detail] = conclude(verdict)
@@ -69,9 +69,10 @@ export default function ValuesView({ verdict, face }: ValuesViewProps) {
           <strong>{title}</strong>
           <p>{detail}</p>
         </div>
-        {(level === 'line' || level === 'short') && (
+        {nextIncome && (level === 'line' || level === 'short') && (
           <Bubble>
-            {nextIncome.label}는 {Number(nextIncome.date.slice(8))}일에 들어와
+            {withParticle(nextIncome.label, ['은', '는'])}{' '}
+            {Number(nextIncome.date.slice(8))}일에 들어와
           </Bubble>
         )}
       </div>

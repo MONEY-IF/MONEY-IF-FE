@@ -2,14 +2,16 @@ import { useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import acorn from '../../assets/consult/acorn.svg'
 import Button from '../../components/common/Button'
-import AmountInput from './AmountInput'
+import AmountCard from './AmountCard'
 import Calendar from './Calendar'
 import Chevron from './Chevron'
-import { TODAY, type Ask } from './consultMock'
+import Confetti from './Confetti'
+import { TODAY, type Ask, type Plan } from './consultMock'
 import { addDays, daysBetween, monthDay } from './dates'
 import { saveDecision, type Decision } from './decisionMock'
 import { formatWon } from './formatWon'
 import { LAST_DATE, outcomeOn, safePayday, type Outcome } from './judgeMock'
+import PlanCard from './PlanCard'
 import Popup from './Popup'
 import Sheet from './Sheet'
 import { transition } from './transition'
@@ -19,12 +21,14 @@ type View = 'choose' | 'amount' | 'plan' | 'planDate' | 'later' | 'laterDate'
 type DecisionFlowProps = {
   ask: Ask
   balance: number
-  /** 적어둔 일정과 같은 소비인지 */
-  same: boolean
+  /** 첫 판정인지 */
+  intro: boolean
+  /** 같은 소비라고 답한 적어 둔 일정 */
+  same: Plan | null
   /** 다른 방법에서 고른 금액과 날짜. 있으면 '어떻게 할래?'를 건너뛴다 */
   pick?: { amount: number; date: string }
   /** 결정이 저장된 순간 */
-  onSaved: () => void
+  onSaved: (decision: Decision) => void
   onClose: () => void
   onHome: () => void
 }
@@ -53,6 +57,7 @@ function outcomeSentence({ level, savingCut }: Outcome) {
 export default function DecisionFlow({
   ask,
   balance,
+  intro,
   same,
   pick,
   onSaved,
@@ -103,14 +108,16 @@ export default function DecisionFlow({
     // 버튼을 바로 비활성화해서 빠르게 두 번 눌러도 한 번만 저장한다
     flushSync(() => setSaving(true))
     const acorns = await saveDecision(decision)
-    onSaved()
+    onSaved(decision)
     setDone({ decision, acorns })
   }
 
   if (sheetGone && !done) return null
   if (sheetGone && done) {
     const { decision, acorns } = done
-    let detail = '저축을 지키기로 했어'
+    let detail = intro
+      ? `통장에 ${formatWon(balance)} 그대로 있어`
+      : '저축을 지키기로 했어'
     let kept = decision.kind === 'skip' ? now.savingCut : 0
     if (decision.kind === 'buy')
       detail = decision.deduct
@@ -127,7 +134,12 @@ export default function DecisionFlow({
 
     return (
       <Popup
-        icon={<img src={acorn} alt="" data-empty={acorns === 0 || undefined} />}
+        icon={
+          <>
+            <img src={acorn} alt="" data-empty={acorns === 0 || undefined} />
+            {acorns > 0 && <Confetti />}
+          </>
+        }
         title={acorns > 0 ? `도토리 ${acorns}개를 받았어!` : '결정을 적어 뒀어'}
         detail={acorns > 0 ? detail : '오늘 판정 도토리는 다 받았어'}
         actions={(close) => (
@@ -148,8 +160,10 @@ export default function DecisionFlow({
     {
       name: '살래',
       detail: {
-        safe: '저축을 지키면서 살 수 있어',
-        savings: `${Number(TODAY.slice(5, 7))}월 저축이 ${formatWon(now.savingCut)} 줄어`,
+        safe: intro
+          ? '저축은 그대로 지킬 수 있어'
+          : '저축을 지키면서 살 수 있어',
+        savings: `이번 달 저축이 ${formatWon(now.savingCut)} 줄어`,
         line: '저축을 멈춰도 마지노선을 넘어',
         short: '저축을 멈춰도 돈이 모자라',
       }[now.level],
@@ -165,7 +179,9 @@ export default function DecisionFlow({
       detail:
         now.savingCut > 0
           ? `저축 ${formatWon(now.savingCut)}을 지켜`
-          : '저축을 그대로 지켜',
+          : intro
+            ? `${formatWon(ask.amount ?? 0)}을 그대로 남겨`
+            : '저축을 그대로 지켜',
       onClick: () => save({ kind: 'skip' }),
     },
   ]
@@ -260,40 +276,13 @@ export default function DecisionFlow({
         title: '얼마에 살 거야?',
         subtitle: '금액이 달라졌으면 고쳐 줘',
         body: (
-          <>
-            <div className="consult-frame">
-              <div>
-                {editing ? (
-                  <AmountInput
-                    label="살 금액"
-                    placeholder="0"
-                    autoFocus
-                    value={amount}
-                    onChange={setAmount}
-                  />
-                ) : (
-                  <strong>{(amount ?? 0).toLocaleString('ko-KR')}원</strong>
-                )}
-                <button
-                  type="button"
-                  disabled={editing && !amount}
-                  onClick={() => setEditing(!editing)}
-                >
-                  {editing ? '다 고쳤어' : '고치기'} <Chevron />
-                </button>
-              </div>
-            </div>
-            <div className="consult-ask" aria-live="polite">
-              <strong>
-                {tooMuch
-                  ? '통장 잔액보다 큰 금액이야'
-                  : `통장 잔액에서 ${formatWon(amount ?? 0)} 뺄까?`}
-              </strong>
-              {tooMuch
-                ? `통장에는 ${formatWon(balance)}이 있어`
-                : `${formatWon(balance)}에서 ${formatWon(balance - (amount ?? 0))}이 돼`}
-            </div>
-          </>
+          <AmountCard
+            amount={amount}
+            balance={balance}
+            editing={editing}
+            onChange={setAmount}
+            onEdit={setEditing}
+          />
         ),
         footer: () => (
           <>
@@ -337,39 +326,15 @@ export default function DecisionFlow({
         onBack: () => show('amount'),
         body: (
           <>
-            <div className="consult-card consult-plan">
-              <div>
-                <span>{ask.item}</span>
-                {editing ? (
-                  <AmountInput
-                    label="살 금액"
-                    placeholder="0"
-                    autoFocus
-                    value={amount}
-                    onChange={setAmount}
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    aria-label={`금액 ${formatWon(amount ?? 0)} 고치기`}
-                    onClick={() => setEditing(true)}
-                  >
-                    {formatWon(amount ?? 0)} <Chevron />
-                  </button>
-                )}
-              </div>
-              <div className="consult-dash">
-                <span>살 날</span>
-                <button
-                  type="button"
-                  aria-label={`살 날 ${monthDay(planDate)} 고치기`}
-                  disabled={!amount}
-                  onClick={() => show('planDate')}
-                >
-                  {monthDay(planDate)} <Chevron />
-                </button>
-              </div>
-            </div>
+            <PlanCard
+              item={ask.item}
+              amount={amount}
+              date={planDate}
+              editing={editing}
+              onChange={setAmount}
+              onEdit={() => setEditing(true)}
+              onPickDate={() => show('planDate')}
+            />
             <div className="consult-ask">
               <strong>예정지출에 넣을까?</strong>
               통장 잔액 {formatWon(balance)}은 그대로야

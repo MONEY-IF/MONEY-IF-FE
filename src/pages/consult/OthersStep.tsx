@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Button from '../../components/common/Button'
 import Bubble from './Bubble'
+import EffectValue from './EffectValue'
 import { formatWon } from './formatWon'
 import type { Other, Verdict } from './judgeMock'
 import { transition } from './transition'
@@ -55,7 +56,7 @@ export default function OthersStep({
             {other.effects.map((effect) => (
               <div key={effect.label}>
                 <dt>{effect.label}</dt>
-                <dd>{effect.value}</dd>
+                <EffectValue {...effect} />
               </div>
             ))}
           </dl>

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Button from '../../components/common/Button'
 import BackButton from '../../components/screen/BackButton'
+import { dragSheet } from './dragSheet'
 
 type SheetProps = {
   /** 왼쪽 위 이름표 */
   tag: string
-  title: string
+  /** 없으면 이름표만 보인다 */
+  title?: string
   subtitle?: string
   /** 있으면 제목 앞에 뒤로 버튼을 둔다 */
   onBack?: () => void
@@ -54,7 +56,7 @@ export default function Sheet({
     <dialog
       ref={ref}
       className="consult-sheet"
-      aria-label={title}
+      aria-label={title ?? tag}
       data-closing={closing || undefined}
       onClose={onClose}
       onCancel={(e) => {
@@ -67,6 +69,9 @@ export default function Sheet({
         if (closing && e.target === ref.current && !e.pseudoElement)
           ref.current.close()
       }}
+      onPointerDown={(e) =>
+        dragSheet(e, '.consult-sheet__tag, .consult-sheet header', close)
+      }
       // 안쪽은 전부 자식이 덮고 있어서, dialog 자신이 눌리면 바깥을 누른 것이다
       onClick={(e) => e.target === e.currentTarget && close()}
     >
@@ -75,9 +80,11 @@ export default function Sheet({
         <header>
           {onBack && <BackButton onClick={onBack} />}
           <div>
-            <h2 ref={titleRef} tabIndex={-1}>
-              {title}
-            </h2>
+            {title && (
+              <h2 ref={titleRef} tabIndex={-1}>
+                {title}
+              </h2>
+            )}
             {subtitle && <p>{subtitle}</p>}
           </div>
           {!hideClose && (

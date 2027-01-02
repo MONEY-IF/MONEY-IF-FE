@@ -1,26 +1,36 @@
 import { useState } from 'react'
 
-type ComposerProps = {
-  placeholder: string
-  onSend: (text: string) => void
-}
+type ComposerProps =
+  | {
+      placeholder: string
+      onSend: (text: string) => void
+      locked?: false
+    }
+  /** 하루 3번을 다 써서 더 물어볼 수 없다 */
+  | { locked: true; placeholder?: undefined; onSend?: undefined }
 
 /** 채팅 입력창 */
-export default function Composer({ placeholder, onSend }: ComposerProps) {
+export default function Composer({
+  placeholder = '밤 12시가 지나면 다시 물어볼 수 있어',
+  onSend,
+  locked,
+}: ComposerProps) {
   const [text, setText] = useState('')
   const question = text.trim()
 
   return (
     <form
       className="consult-input consult-bottom"
+      data-locked={locked}
       onSubmit={(e) => {
         e.preventDefault()
-        if (question) onSend(question)
+        if (question) onSend?.(question)
       }}
     >
       <textarea
         rows={1}
         maxLength={200}
+        disabled={locked}
         aria-label="사고 싶은 것과 금액"
         placeholder={placeholder}
         value={text}

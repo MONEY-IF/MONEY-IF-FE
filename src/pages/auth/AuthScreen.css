@@ -1,0 +1,114 @@
+/* 기준: Figma UI 「로그인 (1-2)」 (390 x 844, PC 1440 x 800) */
+.auth {
+  font-family: var(--mif-font-body);
+  letter-spacing: -0.02em;
+}
+
+.auth .screen__body {
+  padding-top: 39px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+}
+
+.auth__moa {
+  display: block;
+  width: 93px;
+}
+
+.auth .screen__mascot {
+  right: 38px;
+  bottom: 0;
+}
+
+@media (max-width: 359px) {
+  .auth .screen__mascot {
+    right: 12px;
+    transform: scale(0.75);
+    transform-origin: right bottom;
+  }
+}
+
+/* ---------- PC: 방에 걸린 게시판 ---------- */
+@media (min-width: 1024px) {
+  .auth {
+    position: relative;
+    box-sizing: border-box;
+    min-height: 100dvh;
+    padding: 156px 0 32px clamp(32px, 8.1vw, 156px);
+  }
+
+  .auth .screen {
+    position: relative;
+    display: block;
+    width: 418px;
+    height: auto;
+    min-height: 0;
+    background: none;
+  }
+
+  /* 게시판을 매단 나무 줄 */
+  .auth .screen::before {
+    position: absolute;
+    top: -92px;
+    right: 70px;
+    left: 70px;
+    height: 98px;
+    border: solid var(--mif-border-wood);
+    border-width: 0 8px;
+    content: '';
+  }
+
+  .auth .screen__header,
+  .auth .screen__header[data-back],
+  .auth .screen__header[data-two-line] {
+    position: static;
+    height: 0;
+    padding: 0;
+  }
+
+  .auth .screen__header .screen__title {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    z-index: 1;
+    padding: 10px 19px 8px;
+    border: 3px solid var(--mif-border-wood);
+    border-radius: 14px;
+    background: var(--mif-wood-sign);
+    box-shadow: 0 3px 8px rgb(201 156 116 / 18%);
+    color: var(--mif-sand-100);
+    font-size: 20px;
+    line-height: 20px;
+    letter-spacing: 0;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .auth .screen__subtitle,
+  .auth .screen__mascot {
+    display: none;
+  }
+
+  .auth .screen__header .back-button {
+    position: fixed;
+    top: 84px;
+    left: 30px;
+    z-index: 1;
+    box-sizing: border-box;
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--mif-border-outline);
+    background: var(--mif-sand-100);
+  }
+
+  .auth .screen__body {
+    min-height: 0;
+    padding: 56px 24px 36px;
+    overflow: visible;
+    border: 14px solid var(--mif-wood-frame);
+    border-radius: 38px;
+    outline: 2px solid var(--mif-border-wood);
+    outline-offset: -2px;
+    background: var(--mif-sand-100) padding-box;
+    box-shadow: var(--mif-elevation-wood);
+  }
+}
