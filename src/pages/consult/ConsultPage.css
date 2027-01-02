@@ -3188,6 +3188,9 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
 @media (min-width: 1024px) {
   /* 왼쪽은 나무 틀 안의 채팅방, 오른쪽은 옆 칸. 첫 판정 PC는 다음 작업 */
   .consult[data-side] {
+    /* 800px보다 낮은 화면에서 모자란 높이. 여백을 이만큼 나눠서 줄인다 */
+    --tight: clamp(0px, 800px - 100dvh, 80px);
+
     display: grid;
     grid-template-columns: minmax(0, 1fr) 356px;
     gap: 20px;
@@ -3221,7 +3224,7 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
     padding-left: 54px;
   }
 
-  .consult[data-side] .back-button {
+  .consult[data-side] .screen .back-button {
     top: 14px;
     left: 9px;
   }
@@ -3261,11 +3264,76 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
   }
 
   .consult[data-side] .consult-resume + .consult__steps {
+    /* 이어서 하기 줄만큼 판정서 여백을 줄인다 */
+    --tight: 80px;
+
     padding-top: 12px;
   }
 
   .consult[data-side][data-past] .consult__steps {
-    padding-top: 12px;
+    padding: 12px max(38px, (100% - 720px) / 2);
+  }
+
+  /* 판정. 앞 대화는 위로 올라가고 판정서와 버튼이 한 화면에 들어온다 */
+  .consult[data-side] .consult-turn:not(:first-child):has(.consult-result) {
+    padding-top: calc(36px - var(--tight) * 0.4);
+    scroll-margin-top: 0;
+  }
+
+  .consult[data-side] .consult-receipt {
+    margin: 13px 0 16px;
+  }
+
+  .consult[data-side] .consult-receipt__paper {
+    padding-bottom: 4px;
+  }
+
+  .consult[data-side] .consult-receipt dl div {
+    min-height: calc(32px - var(--tight) * 0.08);
+  }
+
+  .consult[data-side] .consult-receipt__total {
+    min-height: calc(66px - var(--tight) * 0.2);
+  }
+
+  .consult[data-side] .screen .consult-actions {
+    position: sticky;
+    bottom: 0;
+    grid-auto-columns: minmax(0, 220px);
+    gap: 16px;
+    justify-content: end;
+    background: var(--mif-sand-100);
+    box-shadow: 0 20px 0 var(--mif-sand-100);
+  }
+
+  .consult[data-side] .screen .common-button {
+    min-height: 48px;
+  }
+
+  .consult[data-side] .screen .common-button--secondary {
+    background: #f6eadd;
+  }
+
+  .consult[data-side] .consult-past .consult-result {
+    margin-top: 6px;
+  }
+
+  .consult-graphbutton {
+    align-self: center;
+    width: 176px;
+    height: 32px;
+    padding: 1px 0 0;
+    font: var(--mif-label-14);
+    letter-spacing: 0;
+    color: inherit;
+    cursor: pointer;
+    background: #f6eadd;
+    border: 0;
+    border-radius: 16px;
+  }
+
+  .consult-graphbutton:hover {
+    filter: brightness(0.97);
   }
 
   /* 말풍선끼리는 조금 더 붙는다 */
@@ -3396,7 +3464,7 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
 
   /* 낮은 화면에서는 줄 간격을 줄여서 스크롤을 덜 하게 한다 */
   .consult-side .consult-plans li {
-    min-height: clamp(38px, (100dvh - 576px) / 4, 56px);
+    min-height: calc(56px - var(--tight) * 0.225);
   }
 
   .consult-side .consult-add {
@@ -3443,6 +3511,180 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
     font-weight: 700;
     line-height: 23px;
     color: var(--ink);
+  }
+
+  /* 판정 그래프 */
+  .consult-side .consult-result {
+    gap: calc(14px - var(--tight) * 0.05);
+  }
+
+  .consult-side__head {
+    position: relative;
+    padding-left: 4px;
+    margin-bottom: 1px;
+  }
+
+  .consult-side__head:has(.back-button) {
+    margin-bottom: 7px;
+  }
+
+  .consult-side__head .back-button {
+    position: absolute;
+    top: -12px;
+    left: -15px;
+  }
+
+  .consult-side__head .back-button ~ h3 {
+    margin-left: 26px;
+    font-size: 18px;
+  }
+
+  .consult-side__head h3 {
+    margin: 0 28px 0 0;
+    font: var(--mif-title-20);
+    line-height: 20px;
+  }
+
+  .consult-side__head h3:focus {
+    outline: 0;
+  }
+
+  .consult-side__head p {
+    margin: 10px 0 0;
+    font: var(--mif-body-14-medium);
+    line-height: 20px;
+    color: var(--sub);
+  }
+
+  .consult-side__close {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+  }
+
+  .consult-side .consult-graph {
+    padding: calc(28px - var(--tight) * 0.2) 12px
+      calc(23px - var(--tight) * 0.15);
+  }
+
+  /* 설명이 길어서 두 줄이 되어도 그래프 자리는 그대로다 */
+  .consult-side .consult-graph ul {
+    align-content: start;
+    box-sizing: border-box;
+    height: calc(73px - var(--tight) * 0.5);
+    padding: 0 8px;
+    margin: 0;
+  }
+
+  .consult-side .consult-explain {
+    padding: 9px 20px 11px;
+    margin: 0 0 -2px;
+  }
+
+  .consult-side .consult-more {
+    min-height: 48px;
+    padding: 0 20px;
+  }
+
+  .consult-side .consult-more .consult-chevron {
+    display: block;
+  }
+
+  /* 계산 내역 */
+  .consult-used {
+    padding: 18px 18px 7px;
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .consult-used h4 {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    font: var(--mif-title-18);
+    line-height: 24px;
+  }
+
+  .consult-used h4 strong {
+    font: var(--mif-amount-20);
+    line-height: 24px;
+    color: var(--accent);
+  }
+
+  .consult-used:nth-child(2) h4 strong {
+    color: var(--safe);
+  }
+
+  .consult-used ul {
+    padding: 6px 0 0;
+    margin: 11px 0 0;
+    list-style: none;
+  }
+
+  .consult-used li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 42px;
+    font: var(--mif-body-14-medium);
+    color: var(--brown);
+  }
+
+  .consult-used :is(img, i) {
+    flex: none;
+    width: 28px;
+    height: 28px;
+  }
+
+  .consult-used span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .consult-used b {
+    flex: none;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .consult-used__end {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 16px;
+    color: var(--brown);
+    background: var(--face);
+    border-radius: 22px;
+  }
+
+  .consult-used__end .consult-result__face {
+    margin: 0;
+    zoom: 0.91; /* 66px 얼굴을 60px로 */
+  }
+
+  .consult-used__end p {
+    margin: 0;
+    font: var(--mif-body-14-medium);
+    line-height: 20px;
+  }
+
+  .consult-used__end strong {
+    display: block;
+    margin-bottom: 6px;
+    font: var(--mif-title-18);
+    line-height: 22px;
+    color: var(--graph-ink);
   }
 
   /* 계산하는 중, 계산 멈춤 */

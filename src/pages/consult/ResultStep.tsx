@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useContext, useRef, useState } from 'react'
 import chart from '../../assets/consult/chart.svg'
 import Button from '../../components/common/Button'
 import Bubble from './Bubble'
@@ -8,6 +8,7 @@ import EffectValue from './EffectValue'
 import type { Verdict } from './judgeMock'
 import { LEVELS } from './levels'
 import { moaImage } from './moaImages'
+import { SideContext } from './sideContext'
 import Stamp from './Stamp'
 import Won from './Won'
 
@@ -46,7 +47,9 @@ export default function ResultStep({
   onDecide,
 }: ResultStepProps) {
   const { level, item, amount, available } = verdict
+  const side = useContext(SideContext)
   const [graphOpen, setGraphOpen] = useState(false)
+  const graphButtonRef = useRef<HTMLButtonElement>(null)
   const gap = available - amount
 
   return (
@@ -98,17 +101,31 @@ export default function ResultStep({
               <Won won={Math.abs(gap)} /> {gap < 0 ? '초과' : '여유'}
             </strong>
           </p>
-          <button
-            type="button"
-            className="consult-receipt__graph"
-            onClick={() => setGraphOpen(true)}
-          >
-            <img src={chart} alt="" />
-            판정 그래프 확인하기
-            <Chevron />
-          </button>
+          {!side && (
+            <button
+              type="button"
+              className="consult-receipt__graph"
+              onClick={() => setGraphOpen(true)}
+            >
+              <img src={chart} alt="" />
+              판정 그래프 확인하기
+              <Chevron />
+            </button>
+          )}
         </div>
       </section>
+
+      {side && past && (
+        <button
+          ref={graphButtonRef}
+          type="button"
+          className="consult-graphbutton"
+          aria-expanded={graphOpen}
+          onClick={() => setGraphOpen(!graphOpen)}
+        >
+          판정 그래프 {graphOpen ? '닫기' : '확인하기'}
+        </button>
+      )}
 
       {!past && (
         <div className="consult-actions consult-bottom">
@@ -121,12 +138,16 @@ export default function ResultStep({
         </div>
       )}
 
-      {graphOpen && (
+      {/* PC에서 방금 나온 판정은 그래프가 옆 칸에 늘 보인다 */}
+      {(graphOpen || (side && !past)) && (
         <GraphSheet
           verdict={verdict}
           past={past}
           face={<Face level={level} />}
-          onClose={() => setGraphOpen(false)}
+          onClose={() => {
+            setGraphOpen(false)
+            graphButtonRef.current?.focus()
+          }}
         />
       )}
     </div>

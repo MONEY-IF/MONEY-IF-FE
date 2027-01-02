@@ -503,24 +503,24 @@ function ChatRoom({
             />
           )}
           {pastChat && (
-            <PastChatView
-              key={pastChat.id}
-              chat={pastChat}
-              onOpenList={openHistory}
-            />
+            <SideContext value={side ? { slot } : null}>
+              <PastChatView
+                key={pastChat.id}
+                chat={pastChat}
+                onOpenList={openHistory}
+              />
+            </SideContext>
           )}
         </main>
-        {side && !othersOpen && !pastChat && (
+        {/* PC 판정 화면은 입력창 자리에 다른 방법 보기와 결정하기가 있다 */}
+        {side && step !== 'result' && !pastChat && (
           <Composer
-            {...(limited || (step === 'result' && isUsedUp())
+            {...(limited
               ? { locked: true }
               : step === 'thinking'
                 ? { locked: 'waiting' }
                 : {
-                    placeholder:
-                      step === 'result'
-                        ? '다른 것도 물어봐도 돼'
-                        : '뭔지, 얼마인지 적어 줘',
+                    placeholder: '뭔지, 얼마인지 적어 줘',
                     onSend: step === 'ask' ? askFirst : askAgain,
                   })}
           />
