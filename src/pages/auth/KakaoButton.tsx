@@ -21,6 +21,7 @@ function KakaoButton({ className }: { className: string }) {
     setFailed(false)
     setLoading(true)
     const ok = await loginWithKakao()
+    if (!button.current) return // 기다리는 동안 다른 화면으로 나갔다
     setLoading(false)
     if (ok) transition('open', () => navigate('/', { replace: true }))
     else setFailed(true)

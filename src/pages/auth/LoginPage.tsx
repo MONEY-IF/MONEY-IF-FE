@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import warning from '../../assets/auth/warning.svg'
 import Button from '../../components/common/Button'
@@ -24,11 +24,19 @@ function LoginPage() {
   const [wrong, setWrong] = useState(false)
   const [wrongCount, setWrongCount] = useState(0)
   const [askFind, setAskFind] = useState(false)
+  const form = useRef<HTMLFormElement>(null)
+
+  // 보내는 동안 꺼진 버튼은 포커스를 잃는다. 틀렸으면 팝업이 열리기 전에 되돌린다
+  useLayoutEffect(() => {
+    if (wrongCount && document.activeElement === document.body)
+      form.current?.querySelector<HTMLElement>('[type=submit]')?.focus()
+  }, [wrongCount])
 
   const submit = async () => {
     if (loading) return
     setLoading(true)
     const ok = await login(email.trim(), password)
+    if (!form.current) return // 기다리는 동안 다른 화면으로 나갔다
     setLoading(false)
     if (ok) {
       transition('open', () => navigate('/', { replace: true }))
@@ -52,9 +60,12 @@ function LoginPage() {
       title="다시 만나서 반가워"
       line={line}
       talk={wrong ? '천천히 다시 적어 볼까?' : line}
-      onBack={() => transition('back', () => navigate('/welcome'))}
+      onBack={() =>
+        transition('back', () => navigate('/welcome', { replace: true }))
+      }
     >
       <form
+        ref={form}
         className="login"
         noValidate
         onSubmit={(event) => {
