@@ -140,6 +140,8 @@ function ChatRoom({
   const [othersOpen, setOthersOpen] = useState(false)
   /** 다른 방법이나 다른 화면에 다녀오면 이미 본 대화가 다시 떠오르지 않게 한다 */
   const [seen, setSeen] = useState(!!saved)
+  /** 돌아와서 아직 아무 대답도 안 했는지. 기다리던 답이 도착한 것은 대답이 아니다 */
+  const [resumed, setResumed] = useState(!!saved)
   /** 스크롤되는 칸 */
   const roomRef = useRef<HTMLElement>(null)
   const chatRef = useRef<HTMLDivElement>(null)
@@ -155,6 +157,7 @@ function ChatRoom({
     setRounds((prev) => [...prev.slice(0, -1), { ...prev[nth], ...change }])
   const say = (next: Step) => {
     setSeen(false)
+    setResumed(false)
     setTurns([...turns, { round: nth, step: next }])
   }
   /** 기다리던 말풍선을 다음 단계로 바꾼다 */
@@ -168,6 +171,7 @@ function ChatRoom({
   /** 판정이 끝난 뒤 같은 채팅방에서 새 질문을 한다. 잔액은 이어서 쓴다 */
   const askAgain = (question: string) => {
     setSeen(false)
+    setResumed(false)
     setRounds([...rounds, newRound(question, balance)])
     setTurns([...turns, { round: nth + 1, step: 'thinking' }])
   }
@@ -345,9 +349,13 @@ function ChatRoom({
             // 바로 앞의 잔액과 일정으로 돌아가서 고친다
             onEdit={() => {
               setSeen(false)
+              setResumed(false)
               setTurns(turns.slice(0, -1))
             }}
-            onRetry={() => swap('loading')}
+            onRetry={() => {
+              setResumed(false)
+              swap('loading')
+            }}
           />
         )
       case 'result':
@@ -412,7 +420,7 @@ function ChatRoom({
         mascot={moa && <img className="consult__moa" src={moa} alt="" />}
       >
         {/* 긴 대화는 끝부터 보여서 스크롤되는 칸 밖에 둔다. 이어서 답하면 사라진다 */}
-        {turns === saved?.turns && !othersOpen && !pastChat && (
+        {resumed && !othersOpen && !pastChat && (
           <ResumeLine onRestart={onRestart} />
         )}
         <main ref={roomRef} className="consult__steps">
