@@ -142,8 +142,9 @@ export default function StatusScreen({
       {status.button && (
         <Button
           className="status-screen__button"
-          disabled={kind === 'retrying'}
-          onClick={onAction}
+          // disabled로 끄면 누른 버튼이 포커스를 잃는다
+          aria-disabled={kind === 'retrying' || undefined}
+          onClick={kind === 'retrying' ? undefined : onAction}
         >
           {status.button}
           {kind === 'retrying' && dots}

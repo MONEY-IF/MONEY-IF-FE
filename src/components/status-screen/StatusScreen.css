@@ -191,8 +191,9 @@
   animation: status-appear 260ms ease-out;
 }
 
-.common-button.status-screen__button:disabled {
+.common-button.status-screen__button[aria-disabled] {
   background: #8b6a55;
+  cursor: default;
   color: var(--mif-text-inverse);
 }
 
