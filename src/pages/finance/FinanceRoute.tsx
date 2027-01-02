@@ -21,7 +21,9 @@ function FinanceRoute() {
               transition('open', () => navigate('/finance/fixed'))
             }
             // 내 정보 화면이 생기면 그리로 보낸다
-            onBack={() => transition('back', () => navigate('/'))}
+            onBack={() =>
+              transition('back', () => navigate('/', { replace: true }))
+            }
           />
         }
       />
@@ -31,7 +33,9 @@ function FinanceRoute() {
           <FixedPage
             items={finance.items}
             onChange={(items) => setFinance({ ...finance, items })}
-            onBack={() => transition('back', () => navigate('/finance'))}
+            onBack={() =>
+              transition('back', () => navigate('/finance', { replace: true }))
+            }
           />
         }
       />
