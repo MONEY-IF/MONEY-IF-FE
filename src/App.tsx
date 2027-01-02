@@ -3,6 +3,7 @@ import Toaster from './components/toast/Toaster'
 import ExpiredDialog from './pages/auth/ExpiredDialog'
 import LoginPage from './pages/auth/LoginPage'
 import WelcomePage from './pages/auth/WelcomePage'
+import SignupPreviewFlow from './pages/auth/SignupPreviewFlow'
 import ConsultPage from './pages/consult/ConsultPage'
 import FinanceRoute from './pages/finance/FinanceRoute'
 import HomeRoute from './pages/home/HomeRoute'
@@ -23,6 +24,7 @@ function App() {
         <Route path="/" element={<HomeRoute />} />
         <Route path="/welcome" element={<WelcomePage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup-preview" element={<SignupPreviewFlow />} />
         <Route path="/consult" element={<ConsultPage />} />
         {/* 가입한 다음 처음 해보는 판정. key가 달라야 새 화면으로 열린다 */}
         <Route

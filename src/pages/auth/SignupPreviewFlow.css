@@ -1,0 +1,16 @@
+.signup-preview-notice {
+  position: relative;
+  z-index: 5;
+  padding: 8px 12px;
+  text-align: center;
+  background: #fff3d6;
+  color: #4a3024;
+  font-size: 12px;
+}
+.signup-preview-done {
+  padding: 32px;
+  color: #4a3024;
+}
+.signup-preview-notice + .email-signup .screen {
+  height: calc(100dvh - 34px);
+}

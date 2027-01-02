@@ -163,8 +163,11 @@ function LoginPage() {
 
       <p className="login__or">또는</p>
       <KakaoButton className="auth-button auth-button--line login__kakao" />
-      {/* 이메일 가입 화면이 생기면 연결한다 */}
-      <button type="button" className="login__link login__signup">
+      <button
+        type="button"
+        className="login__link login__signup"
+        onClick={() => transition('open', () => navigate('/signup-preview'))}
+      >
         이메일로 가입하기
       </button>
 

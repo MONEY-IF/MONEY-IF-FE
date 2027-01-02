@@ -48,8 +48,12 @@ function WelcomePage() {
       <div className="welcome__start">
         <div className="welcome__buttons">
           <KakaoButton className="auth-button auth-button--dark" />
-          {/* 이메일 가입 화면이 생기면 연결한다 */}
-          <Button className="auth-button auth-button--line welcome__email">
+          <Button
+            className="auth-button auth-button--line welcome__email"
+            onClick={() =>
+              transition('open', () => navigate('/signup-preview'))
+            }
+          >
             이메일로 시작하기
           </Button>
         </div>
