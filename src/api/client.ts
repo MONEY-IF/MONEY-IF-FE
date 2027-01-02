@@ -81,6 +81,22 @@ async function send<T>(
   return result.data
 }
 
+/** 로그인이 풀렸다고 알린다 */
+function expire() {
+  setAccessToken(null)
+  handleExpired()
+}
+
+/** 재발급하면 쿠키도 바뀐다. 탭 여러 개가 같이 보내면 늦은 쪽이 거절당해서 차례로 보낸다 */
+async function requestReissue() {
+  const request = () =>
+    send<{ accessToken: string }>('/api/auth/reissue', { method: 'POST' })
+  // https나 localhost가 아니면 locks가 없다. 그때는 그냥 보낸다
+  const { accessToken } = await (navigator.locks?.request('reissue', request) ??
+    request())
+  setAccessToken(accessToken)
+}
+
 let reissuing: Promise<void> | null = null
 
 /**
@@ -88,16 +104,10 @@ let reissuing: Promise<void> | null = null
  * 여러 곳에서 동시에 불러도 요청은 한 번만 간다.
  */
 export function reissue(): Promise<void> {
-  reissuing ??= send<{ accessToken: string }>('/api/auth/reissue', {
-    method: 'POST',
-  })
-    .then(({ accessToken }) => setAccessToken(accessToken))
+  reissuing ??= requestReissue()
     .catch((error: ApiError) => {
       // 서버가 거절했을 때만 로그인이 풀린 것이다. 인터넷이나 서버 문제면 다음 요청에서 다시 해본다
-      if (accessToken && error.status >= 400 && error.status < 500) {
-        setAccessToken(null)
-        handleExpired()
-      }
+      if (accessToken && error.status >= 400 && error.status < 500) expire()
       throw error
     })
     .finally(() => (reissuing = null))
@@ -109,12 +119,19 @@ const canReissue = (error: unknown) =>
   error instanceof ApiError &&
   (error.code === 'AUTH_401_1' || error.code === 'AUTH_401_5')
 
+/** 위조됐거나 용도가 다른 토큰. 재발급하지 않고 다시 로그인해야 한다 */
+const isRejected = (error: unknown) =>
+  error instanceof ApiError &&
+  ['AUTH_401_2', 'AUTH_401_3', 'GLOBAL_401'].includes(error.code)
+
 /** API를 부르고 응답의 data를 돌려준다. 실패하면 ApiError를 던진다 */
 export async function api<T>(path: string, options?: ApiOptions): Promise<T> {
   const usedToken = accessToken
   try {
     return await send<T>(path, options)
   } catch (error) {
+    // 기다리는 동안 새로 로그인했으면 그 로그인은 풀지 않는다
+    if (isRejected(error) && accessToken && accessToken === usedToken) expire()
     if (!canReissue(error)) throw error
     // 기다리는 동안 다른 요청이 이미 재발급받았으면 그 토큰으로 다시 보낸다
     if (accessToken === usedToken) await reissue()
