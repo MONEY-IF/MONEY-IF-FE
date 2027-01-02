@@ -41,6 +41,13 @@ export function setAccessToken(token: string | null) {
   accessToken = token
 }
 
+let handleExpired = () => {}
+
+/** 쓰는 중에 로그인이 풀렸을 때 할 일을 정한다. 앱에서 한 번만 정하면 된다 */
+export function onLoginExpired(handler: () => void) {
+  handleExpired = handler
+}
+
 async function send<T>(
   path: string,
   { method = 'GET', body }: ApiOptions = {},
@@ -85,6 +92,14 @@ export function reissue(): Promise<void> {
     method: 'POST',
   })
     .then(({ accessToken }) => setAccessToken(accessToken))
+    .catch((error: ApiError) => {
+      // 서버가 거절했을 때만 로그인이 풀린 것이다. 인터넷이나 서버 문제면 다음 요청에서 다시 해본다
+      if (accessToken && error.status >= 400 && error.status < 500) {
+        setAccessToken(null)
+        handleExpired()
+      }
+      throw error
+    })
     .finally(() => (reissuing = null))
   return reissuing
 }
