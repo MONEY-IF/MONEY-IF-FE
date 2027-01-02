@@ -16,7 +16,7 @@ import Moa, { type MoaMotion } from '../../components/moa/Moa'
 const [motion, setMotion] = useState<MoaMotion>()
 
 <Moa stage="adult" motion={motion} onMotionEnd={() => setMotion(undefined)} />
-<Button onClick={() => setMotion('celebrate')}>만세</Button>
+<Button onClick={() => setMotion('wr-cheer')}>만세</Button>
 ```
 
 ## props
@@ -24,7 +24,7 @@ const [motion, setMotion] = useState<MoaMotion>()
 | 이름 | 값 | 설명 |
 | --- | --- | --- |
 | `stage` | `'baby'` `'kid'` `'teen'` `'adult'` | 성장 단계입니다. 기본값은 `'adult'`이고, 바꾸면 그 단계의 숨쉬기로 돌아갑니다. |
-| `condition` | `'healthy'` `'tired'` `'dirty'` | 상태(건강, 지침, 꼬질)입니다. 기본값은 `'healthy'`입니다. 지침·꼬질이면 숨쉬기 대신 그 상태의 동작을 하고, 다른 동작이 끝나도 그 상태로 돌아갑니다. 꼬질은 어떤 동작을 하든 얼룩이 붙어 있습니다. |
+| `condition` | `'healthy'` `'tired'` `'dirty'` | 상태(건강, 지침, 꼬질)입니다. 기본값은 `'healthy'`입니다. 세 상태가 같은 동작을 쓰고 모습만 다릅니다. 지침은 지친 눈과 처진 자세, 꼬질은 흙과 나뭇잎이 어떤 동작을 하든 이어집니다. 동작 중에 바꿔도 하던 동작은 끊기지 않습니다. |
 | `motion` | 아래 동작 이름 | 바뀔 때마다 그 동작을 재생합니다. 비우면(`undefined`) 기본 동작으로 돌아갑니다. |
 | `onMotionEnd` | `(motion) => void` | 한 번만 하는 동작이 끝났을 때 불립니다. 반복 동작은 끝나지 않습니다. |
 | `className` | 문자열 | 크기나 위치를 바꿀 때 씁니다. |
@@ -36,17 +36,17 @@ const [motion, setMotion] = useState<MoaMotion>()
 
 | 단계 | 동작 |
 | --- | --- |
-| 아기 `baby` | `b-idle` 기본 대기, `b-look` 두리번 탐험, `b-suck` 쪽쪽이 쪽쪽(반복), `b-crawl` 아장아장 걷기(반복), `b-play` 씰룩 폴짝, `b-roll` 까르르 웃기, `b-tap` 배 톡톡, `b-sleep` 새근새근 잠(반복) |
-| 꼬마 `kid` | `k-idle` 기본 대기, `k-greet` 인사하기, `k-hero` 히어로 포즈, `k-run` 망토 달리기(반복), `k-fly` 슈퍼 점프, `k-badge` 방패 자랑, `k-try` 끙차 도전, `k-cheer` 해냈다!, `k-sleep` 잠자기(반복) |
-| 청소년 `teen` | `s-idle` 기본 대기, `s-greet` 인사하기, `s-walk` 등교하기(반복), `s-write` 용돈 기입장 쓰기, `s-think` 계획 세우기, `s-raise` 저요! 손들기, `s-coin` 동전 톡 받기, `s-ribbon` 리본 고쳐 매기, `s-cheer` 목표 달성!, `s-sleep` 꾸벅꾸벅(반복) |
-| 어른 `adult` | `idle` 기본 대기, `greet` 인사하기, `walk` 통통 걷기(반복), `jump` 점프, `hug` 도토리 꼭 안기, `collect` 도토리 줍기, `celebrate` 저축 성공!, `sleep` 잠자기(반복), `wake` 일어나기, `tail` 꼬리 살랑, `ears` 귀 쫑긋 |
+| 아기 `baby` | `b-idle` 기본 대기, `b-look` 두리번 탐험, `b-suck` 쪽쪽이 쪽쪽(반복), `b-crawl` 아장아장 걷기(반복), `b-play` 씰룩 폴짝, `b-roll` 까르르 웃기, `b-tap` 배 톡톡, `b-sleep` 새근새근 잠(반복), `b-wr-cheer` 기운 반짝 |
+| 꼬마 `kid` | `k-idle` 기본 대기, `k-greet` 인사하기, `k-hero` 히어로 포즈, `k-run` 망토 달리기(반복), `k-fly` 슈퍼 점프, `k-badge` 방패 자랑, `k-try` 끙차 도전, `k-cheer` 해냈다!, `k-sleep` 잠자기(반복), `k-wr-cheer` 기운 반짝 |
+| 청소년 `teen` | `s-idle` 기본 대기, `s-greet` 인사하기, `s-walk` 등교하기(반복), `s-write` 용돈 기입장 쓰기, `s-think` 계획 세우기, `s-raise` 저요! 손들기, `s-coin` 동전 톡 받기, `s-ribbon` 리본 고쳐 매기, `s-cheer` 목표 달성!, `s-sleep` 꾸벅꾸벅(반복), `s-wr-cheer` 기운 반짝 |
+| 어른 `adult` | `idle` 기본 대기, `greet` 인사하기, `walk` 통통 걷기(반복), `jump` 점프, `hug` 도토리 꼭 안기, `collect` 도토리 줍기, `celebrate` 저축 성공!, `sleep` 잠자기(반복), `wake` 일어나기, `tail` 꼬리 살랑, `ears` 귀 쫑긋, `wr-cheer` 기운 반짝 |
 
-- 목표 달성 만세는 어른 `celebrate`, 청소년 `s-cheer`, 꼬마 `k-cheer`를 씁니다. 아기는 만세 동작이 없습니다.
+- 목표 달성 만세는 네 단계 모두 기운 반짝(`b-wr-cheer`, `k-wr-cheer`, `s-wr-cheer`, `wr-cheer`)을 씁니다.
 - 목록은 `Moa.tsx`의 `MOA_MOTIONS`에도 있습니다. 동작 이름은 자동완성됩니다.
 
 ## 그림 파일
 
-모아 그림은 이 저장소에 올리지 않습니다 (`src/assets/moa/.gitignore`). 담당자(욱)에게 받은 파츠 그림 35장을 `src/assets/moa/`에 넣으면 모아가 보입니다.
+모아 그림은 이 저장소에 올리지 않습니다 (`src/assets/moa/.gitignore`). 담당자(욱)에게 받은 파츠 그림을 `src/assets/moa/`에 넣으면 모아가 보입니다. 쓰는 그림은 34장이고, 전에 받은 35장이 있으면 새로 받지 않아도 됩니다.
 
 - 그림이 한 장이라도 없으면 모아 자리가 빈 칸으로 보이고, 개발 중에는 콘솔에 안내가 나옵니다. 빌드는 그대로 됩니다.
 - 그림이 없거나 불러오다 실패해도 `onMotionEnd`는 불립니다. 그래서 모아 동작이 끝나기를 기다리는 화면도 멈추지 않습니다.
@@ -74,7 +74,7 @@ const [motion, setMotion] = useState<MoaMotion>()
 | `Moa.tsx` | 컴포넌트와 동작 목록 |
 | `moaEngine.js` | 움직임 엔진 (샘플 원본에서 연습장 화면만 뺐습니다. 바꾼 곳은 파일 맨 위에 적었습니다) |
 | `moaEngine.d.ts` | 엔진 사용법 (TypeScript용) |
-| `moaArt.ts` | 파츠 그림 35장이 놓이는 자리 |
+| `moaArt.ts` | 파츠 그림 34장이 놓이는 자리 |
 | `../../assets/moa/` | 파츠 그림 파일 (저장소에는 없음) |
 | `examples/moa-preview.html`, `.tsx` | 미리보기 페이지 (저장소 맨 바깥 `examples/` 폴더) |
 
@@ -83,8 +83,7 @@ const [motion, setMotion] = useState<MoaMotion>()
 ## 아직 없는 것
 
 - 배포할 때 그림을 넣는 방법
-- 아기 단계의 만세 동작
 - 도토리 항아리 채우기 동작
-- 지침·꼬질일 때 눌렀을 때의 동작 (디자인 팀이 만드는 중입니다. 건강할 때의 반응은 홈의 `HomeMoa.tsx`에 있습니다)
+- 누르는 곳마다 다른 반응과 가만히 있을 때 혼자 하는 동작 (#75에서 넣습니다. 지금은 건강할 때만 반응하고 `HomeMoa.tsx`에 있습니다)
 - 눈으로 따라보기 (원본에는 있지만 아직 넣지 않았습니다)
 - 서버의 모아 상태(성장 단계, 하트)와 연결
