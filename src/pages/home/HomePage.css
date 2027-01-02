@@ -9,7 +9,7 @@
   --home-top: max(12px, 4px + env(safe-area-inset-top, 0px));
   /* 하단 메뉴 막대의 윗선. 상담 안내의 꼬리는 이보다 4px 위에 뜬다 */
   --home-bottom: calc(
-    var(--nav-bar-height) - 8px + env(safe-area-inset-bottom, 0px)
+    var(--nav-bar-height) - 2px + env(safe-area-inset-bottom, 0px)
   );
 
   /* 맨 윗줄부터 레벨 간판 아래까지 + 말풍선 68 + 사이 2 */
