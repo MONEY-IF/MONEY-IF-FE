@@ -1,14 +1,22 @@
 // 판정 API가 나올 때까지 쓰는 목 계산. 시안 그래프와 같은 규칙으로 하루씩 통장 잔액을 계산한다.
-import { FUNDS, TODAY, type Ask, type Plan } from './consultMock'
+import { FUNDS, indexOfPlan, TODAY, type Ask, type Plan } from './consultMock'
 import { addDays, daysBetween, monthDay } from './dates'
-import { formatWon, shortWon } from './formatWon'
+import { formatWon, shortWon, wonParts } from './formatWon'
 import { isFirst, nextNo } from './todayMock'
 
-/** 판정 4단계: 안전, 저축 침범, 마지노선 침범, 잔고 부족 */
+/** 판정 4단계: 안전, 저축 침범, 마지노선 침범, 잔액 부족 */
 export type VerdictLevel = 'safe' | 'savings' | 'line' | 'short'
 
 /** 계산에 쓴 값 한 줄. 금액이 null이면 멈춘 저축 */
 export type UsedValue = { label: string; amount: number | null }
+
+/** 이대로 사면 바뀌는 것 한 줄. from은 바뀌기 전 값, unit은 값 뒤에 연하게 쓰는 말 */
+export type Effect = {
+  label: string
+  value: string
+  from?: string
+  unit?: string
+}
 
 export type Verdict = {
   level: VerdictLevel
@@ -22,9 +30,15 @@ export type Verdict = {
   /** 마지노선. 통장에 꼭 남길 돈 */
   keep: number
   /** 이대로 사면 바뀌는 것 */
-  effects: { label: string; value: string }[]
-  /** 판정한 날(0번째)부터 하루씩의 통장 잔액. 마지노선 침범과 잔고 부족의 buy는 저축을 멈췄을 때다 */
-  forecast: { buyDate: string; skip: number[]; buy: number[] }
+  effects: Effect[]
+  /** 판정한 날(0번째)부터 하루씩의 통장 잔액. 마지노선 침범과 잔액 부족의 buy는 저축을 멈췄을 때다 */
+  forecast: {
+    buyDate: string
+    skip: number[]
+    buy: number[]
+    /** 돈이 들어오는 날. 며칠째인지 */
+    paydays: number[]
+  }
   /** 샀을 때 잔액이 가장 적은 날. left가 -면 그만큼 모자란다 */
   low: { date: string; left: number }
   /** 샀을 때 통장이 0원이 되는 첫날 */
@@ -107,39 +121,51 @@ export function withParticle(word: string, [closed, open]: [string, string]) {
   return word + (last >= 0 && last < 11_172 && last % 28 ? closed : open)
 }
 
+/** 이번 달 22일, 다음 달 9일. 그보다 멀면 1월 9일 */
+function dayFromNow(date: string) {
+  const [year, month] = date.split('-').map(Number)
+  const [nowYear, nowMonth] = TODAY.split('-').map(Number)
+  const months = (year - nowYear) * 12 + month - nowMonth
+  if (months > 1) return monthDay(date)
+  return `${months ? '다음' : '이번'} 달 ${Number(date.slice(8))}일`
+}
+
 function effectsOf(
   level: VerdictLevel,
   low: Verdict['low'],
   over: number,
 ): Verdict['effects'] {
-  const [, month, day] = low.date.split('-').map(Number)
-  // 첫 판정에서는 목표 물건 대신 이번 달 저축과 저축할 날을 보여준다
+  // 첫 판정에서는 목표 물건 대신 저축일을 보여준다
   const first = isFirst()
-  const saving = first ? savingOn('2026-11-15') : amountOf('saving')
-  const lowText = `${month}/${day}에 ${formatWon(Math.abs(low.left))}`
+  const saving = amountOf('saving')
   // 저축과 목표 날짜는 시안 예시 그대로라 금액을 바꾸면 맞지 않을 수 있다
   if (level === 'safe')
     return [
-      { label: '이번 달 저축', value: `${shortWon(saving)} 그대로` },
+      { label: '이번 달 저축', value: shortWon(saving), unit: '유지' },
       first
-        ? { label: '저축할 날', value: '11/15 그대로' }
-        : { label: '노트북 목표', value: '12/15 그대로' },
-      { label: '다음 달 모아', value: '건강하게 그대로' },
+        ? { label: '저축일', value: '11/15', unit: '유지' }
+        : { label: '노트북 목표', value: '12/15', unit: '유지' },
+      { label: '다음 달 모아', value: '건강한 상태 유지' },
     ]
   if (level === 'savings')
     return [
       {
         label: '이번 달 저축',
-        value: `${shortWon(saving)}에서 ${shortWon(Math.max(0, saving - over))}으로`,
+        from: shortWon(saving),
+        value: shortWon(Math.max(0, saving - over)),
       },
-      ...(first ? [] : [{ label: '노트북 목표', value: '12/15에서 1/15로' }]),
+      ...(first
+        ? []
+        : [{ label: '노트북 목표', from: '12/15', value: '1/15' }]),
       { label: '다음 달 모아', value: '지금 그대로' },
     ]
+  const [value, unit] = wonParts(Math.abs(low.left))
   return [
-    { label: '저축', value: '11월, 12월 모두 멈춤' },
+    { label: '이번 달/다음 달 저축', value: '멈춤' },
     {
-      label: `저축을 멈춰도 ${level === 'line' ? '남는' : '모자란'} 돈`,
-      value: lowText,
+      label: `${dayFromNow(low.date)}에 ${level === 'line' ? '남는' : '모자란'} 돈`,
+      value,
+      unit,
     },
     { label: '다음 달 모아', value: '지금 그대로' },
   ]
@@ -156,9 +182,8 @@ export function calculate(
   // 그래프보다 먼 날에 사면 마지막 날에 사는 것으로 계산한다
   const buyDay = Math.min(daysBetween(TODAY, ask.date), LAST_DAY)
   const buy = { date: DAYS[buyDay], amount }
-  const dated = FUNDS.plans.filter(
-    (p) => p.date && !(p.name === same?.name && p.date === same.date),
-  )
+  const sameAt = indexOfPlan(same)
+  const dated = FUNDS.plans.filter((p, i) => p.date && i !== sameAt)
   const base = { balance, saving: true, dated }
 
   const lowest = (list: number[]) => Math.min(...list.slice(buyDay))
@@ -210,7 +235,12 @@ export function calculate(
     available,
     keep,
     effects: effectsOf(level, low, amount - available),
-    forecast: { buyDate: buy.date, skip, buy: result },
+    forecast: {
+      buyDate: buy.date,
+      skip,
+      buy: result,
+      paydays: DAYS.flatMap((date, day) => (isPayday(date) ? [day] : [])),
+    },
     low,
     emptyDate: emptyDay < 0 ? null : DAYS[emptyDay],
     moneyIn: [
@@ -287,7 +317,7 @@ export function findOthers(
       ...kept,
       pick: { amount, date: payday },
     })
-  // 마지노선 침범과 잔고 부족은 저축을 멈춰도 안 되니 권하지 않는다
+  // 마지노선 침범과 잔액 부족은 저축을 멈춰도 안 되니 권하지 않는다
   if (level === 'savings')
     others.push({
       title: '저축을 줄이고 사기',

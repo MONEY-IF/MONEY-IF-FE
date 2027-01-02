@@ -5,6 +5,7 @@ import Button from '../../components/common/Button'
 import AmountInput from './AmountInput'
 import Calendar from './Calendar'
 import Chevron from './Chevron'
+import Confetti from './Confetti'
 import { TODAY, type Ask, type Plan } from './consultMock'
 import { addDays, daysBetween, monthDay } from './dates'
 import { saveDecision, type Decision } from './decisionMock'
@@ -21,7 +22,7 @@ type DecisionFlowProps = {
   balance: number
   /** 첫 판정인지 */
   intro: boolean
-  /** 같은 소비라고 답한 적어둔 일정 */
+  /** 같은 소비라고 답한 적어 둔 일정 */
   same: Plan | null
   /** 다른 방법에서 고른 금액과 날짜. 있으면 '어떻게 할래?'를 건너뛴다 */
   pick?: { amount: number; date: string }
@@ -132,7 +133,12 @@ export default function DecisionFlow({
 
     return (
       <Popup
-        icon={<img src={acorn} alt="" data-empty={acorns === 0 || undefined} />}
+        icon={
+          <>
+            <img src={acorn} alt="" data-empty={acorns === 0 || undefined} />
+            {acorns > 0 && <Confetti />}
+          </>
+        }
         title={acorns > 0 ? `도토리 ${acorns}개를 받았어!` : '결정을 적어 뒀어'}
         detail={acorns > 0 ? detail : '오늘 판정 도토리는 다 받았어'}
         actions={(close) => (

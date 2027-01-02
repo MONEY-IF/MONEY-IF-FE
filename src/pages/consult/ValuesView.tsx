@@ -50,7 +50,7 @@ type ValuesViewProps = {
   face: ReactNode
 }
 
-/** 3-7 계산에 쓴 값. 가장 위험한 날까지 들어오고 나가는 돈을 보여준다 */
+/** 3-7 계산 내역. 가장 위험한 날까지 들어오고 나가는 돈을 보여준다 */
 export default function ValuesView({ verdict, face }: ValuesViewProps) {
   const { level, moneyIn, moneyOut, nextIncome } = verdict
   const [title, detail] = conclude(verdict)

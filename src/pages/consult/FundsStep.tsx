@@ -122,13 +122,7 @@ export default function FundsStep({
       {linking === 'ask' && (
         <Popup
           title="계좌를 연결할까?"
-          detail={
-            <>
-              연결하면 잔액을
-              <br />
-              매번 안 적어도 돼
-            </>
-          }
+          detail="연결하면 잔액을 매번 안 적어도 돼"
           even
           actions={(close) => (
             <>

@@ -10,6 +10,9 @@
   --field: #fbf4ec;
   --line: #e9dccb;
   --outline: #d9c3ac;
+  --beige: #f3e8dc;
+  --cream: #fff6e6;
+  --safe: #3f7a4a;
   --shadow: 0 8px 24px rgb(107 69 41 / 0.11), 0 1px 4px rgb(107 69 41 / 0.06);
 
   color: var(--ink);
@@ -133,6 +136,80 @@
   animation-delay: 400ms;
 }
 
+/* 판정서는 위에서부터 한 줄씩 나오고 마지막에 도장이 찍힌다 */
+.consult-turn[data-enter] .consult-receipt__paper > *,
+.consult-turn[data-enter] .consult-receipt dl > div {
+  animation: consult-row-up 380ms cubic-bezier(0.22, 1, 0.36, 1)
+    calc(250ms + var(--row, 0) * 90ms) backwards;
+}
+
+.consult-turn[data-enter] .consult-receipt dl > div:nth-child(1) {
+  --row: 1;
+}
+
+.consult-turn[data-enter] .consult-receipt dl > div:nth-child(2) {
+  --row: 2;
+}
+
+.consult-turn[data-enter] .consult-receipt__paper > h3 {
+  --row: 3;
+}
+
+.consult-turn[data-enter] .consult-receipt h3 + dl > div:nth-child(1) {
+  --row: 4;
+}
+
+.consult-turn[data-enter] .consult-receipt h3 + dl > div:nth-child(2) {
+  --row: 5;
+}
+
+.consult-turn[data-enter] .consult-receipt h3 + dl > div:nth-child(n + 3) {
+  --row: 6;
+}
+
+.consult-turn[data-enter] .consult-receipt__paper > .consult-receipt__total {
+  --row: 7;
+}
+
+.consult-turn[data-enter] .consult-receipt__paper > .consult-receipt__graph {
+  --row: 8;
+}
+
+.consult-turn[data-enter] .consult-receipt__total svg {
+  animation: consult-stamp 320ms cubic-bezier(0.22, 1, 0.36, 1) 1250ms backwards;
+}
+
+/* 다른 방법 카드도 차례로 나온다 */
+.consult-others > * {
+  animation: consult-row-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 440ms backwards;
+}
+
+.consult-others > :nth-child(1) {
+  animation-delay: 170ms;
+}
+
+.consult-others > :nth-child(2) {
+  animation-delay: 260ms;
+}
+
+.consult-others > :nth-child(3) {
+  animation-delay: 350ms;
+}
+
+@keyframes consult-row-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes consult-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(-18deg);
+  }
+}
+
 /* 버튼과 입력창은 화면 아래쪽에 붙인다 */
 .consult-bottom {
   margin-top: auto;
@@ -168,6 +245,7 @@
   align-self: flex-end;
   max-width: 100%;
   margin-right: 0;
+  color: #fff;
   background: #ff9138;
   border-radius: 20px 5px 20px 20px;
 }
@@ -197,7 +275,7 @@
       var(--line) 0 4px,
       transparent 4px 8px
     )
-    top / 100% 1.5px no-repeat;
+    top / 100% 1px no-repeat;
 }
 
 /* ---------- 3-1 물어보기 ---------- */
@@ -285,7 +363,7 @@
 }
 
 .consult-input[data-locked] {
-  background: #f3e6db;
+  background: var(--beige);
 }
 
 .consult-input[data-locked] button {
@@ -342,7 +420,10 @@
 .consult .common-button--secondary {
   color: var(--ink);
   background: #fff;
-  border: 2px solid var(--brown);
+}
+
+.consult .consult-popup .common-button--secondary {
+  background: var(--beige);
 }
 
 .consult .common-button:disabled {
@@ -404,7 +485,7 @@
 .consult-field--empty {
   color: var(--accent);
   background: #fff6ee;
-  border: 1.5px dashed #e5701e;
+  border: 2px dashed #e5701e;
 }
 
 .consult-field--empty input::placeholder {
@@ -524,7 +605,7 @@
 }
 
 .consult-duplicate li:last-child strong {
-  color: #7a60d2;
+  color: #5b41b0;
 }
 
 .consult-duplicate span {
@@ -557,7 +638,7 @@
       var(--line) 0 4px,
       transparent 4px 8px
     )
-    top / 100% 1.5px no-repeat;
+    top / 100% 1px no-repeat;
 }
 
 /* ---------- 3-4 판정 재료 ---------- */
@@ -617,15 +698,14 @@
   color: var(--ink);
   letter-spacing: 0;
   cursor: pointer;
-  background: #fff;
-  border: 1.5px solid var(--outline);
+  background: var(--beige);
+  border: 0;
   border-radius: 14px;
 }
 
 .consult-pill--fill {
   color: #fff;
   background: var(--brown);
-  border-color: var(--brown);
 }
 
 .consult-pill:disabled {
@@ -701,7 +781,7 @@
   letter-spacing: inherit;
   cursor: pointer;
   background: none;
-  border: 1.5px dashed var(--outline);
+  border: 2px dashed var(--outline);
   border-radius: 14px;
 }
 
@@ -719,6 +799,15 @@
   width: 92px;
   height: 83px;
   margin-right: 6px;
+}
+
+/* 아주 좁은 화면에서 모아가 부제목을 가리지 않게 한다 */
+@media (max-width: 345px) {
+  .consult[data-intro] .consult__moa {
+    width: 76px;
+    height: 69px;
+    margin-right: 0;
+  }
 }
 
 .consult[data-intro] .screen__title {
@@ -774,7 +863,7 @@
   text-align: center;
   content: counter(guide);
   counter-increment: guide;
-  background: #f5e6da;
+  background: var(--beige);
   border-radius: 50%;
 }
 
@@ -786,7 +875,7 @@
   width: 100%;
   height: 4px;
   content: '';
-  background: #f3dcc3;
+  background: var(--line);
 }
 
 .consult-guide li[aria-current] {
@@ -795,7 +884,7 @@
 }
 
 .consult-guide li[aria-current]::before {
-  color: var(--ink);
+  color: #fff;
   background: #f5913e;
 }
 
@@ -848,7 +937,7 @@ button.consult-keep {
 
 .consult-money + .common-button {
   flex: none;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 
 .consult-money .consult-frame input {
@@ -892,7 +981,7 @@ button.consult-keep {
 
 .consult-money__chips button {
   min-width: 0;
-  height: 48px;
+  height: 40px;
   padding: 0;
   font: inherit;
   font-size: 14px;
@@ -900,15 +989,14 @@ button.consult-keep {
   color: var(--ink);
   letter-spacing: inherit;
   cursor: pointer;
-  background: #fff;
-  border: 1.5px solid var(--outline);
-  border-radius: 24px;
+  background: var(--beige);
+  border: 0;
+  border-radius: 20px;
 }
 
 .consult-money__chips button[aria-pressed='true'] {
   color: #fff;
   background: var(--brown);
-  border-color: var(--brown);
 }
 
 /* ---------- 계산 중 ---------- */
@@ -978,17 +1066,17 @@ button.consult-keep {
 
 /* ---------- 3-6 판정 결과. 판정마다 아래 색만 바뀐다 ---------- */
 .consult-result {
-  --face: #fff4dc;
+  --face: var(--cream);
   --ring: #f6be3b;
   --tag: #ffd76b;
   --tag-ink: var(--ink);
   --stamp: #d65f12;
   --total: #b04a0a;
   --graph: #f0a81c;
-  --graph-ink: #8f5a00;
-  --end: #ffe9d4;
+  --graph-ink: #9a4a0e;
+  --end: #fdebd2;
   --end-ink: #b04a0a;
-  --end-sub: #b83a3a;
+  --end-sub: #a8344a;
 
   display: flex;
   flex: 1;
@@ -996,43 +1084,43 @@ button.consult-keep {
 }
 
 .consult-result[data-level='safe'] {
-  --face: #eef7e6;
+  --face: #eef6ea;
   --ring: #7fb765;
-  --tag: #dcebcf;
-  --tag-ink: #3f6e38;
+  --tag: #eef6ea;
+  --tag-ink: var(--safe);
   --stamp: #4d7f45;
-  --total: #3a6b33;
+  --total: var(--safe);
   --graph: #69a84f;
-  --graph-ink: #3f6e38;
-  --end: #eef7e6;
-  --end-ink: #3f6e38;
-  --end-sub: #3f6e38;
+  --graph-ink: var(--safe);
+  --end: #eef6ea;
+  --end-ink: var(--safe);
+  --end-sub: var(--safe);
 }
 
 .consult-result[data-level='line'] {
-  --face: #ffeadb;
-  --ring: #f08a45;
-  --tag: #ffe0cc;
-  --tag-ink: #a8480f;
+  --face: #fdebd2;
+  --ring: #f5913e;
+  --tag: #fee2b8;
+  --tag-ink: #9a4a0e;
   --stamp: #c4500f;
-  --total: #c4500f;
-  --graph: #ea6a22;
-  --graph-ink: #b8480c;
-  --end: #ffe9d4;
+  --total: #b04a0a;
+  --graph: #e5701e;
+  --graph-ink: #b04a0a;
+  --end: #fdebd2;
   --end-ink: #b04a0a;
-  --end-sub: #b83a3a;
+  --end-sub: #a8344a;
 }
 
 .consult-result[data-level='short'] {
-  --face: #fde5e2;
+  --face: #fdebec;
   --ring: #e0605a;
-  --tag: #fbd9d6;
-  --tag-ink: #a92f2f;
+  --tag: #fad9d5;
+  --tag-ink: #a8344a;
   --stamp: #cf4545;
-  --total: #b83a3a;
+  --total: #a8344a;
   --graph: #cf4545;
-  --graph-ink: #a92f2f;
-  --end: #fde6e6;
+  --graph-ink: #a8344a;
+  --end: #fdebec;
   --end-ink: #a8344a;
   --end-sub: #a8344a;
 }
@@ -1121,7 +1209,10 @@ button.consult-keep {
   padding: 0 16px 13px;
 }
 
-.consult-receipt header span {
+.consult-receipt header p {
+  display: flex;
+  gap: 12px;
+  margin: 0;
   padding-top: 3px;
   font-size: 12px;
   color: var(--sub);
@@ -1143,7 +1234,7 @@ button.consult-keep {
   font-weight: 400;
   line-height: 36px;
   letter-spacing: 0;
-  background: #f7f0e7;
+  background: var(--field);
   border-radius: 14px;
 }
 
@@ -1173,6 +1264,12 @@ button.consult-keep {
   margin: 0;
   font-weight: 600;
   text-align: right;
+}
+
+.consult-receipt dd span,
+.consult-others dd span {
+  font-weight: 400;
+  color: var(--sub);
 }
 
 .consult-receipt small {
@@ -1265,6 +1362,17 @@ button.consult-keep {
   animation: consult-fade-out 260ms ease-in forwards;
 }
 
+/* 윗부분을 잡고 끌 수 있다. dragSheet.ts */
+.consult-sheet__tag,
+.consult-sheet header {
+  touch-action: none;
+}
+
+/* 위로 끌면 아래에 생기는 틈을 시트 색으로 메운다 */
+.consult-sheet[data-drag] {
+  box-shadow: 0 60px #efe7e2;
+}
+
 html:has(.consult-sheet[open]) {
   overflow: hidden;
 }
@@ -1319,7 +1427,7 @@ html:has(.consult-sheet[open]) {
   color: #fffaf1;
   letter-spacing: 0;
   background: #9a6440;
-  border: 2.2px solid #8b5e3c;
+  border: 2px solid #8b5e3c;
   border-radius: 12px;
   box-shadow: 0 2px 4px rgb(107 69 41 / 0.2);
 }
@@ -1500,6 +1608,32 @@ html:has(.consult-sheet[open]) {
   overflow: visible;
 }
 
+/* 시트가 올라온 다음 선이 왼쪽부터 그려지고, 다 그려지면 위험한 날을 찍는다 */
+.consult-chart[data-draw] .consult-chart__lines {
+  animation: consult-draw 1100ms cubic-bezier(0.45, 0, 0.3, 1) 250ms backwards;
+}
+
+.consult-chart[data-draw] :is(circle, [data-low]) {
+  animation: consult-fade-in 240ms ease-out 1300ms backwards;
+}
+
+/* 선 두께가 잘리지 않게 바깥으로 5px 여유를 둔다 */
+@keyframes consult-draw {
+  from {
+    clip-path: inset(-5px 100% -5px -5px);
+  }
+
+  to {
+    clip-path: inset(-5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .consult-chart[data-draw] :is(.consult-chart__lines, circle, [data-low]) {
+    animation: none;
+  }
+}
+
 .consult-chart text {
   font-size: 12px;
   fill: var(--sub);
@@ -1662,7 +1796,7 @@ html:has(.consult-sheet[open]) {
   font-weight: 600;
   line-height: 24px;
   letter-spacing: -0.02em;
-  background: #f5e8da;
+  background: var(--beige);
   border-radius: 24px;
 }
 
@@ -1732,14 +1866,14 @@ html:has(.consult-sheet[open]) {
   font-size: 14px;
   font-weight: 600;
   line-height: 28px;
-  color: #3a6b33;
-  background: #e6f0dc;
+  color: var(--safe);
+  background: #eef6ea;
   border-radius: 14px;
 }
 
 .consult-others summary span[data-cut] {
   color: var(--accent);
-  background: #ffeccf;
+  background: #fdebd2;
 }
 
 .consult-others dl {
@@ -1853,7 +1987,7 @@ html:has(.consult-sheet[open]) {
 .consult-frame {
   padding: 6px;
   background: #d9a577;
-  border: 2.2px solid #8b5e3c;
+  border: 2px solid #8b5e3c;
   border-radius: 20px;
 }
 
@@ -1865,7 +1999,7 @@ html:has(.consult-sheet[open]) {
   min-height: 67px;
   padding: 0 11px 0 18px;
   background: #fffdf8;
-  border: 1.6px solid #b98058;
+  border: 2px solid #b98058;
   border-radius: 13px;
 }
 
@@ -1930,8 +2064,9 @@ html:has(.consult-sheet[open]) {
   font-size: 14px;
   line-height: 20px;
   color: var(--sub);
-  background: #f5e8da;
+  background: var(--cream);
   border-radius: 24px;
+  box-shadow: var(--shadow);
 }
 
 .consult-ask strong {
@@ -2004,9 +2139,8 @@ html:has(.consult-sheet[open]) {
   min-height: 104px;
   padding: 10px 18px 8px;
   font-size: 14px;
-  font-weight: 500;
-  color: #3a6b33;
-  background: #fff1df;
+  color: var(--sub);
+  background: var(--cream);
   border: 2px solid #e5701e;
   border-radius: 24px;
 }
@@ -2018,7 +2152,7 @@ html:has(.consult-sheet[open]) {
   font-size: 12px;
   font-weight: 600;
   line-height: 24px;
-  color: var(--ink);
+  color: #fff;
   background: #f5913e;
   border-radius: 12px;
 }
@@ -2042,7 +2176,7 @@ html:has(.consult-sheet[open]) {
   appearance: none;
   cursor: pointer;
   background: #fff;
-  border: 1.5px solid #8b6a55;
+  border: 2px solid #8b6a55;
   border-radius: 50%;
 }
 
@@ -2067,7 +2201,7 @@ html:has(.consult-sheet[open]) {
 
 .consult-later .consult-card > * + * {
   border: 0;
-  border-top: 1.5px solid #f0e4d6;
+  border-top: 1px solid #f0e4d6;
 }
 
 .consult-later .consult-card strong,
@@ -2101,7 +2235,27 @@ html:has(.consult-sheet[open]) {
 }
 
 .consult-later em[data-safe] {
-  color: #3a6b33;
+  color: var(--safe);
+}
+
+/* 좁은 화면에서도 날짜가 두 줄로 쪼개지지 않게 한다 */
+.consult-later .consult-card strong,
+.consult-later .consult-card span {
+  flex: none;
+}
+
+@media (max-width: 345px) {
+  .consult-later .consult-card {
+    padding: 6px 14px;
+  }
+
+  .consult-later .consult-card span {
+    margin-left: 7px;
+  }
+
+  .consult-later em {
+    margin-right: 8px;
+  }
 }
 
 /* 달력 */
@@ -2158,15 +2312,15 @@ html:has(.consult-sheet[open]) {
 }
 
 .consult-calendar__days span:first-child {
-  color: #b83a3a;
+  color: #a8344a;
 }
 
 .consult-calendar__days button[data-sunday] {
-  color: #b83a3a;
+  color: #a8344a;
 }
 
 .consult-calendar__days button:hover:not(:disabled) {
-  background: #f5e8da;
+  background: var(--beige);
 }
 
 .consult-calendar__days button[aria-pressed='true'] {
@@ -2266,6 +2420,65 @@ html:has(.consult-sheet[open]) {
   margin: 0 auto 12px;
 }
 
+/* 도토리를 받을 때 아이콘 자리에서 터지는 조각들 */
+.consult-confetti {
+  position: absolute;
+  top: 55px;
+  left: 50%;
+  pointer-events: none;
+}
+
+.consult-confetti > * {
+  position: absolute;
+  width: 9px;
+  height: 14px;
+  margin: -7px -4.5px;
+  background: var(--color);
+  border-radius: 2px;
+  opacity: 0;
+  animation: consult-confetti 1.8s 180ms;
+}
+
+.consult-confetti > :nth-child(even) {
+  height: 9px;
+  border-radius: 50%;
+}
+
+.consult-confetti > img {
+  width: 20px;
+  height: auto;
+  margin: -10px;
+  background: none;
+  border-radius: 0;
+}
+
+/* 조각이 팝업 밖으로도 날아가게 한다. 화면이 아주 낮으면 팝업 스크롤이 먼저다 */
+@media (min-height: 480px) {
+  .consult-popup:has(.consult-confetti) {
+    overflow: visible;
+  }
+}
+
+@keyframes consult-confetti {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(calc(var(--spin) / 2));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1.35), calc(var(--y) + 420px))
+      rotate(var(--spin));
+  }
+}
+
 .consult-popup > img[data-empty] {
   opacity: 0.45;
 }
@@ -2297,7 +2510,7 @@ html:has(.consult-sheet[open]) {
   font-weight: 600;
   color: var(--ink);
   letter-spacing: -0.02em;
-  background: #f5e8da;
+  background: var(--beige);
   border-radius: 22px;
 }
 
@@ -2309,7 +2522,7 @@ html:has(.consult-sheet[open]) {
 
 .consult-popup__actions {
   display: grid;
-  margin-top: 23px;
+  margin-top: 24px;
 }
 
 .consult-popup__actions:has(:nth-child(2)) {
@@ -2336,11 +2549,6 @@ html:has(.consult-sheet[open]) {
 .consult-popup[data-even] .consult-popup__actions {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-top: 27px;
-}
-
-.consult-popup[data-even] > p + .consult-popup__actions {
-  margin-top: 31px;
 }
 
 .consult-popup__balance {
@@ -2513,6 +2721,12 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
   .consult-chat > .consult-bubble:nth-last-child(2),
   .consult-turn[data-enter] > :not(dialog) {
     animation-name: consult-fade-in;
+  }
+
+  .consult-turn[data-enter] .consult-receipt *,
+  .consult-others > *,
+  .consult-confetti > * {
+    animation: none !important;
   }
 }
 
