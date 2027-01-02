@@ -130,17 +130,18 @@ export default function DecisionFlow({
   const [done, setDone] = useState<{
     decision: Decision
     acorns: number
+    guideAcorns: number
   } | null>(null)
 
   async function save(decision: Decision) {
     // 버튼을 바로 비활성화해서 빠르게 두 번 눌러도 한 번만 저장한다
     flushSync(() => setSaving(true))
     try {
-      const acorns = again
-        ? (await saveAgain(), 0)
+      const reward = again
+        ? (await saveAgain(), { acorns: 0, guideAcorns: 0 })
         : await saveDecision(decision)
       onSaved?.(decision)
-      setDone({ decision, acorns })
+      setDone({ decision, ...reward })
     } catch {
       // 시트와 적은 내용은 그대로 두고 다시 누를 수 있게 한다
       setSaving(false)
@@ -168,7 +169,11 @@ export default function DecisionFlow({
 
   if (sheetGone && (again || !done)) return null
   if (sheetGone && done) {
-    const { decision, acorns } = done
+    const { decision, acorns, guideAcorns } = done
+    const goHome = () => {
+      onHome?.()
+      toast.reward(guideAcorns, '시작 가이드 완료')
+    }
     let detail = intro
       ? `통장에 ${formatWon(balance)} 그대로 있어`
       : '저축을 지키기로 했어'
@@ -197,9 +202,9 @@ export default function DecisionFlow({
         title={acorns > 0 ? `도토리 ${acorns}개를 받았어!` : '결정을 적어 뒀어'}
         detail={acorns > 0 ? detail : '오늘 판정 도토리는 다 받았어'}
         actions={(close) => (
-          <Button onClick={() => close(() => onHome?.())}>모아의 집으로</Button>
+          <Button onClick={() => close(goHome)}>모아의 집으로</Button>
         )}
-        onEscape={() => onHome?.()}
+        onEscape={goHome}
       >
         {kept > 0 && (
           <p className="consult-popup__kept">
