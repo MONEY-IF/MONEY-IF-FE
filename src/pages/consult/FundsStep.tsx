@@ -5,9 +5,11 @@ import AmountInput from './AmountInput'
 import Bubble from './Bubble'
 import type { Plan } from './consultMock'
 import { formatWon } from './formatWon'
+import { toPlan } from './plan/planDraft'
+import PlanEditor from './plan/PlanEditor'
 import PlanList from './PlanList'
-import PlanSheet from './PlanSheet'
 import Popup from './Popup'
+import { transition } from './transition'
 
 type FundsStepProps = {
   /** 처음 하는 상담인지 */
@@ -36,6 +38,8 @@ export default function FundsStep({
   const [draft, setDraft] = useState<number | null>(null)
   const [editing, setEditing] = useState(false)
   const [adding, setAdding] = useState(false)
+  /** 방금 추가한 일정 */
+  const [added, setAdded] = useState<Plan | null>(null)
   /** 계좌 연결 팝업. 실제 연결은 아직 없어서 준비 중만 알린다 */
   const [linking, setLinking] = useState<'ask' | 'soon' | null>(null)
   /** 두 번째 상담부터 잔액이 그대로인지 먼저 묻는다 */
@@ -44,9 +48,11 @@ export default function FundsStep({
   return (
     <>
       <Bubble>
-        {first
-          ? '처음 한 번만 적으면, 다음부터는 잔액만 확인하면 돼'
-          : '이번에도 잔액만 확인해 줘'}
+        {added
+          ? `${added.name}도 계산에 넣었어!`
+          : first
+            ? '처음 한 번만 적으면, 다음부터는 잔액만 확인하면 돼'
+            : '이번에도 잔액만 확인해 줘'}
       </Bubble>
 
       <form
@@ -95,7 +101,7 @@ export default function FundsStep({
 
       <section className="consult-card consult-plans">
         <h2 className="consult-card__title">계산에 쓰는 일정</h2>
-        <PlanList plans={plans} keep={keep} />
+        <PlanList plans={plans} keep={keep} added={added} />
         <button
           type="button"
           className="consult-add"
@@ -112,10 +118,16 @@ export default function FundsStep({
       </div>
 
       {adding && (
-        <PlanSheet
-          plans={plans}
-          onSave={onAddPlan}
-          onClose={() => setAdding(false)}
+        <PlanEditor
+          onSave={(entry) => {
+            const plan = toPlan(entry)
+            transition('close', () => {
+              onAddPlan(plan)
+              setAdded(plan)
+              setAdding(false)
+            })
+          }}
+          onClose={() => transition('close', () => setAdding(false))}
         />
       )}
 

@@ -5,8 +5,11 @@ import Bubble from './Bubble'
 import type { Plan } from './consultMock'
 import { formatWon } from './formatWon'
 import MoneySheet from './MoneySheet'
+import { fromPlan, toPlan } from './plan/planDraft'
+import PlanEditor from './plan/PlanEditor'
 import PlanList, { type Writable } from './PlanList'
 import PlanSheet from './PlanSheet'
+import { transition } from './transition'
 
 type FirstFundsStepProps = {
   /** 아직 안 적었으면 null */
@@ -34,11 +37,18 @@ export default function FirstFundsStep({
     what: Writable | 'balance' | 'add'
     at?: number
   } | null>(null)
+  /** 방금 추가한 일정 */
+  const [added, setAdded] = useState<Plan | null>(null)
   const what = writing?.what
   /** 고치는 중인 일정 */
   const plan = plans[writing?.at ?? -1]
   const close = () => setWriting(null)
-  const savePlan = (changed: Plan) => onWritePlan(changed, writing?.at)
+  const savePlan = (changed: Plan) => {
+    setAdded(null)
+    onWritePlan(changed, writing?.at)
+  }
+  /** 수입·지출 추가 시트에서 적은 것은 같은 시트에서 고친다 */
+  const inEditor = what === 'add' || what === 'trip' || !!plan?.icon
   const has = (kind: Plan['kind']) => plans.some((p) => p.kind === kind)
   /** 나갈 돈과 마지노선은 없을 수도 있어서 안 적어도 된다 */
   const ready = balance !== null && has('income') && has('living')
@@ -46,9 +56,11 @@ export default function FirstFundsStep({
   return (
     <>
       <Bubble>
-        {ready
-          ? '다 적었어! 이제 바로 계산할 수 있어'
-          : '처음 한 번만 적으면, 다음부터는 잔액만 확인하면 돼'}
+        {added
+          ? `${added.name}도 계산에 넣었어!`
+          : ready
+            ? '다 적었어! 이제 바로 계산할 수 있어'
+            : '처음 한 번만 적으면, 다음부터는 잔액만 확인하면 돼'}
       </Bubble>
 
       <section className="consult-card consult-balance">
@@ -73,6 +85,7 @@ export default function FirstFundsStep({
         <PlanList
           plans={plans}
           keep={keep}
+          added={added}
           onWrite={(what, at) => setWriting({ what, at })}
         />
         {has('income') && (
@@ -100,9 +113,22 @@ export default function FirstFundsStep({
           onClose={close}
         />
       )}
-      {(what === 'income' || what === 'trip' || what === 'add') && (
+      {inEditor && (
+        <PlanEditor
+          entry={fromPlan(plan)}
+          onSave={(entry) => {
+            const changed = toPlan(entry)
+            transition('close', () => {
+              savePlan(changed)
+              if (!plan) setAdded(changed)
+              close()
+            })
+          }}
+          onClose={() => transition('close', close)}
+        />
+      )}
+      {what === 'income' && !inEditor && (
         <PlanSheet
-          kind={what === 'add' ? undefined : what}
           income={plan}
           plans={plans}
           onSave={savePlan}

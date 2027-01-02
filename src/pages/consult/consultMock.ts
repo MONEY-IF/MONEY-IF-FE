@@ -1,5 +1,7 @@
 // 판정 API가 나올 때까지 쓰는 목 데이터. 문장 이해와 판정 계산은 서버가 하고, 여기서는 시안의 예시 값을 돌려준다.
 
+import type { PlanIcon } from './plan/planIcons'
+
 /** 서버가 알려줄 오늘 날짜. 시안 기준일 */
 export const TODAY = '2026-11-12'
 
@@ -42,13 +44,16 @@ export function understand(text: string): Ask {
 
 /** 계산에 쓰는 일정. 들어오는 돈은 +, 나가는 돈은 - */
 export type Plan = {
+  /** trip은 날짜가 정해졌거나 매달 나가는 돈 */
   kind: 'income' | 'saving' | 'trip' | 'living'
+  /** 수입·지출 추가에서 고른 아이콘. 없으면 kind에 맞는 것을 쓴다 */
+  icon?: PlanIcon
   name: string
   when: string
   amount: number
-  /** 날짜가 정해진 지출만. YYYY-MM-DD */
+  /** 한 번만 들어오거나 나가는 돈만. YYYY-MM-DD */
   date?: string
-  /** 매달 들어오는 돈만. 며칠에 들어오는지 */
+  /** 매달 들어오거나 나가는 돈만. 며칠인지 */
   day?: number
   /** 저축만. 이번 달에 모을 돈 */
   thisMonth?: number
@@ -92,7 +97,7 @@ export const FIRST_PLANS: Plan[] = [
     name: '저축 목표',
     when: '매달 15일',
     amount: -300_000,
-    thisMonth: 190_000,
+    thisMonth: 300_000,
   },
 ]
 
