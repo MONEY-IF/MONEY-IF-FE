@@ -463,6 +463,7 @@
     /* 가운데 놓인 휴대폰 모양 홈(480px)과 안 겹치는 너비. PC 홈을 만들 때 308px로 맞춘다 */
     width: min(308px, calc((100vw - var(--nav-side-width) - 480px) / 2 - 36px));
     height: 48px;
+    padding: 0; /* 폭 1024px에서 글자가 두 줄이 되지 않게 한다 */
     font: var(--mif-title-18);
     color: var(--mif-text-inverse);
     background: var(--mif-action-money);
