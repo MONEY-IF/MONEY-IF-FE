@@ -50,6 +50,27 @@
   padding-top: 44px;
 }
 
+/* 이름표를 잡고 끌 수 있다. 이름표 옆 빈자리까지 손잡이로 쓴다. ../dragSheet.ts */
+.plan-drag {
+  display: contents;
+}
+
+.common-dialog--sheet:has(.plan-editor) .common-dialog__title {
+  touch-action: none;
+}
+
+.common-dialog--sheet:has(.plan-editor) .common-dialog__title::after {
+  position: absolute;
+  inset: 0 auto auto -24px;
+  width: min(330px, calc(100vw - 60px));
+  height: 58px;
+  content: '';
+}
+
+.common-dialog--sheet:has(.plan-editor)[data-drag] {
+  box-shadow: 0 60px #efe7e2;
+}
+
 .common-dialog--sheet:has(.plan-editor)[open] {
   animation: plan-slide-up 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -533,7 +554,8 @@
 }
 
 /* 시트 안 화면이 바뀔 때 높이가 이어서 늘고 준다 */
-html[data-motion='sheet'] .common-dialog--sheet:has(.plan-editor) {
+html:is([data-motion='sheet'], [data-motion='close'])
+  .common-dialog--sheet:has(.plan-editor) {
   view-transition-name: plan-sheet;
 }
 
@@ -551,13 +573,30 @@ html[data-motion='sheet'] .common-dialog--sheet:has(.plan-editor) {
   inset: -18px 0 0;
 }
 
+/* 닫을 때는 시트가 내려가고 뒤가 밝아진다 */
+[data-motion='close']::view-transition-group(plan-sheet) {
+  animation: plan-slide-down 260ms ease-in both;
+}
+
+[data-motion='close']::view-transition-old(plan-sheet) {
+  animation: none;
+}
+
+@keyframes plan-slide-down {
+  to {
+    /* 위로 나온 이름표까지 화면 밖으로 */
+    translate: 0 calc(100% + 24px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .common-dialog--sheet:has(.plan-editor)[open],
   .plan-submit b {
     animation: none;
   }
 
-  ::view-transition-group(plan-sheet) {
+  ::view-transition-group(plan-sheet),
+  [data-motion='close']::view-transition-group(plan-sheet) {
     animation-duration: 1ms;
   }
 }

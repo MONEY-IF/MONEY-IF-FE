@@ -46,8 +46,8 @@ export type Verdict = {
   /** low 날짜까지 들어오고 나가는 돈 */
   moneyIn: UsedValue[]
   moneyOut: UsedValue[]
-  /** low 다음에 들어오는 돈 */
-  nextIncome: { label: string; date: string }
+  /** low 다음에 들어오는 돈. 없으면 null */
+  nextIncome: { label: string; date: string } | null
   /** 다른 방법. 안전이면 비어 있다 */
   others: Other[]
 }
@@ -72,15 +72,18 @@ const DAYS = Array.from({ length: LAST_DAY + 1 }, (_, day) =>
 /** 계산할 수 있는 마지막 날 */
 export const LAST_DATE = DAYS[LAST_DAY]
 
-/** 31일로 적었는데 30일까지만 있는 달이면 그달 마지막 날에 들어온다 */
-const incomesOn = (date: string) => {
+/**
+ * 그날 들어오거나 나가는 일정인지. 31일로 적었는데 30일까지만 있는 달이면 그달 마지막 날로 본다.
+ * 매달 하는 것 중 오늘 것은 이미 통장 잔액에 들어 있다
+ */
+const isOn = (plan: Plan, date: string) => {
+  if (!plan.day) return plan.date === date
   const day = Number(date.slice(8))
   const lastDay = addDays(date, 1).endsWith('-01')
-  return FUNDS.plans.filter(
-    ({ day: payday }) =>
-      payday && (day === payday || (lastDay && day < payday)),
-  )
+  return date !== TODAY && (day === plan.day || (lastDay && day < plan.day))
 }
+const incomesOn = (date: string) =>
+  FUNDS.plans.filter((p) => p.kind === 'income' && isOn(p, date))
 const isPayday = (date: string) => incomesOn(date).length > 0
 /** 그날 들어오는 돈의 이름. 같은 날이면 '월급, 용돈' */
 const incomeNames = (date: string) =>
@@ -97,19 +100,18 @@ const savingOn = (date: string) => {
 type Scenario = {
   balance: number
   saving: boolean
-  /** 날짜가 정해진 지출 */
-  dated: Plan[]
+  /** 날짜나 매달 며칠이 정해진 일정 */
+  plans: Plan[]
   buy?: { date: string; amount: number }
 }
 
-function balances({ balance, saving, dated, buy }: Scenario): number[] {
+function balances({ balance, saving, plans, buy }: Scenario): number[] {
   const living = amountOf('living')
   let left = balance
   return DAYS.map((date, day) => {
     if (day > 0) left -= living
-    if (day > 0) for (const income of incomesOn(date)) left += income.amount
     if (saving) left -= savingOn(date)
-    for (const plan of dated) if (date === plan.date) left += plan.amount
+    for (const plan of plans) if (isOn(plan, date)) left += plan.amount
     if (date === buy?.date) left -= buy.amount
     return left
   })
@@ -183,8 +185,8 @@ export function calculate(
   const buyDay = Math.min(daysBetween(TODAY, ask.date), LAST_DAY)
   const buy = { date: DAYS[buyDay], amount }
   const sameAt = indexOfPlan(same)
-  const dated = FUNDS.plans.filter((p, i) => p.date && i !== sameAt)
-  const base = { balance, saving: true, dated }
+  const plans = FUNDS.plans.filter((_, i) => i !== sameAt)
+  const base = { balance, saving: true, plans }
 
   const lowest = (list: number[]) => Math.min(...list.slice(buyDay))
   const skip = balances(base)
@@ -204,11 +206,13 @@ export function calculate(
   const emptyDay = result.findIndex((left) => left <= 0)
 
   const until = DAYS.slice(0, lowDay + 1)
-  const paydays = until.slice(1).filter(isPayday)
+  const paydays = until.filter(isPayday)
   const savings = until.map(savingOn).filter(Boolean)
   const savingName = planOf('saving')?.name ?? ''
-  let nextPayday = addDays(low.date, 1)
-  while (!isPayday(nextPayday)) nextPayday = addDays(nextPayday, 1)
+  // 매달 들어오는 돈이 있으면 31일 안에 온다. 한 번만 들어오는 돈뿐이면 없을 수 있다
+  const nextPayday = Array.from({ length: 31 }, (_, day) =>
+    addDays(low.date, day + 1),
+  ).find(isPayday)
 
   const moneyOut: UsedValue[] = [{ label: ask.item, amount }]
   if (saving && savings.length > 0)
@@ -216,9 +220,16 @@ export function calculate(
       label: `${savingName}${savings.length > 1 ? ` ${savings.length}번` : ''}`,
       amount: savings.reduce((sum, won) => sum + won, 0),
     })
-  for (const { name, date, amount } of dated)
-    if (date && until.includes(date))
-      moneyOut.push({ label: `${monthDay(date)} ${name}`, amount: -amount })
+  for (const plan of plans) {
+    const times = until.filter((date) => isOn(plan, date)).length
+    if (plan.kind === 'income' || times === 0) continue
+    moneyOut.push({
+      label: plan.date
+        ? `${monthDay(plan.date)} ${plan.name}`
+        : `${plan.name}${times > 1 ? ` ${times}번` : ''}`,
+      amount: -plan.amount * times,
+    })
+  }
   if (lowDay > 0)
     moneyOut.push({
       label: `생활비 ${lowDay}일`,
@@ -253,10 +264,12 @@ export function calculate(
       ),
     ],
     moneyOut,
-    nextIncome: {
-      label: `${Number(nextPayday.slice(5, 7))}월 ${incomeNames(nextPayday)}`,
-      date: nextPayday,
-    },
+    nextIncome: nextPayday
+      ? {
+          label: `${Number(nextPayday.slice(5, 7))}월 ${incomeNames(nextPayday)}`,
+          date: nextPayday,
+        }
+      : null,
   }
 }
 

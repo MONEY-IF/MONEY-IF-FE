@@ -732,6 +732,14 @@
   line-height: 20px;
 }
 
+/* 방금 추가한 일정 */
+.consult-plans li[data-added] {
+  padding: 0 8px;
+  margin: 0 -8px;
+  background: #fff6e6;
+  border-radius: 12px;
+}
+
 .consult-plans li p {
   flex: 1;
   min-width: 0;
@@ -973,10 +981,6 @@ button.consult-keep {
   display: grid;
   grid-template-columns: 74fr 74fr 74fr 96fr;
   gap: 8px;
-}
-
-.consult-money__chips.consult-money__kinds {
-  grid-template-columns: 1fr 1fr;
 }
 
 .consult-money__chips button {
