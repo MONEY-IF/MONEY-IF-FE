@@ -1,7 +1,10 @@
-import NavMenu, { type NavTab } from '../../components/nav/NavMenu'
+import HomeCounters from '../../components/counters/HomeCounters'
+import NavMenu, {
+  type NavLink,
+  type NavTab,
+} from '../../components/nav/NavMenu'
 import SpeechBubble from '../../components/speech-bubble/SpeechBubble'
 import GoalCard from './GoalCard'
-import HomeCounters from '../../components/counters/HomeCounters'
 import type { HomeData } from './homeMock'
 import HomeMoa from './HomeMoa'
 import HomeRoom from './HomeRoom'
@@ -22,17 +25,7 @@ import './HomePage.css'
 
 /** 홈에서 갈 수 있는 곳 */
 export type HomeLink =
-  | NavTab
-  | 'storage'
-  | 'acorn-guide'
-  | 'goal'
-  | 'set-goal'
-  | 'growth'
-  | 'notifications'
-  | 'letters'
-  | 'missions'
-  | 'record'
-  | 'start-guide'
+  NavTab | NavLink | 'set-goal' | 'growth' | 'record' | 'start-guide'
 
 type HomePageProps = {
   data: HomeData
@@ -42,7 +35,7 @@ type HomePageProps = {
 
 /** 모아의 집. 방 위에 저축 목표, 레벨 간판, 바로가기, 말풍선을 놓는다 */
 function HomePage({ data, onOpen }: HomePageProps) {
-  const { goal, counters, growth, news, canConsult, startGuide } = data
+  const { goal, counters, growth, news, canConsult, startGuide, pcMenu } = data
   const guide = useMissionGuide(startGuide)
   const { showMoa, showHint, holdProps } = useHomeBubble(
     canConsult,
@@ -119,6 +112,8 @@ function HomePage({ data, onOpen }: HomePageProps) {
         current="home"
         onSelect={(tab) => tab !== 'home' && onOpen(tab)}
         onRecord={() => onOpen(goal ? 'record' : 'set-goal')}
+        info={{ ...counters, ...pcMenu }}
+        onOpen={(to) => (to === 'missions' ? openMissions() : onOpen(to))}
       />
     </>
   )

@@ -1,4 +1,5 @@
 // 홈 API가 나오기 전까지 쓰는 가짜 데이터. API 모양이 정해지면 맞춰서 바꾼다.
+import type { NavInfo } from '../../components/nav/NavMenu'
 
 /** 이번 달 저축 목표. 금액은 원 단위이고, 계산은 모두 서버가 한다 */
 export type SavingGoal = {
@@ -59,6 +60,18 @@ export const mockHomeNews: HomeNews = {
   hasMission: false,
 }
 
+/** PC 왼쪽 메뉴에만 쓰는 값 (이름, 로그인 방법, 새 소식 수, 저축일 날짜) */
+export type HomePcMenu = Omit<NavInfo, keyof typeof mockCounters>
+
+export const mockPcMenu: HomePcMenu = {
+  name: '도토리',
+  loginMethod: 'kakao',
+  newNotifications: 2,
+  newLetters: 1,
+  missions: 0,
+  savingDay: { date: '2026-11-15', status: 'COUNTDOWN', daysLeft: 3 },
+}
+
 /** 처음 온 사람이 할 일 두 가지. 끝냈으면 true */
 export type StartGuide = {
   /** 첫 저축 기록하기 */
@@ -78,6 +91,7 @@ export type HomeData = {
   canConsult: boolean
   /** 시작 가이드를 다 끝냈으면 null */
   startGuide: StartGuide | null
+  pcMenu: HomePcMenu
 }
 
 export const mockHome: HomeData = {
@@ -87,6 +101,7 @@ export const mockHome: HomeData = {
   news: mockHomeNews,
   canConsult: true,
   startGuide: null,
+  pcMenu: mockPcMenu,
 }
 
 /** 가입하고 처음 들어온 홈 */
@@ -97,6 +112,7 @@ export const mockFirstHome: HomeData = {
   news: { ...mockHomeNews, hasNewNotification: false, hasNewLetter: false },
   canConsult: true,
   startGuide: { recorded: false, consulted: false },
+  pcMenu: { ...mockPcMenu, newNotifications: 0, newLetters: 0, missions: 2 },
 }
 
 /** 저축 목표를 정하지 않은 홈 */
@@ -105,4 +121,5 @@ export const mockNoGoalHome: HomeData = {
   goal: null,
   news: { ...mockFirstHome.news, savingDay: null },
   startGuide: null,
+  pcMenu: { ...mockFirstHome.pcMenu, missions: 0, savingDay: null },
 }
