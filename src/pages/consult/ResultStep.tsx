@@ -7,15 +7,9 @@ import { formatWon, wonParts } from './formatWon'
 import GraphSheet from './GraphSheet'
 import EffectValue from './EffectValue'
 import type { Verdict } from './judgeMock'
+import { LEVELS } from './levels'
 import { moaImage } from './moaImages'
 import Stamp from './Stamp'
-
-const LEVELS = {
-  safe: { name: '안전', line: '저축 그대로 지키면서 살 수 있어!' },
-  savings: { name: '저축 침범', line: '지금 사면 저축이 줄어!' },
-  line: { name: '마지노선 침범', line: '저축을 멈춰도 네가 정한 선을 넘어' },
-  short: { name: '잔액 부족', line: '저축을 멈춰도 돈이 모자라' },
-}
 
 function Won({ won }: { won: number }) {
   const [major, minor] = wonParts(won)
@@ -47,13 +41,16 @@ function Face({ level }: { level: Verdict['level'] }) {
 
 type ResultStepProps = {
   verdict: Verdict
-  onOpenOthers: () => void
-  onDecide: () => void
+  /** 이전 대화. 보기만 하고 결정할 수 없다 */
+  past?: boolean
+  onOpenOthers?: () => void
+  onDecide?: () => void
 }
 
 /** 3-6 판정 결과. 네 가지 판정은 색과 글만 다르다 */
 export default function ResultStep({
   verdict,
+  past = false,
   onOpenOthers,
   onDecide,
 }: ResultStepProps) {
@@ -118,18 +115,21 @@ export default function ResultStep({
         </div>
       </section>
 
-      <div className="consult-actions consult-bottom">
-        {level !== 'safe' && (
-          <Button variant="secondary" onClick={onOpenOthers}>
-            다른 방법 보기
-          </Button>
-        )}
-        <Button onClick={onDecide}>결정하기</Button>
-      </div>
+      {!past && (
+        <div className="consult-actions consult-bottom">
+          {level !== 'safe' && (
+            <Button variant="secondary" onClick={onOpenOthers}>
+              다른 방법 보기
+            </Button>
+          )}
+          <Button onClick={onDecide}>결정하기</Button>
+        </div>
+      )}
 
       {graphOpen && (
         <GraphSheet
           verdict={verdict}
+          past={past}
           face={<Face level={level} />}
           onClose={() => setGraphOpen(false)}
         />

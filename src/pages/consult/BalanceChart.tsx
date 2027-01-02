@@ -11,12 +11,18 @@ type Tick = { day: number; low?: boolean }
 
 type BalanceChartProps = {
   verdict: Verdict
+  /** 첫날을 부르는 말. '오늘'이나 '그날' */
+  today: string
   /** 선이 왼쪽부터 그려지게 할지 */
   draw: boolean
 }
 
 /** 오늘부터 3개월 동안의 통장 잔액. 가장 위험한 날에 동그라미를 찍는다 */
-export default function BalanceChart({ verdict, draw }: BalanceChartProps) {
+export default function BalanceChart({
+  verdict,
+  today,
+  draw,
+}: BalanceChartProps) {
   const { date, forecast, keep, low, emptyDate } = verdict
   const { skip, buy, paydays } = forecast
   const last = skip.length - 1
@@ -95,7 +101,7 @@ export default function BalanceChart({ verdict, draw }: BalanceChartProps) {
         strokeWidth="3"
       />
       <text x="0" y="181" data-low={markDay === 0 || undefined}>
-        오늘
+        {today}
       </text>
       {ticks.map((tick) => (
         <text

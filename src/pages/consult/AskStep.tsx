@@ -4,6 +4,7 @@ import shoe from '../../assets/consult/shoe.svg'
 import Bubble from './Bubble'
 import Chevron from './Chevron'
 import Composer from './Composer'
+import HistoryButton from './HistoryButton'
 
 const EXAMPLES = [
   { icon: headphone, text: '오늘 30만 원짜리 헤드폰 사도 돼?' },
@@ -21,10 +22,12 @@ type AskStepProps = {
   /** 첫 판정인지 */
   intro: boolean
   onAsk: (text: string) => void
+  /** [이전 대화]를 눌렀을 때 */
+  onOpenHistory: () => void
 }
 
 /** 3-1 물어보기 */
-export default function AskStep({ intro, onAsk }: AskStepProps) {
+export default function AskStep({ intro, onAsk, onOpenHistory }: AskStepProps) {
   return (
     <>
       {intro && (
@@ -57,6 +60,8 @@ export default function AskStep({ intro, onAsk }: AskStepProps) {
         </ul>
       </section>
 
+      {/* 첫 판정에는 이전 대화가 없다 */}
+      {!intro && <HistoryButton onClick={onOpenHistory} />}
       <Composer placeholder="뭔지, 얼마인지 적어 줘" onSend={onAsk} />
     </>
   )

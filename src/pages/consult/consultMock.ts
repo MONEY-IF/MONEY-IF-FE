@@ -90,6 +90,18 @@ export const FUNDS = {
   ] satisfies Plan[] as Plan[],
 }
 
+/** 처음 값. 이전 대화 예시를 계산할 때 쓴다 */
+export const START_FUNDS = { ...FUNDS }
+
+/** 구매 예정일이 된 예정지출. 언제 묻는지 정해지면 서버가 알려준다 */
+export const DUE_PLAN = {
+  kind: 'trip',
+  name: '헤드폰',
+  when: '12/12',
+  amount: -300_000,
+  date: '2026-12-12',
+} satisfies Plan
+
 /** 첫 판정 전에 정해져 있는 것. 저축 목표는 가입할 때 정한다 */
 export const FIRST_PLANS: Plan[] = [
   {

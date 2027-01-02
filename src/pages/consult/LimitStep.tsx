@@ -4,6 +4,7 @@ import shoe from '../../assets/consult/shoe.svg'
 import Bubble from './Bubble'
 import Composer from './Composer'
 import { formatWon } from './formatWon'
+import HistoryButton from './HistoryButton'
 import { today } from './todayMock'
 
 /** 시안에 그림이 있는 물건만. 나머지는 그림 자리를 비워 둔다 */
@@ -17,7 +18,12 @@ const ICONS: Record<string, string> = {
 const RESULTS = { buy: '샀어', later: '미뤘어', skip: '안 샀어', plan: '' }
 
 /** 하루 3번을 다 쓴 날 다시 들어왔을 때 */
-export default function LimitStep() {
+export default function LimitStep({
+  onOpenHistory,
+}: {
+  /** [이전 대화]를 눌렀을 때 */
+  onOpenHistory: () => void
+}) {
   return (
     <>
       <Bubble>오늘은 세 번 다 봤어</Bubble>
@@ -38,6 +44,7 @@ export default function LimitStep() {
         </ul>
       </section>
 
+      <HistoryButton onClick={onOpenHistory} />
       <Composer locked />
     </>
   )
