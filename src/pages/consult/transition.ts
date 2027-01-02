@@ -1,7 +1,7 @@
 import { flushSync } from 'react-dom'
 
-/** open 옆에서 열기, back 되돌아가기, sheet 시트 안 화면, card 카드 펼치기 */
-export type Motion = 'open' | 'back' | 'sheet' | 'card'
+/** open 옆에서 열기, back 되돌아가기, sheet 시트 안 화면, close 시트 닫기, card 카드 펼치기 */
+export type Motion = 'open' | 'back' | 'sheet' | 'close' | 'card'
 
 let latest: ViewTransition | undefined
 

@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import calendar from '../../assets/consult/calendar.svg'
 import Button from '../../components/common/Button'
 import AmountInput from './AmountInput'
-import Calendar from './Calendar'
 import Chevron from './Chevron'
-import { TODAY, type Plan } from './consultMock'
-import { addDays, monthDay } from './dates'
+import type { Plan } from './consultMock'
 import { formatWon } from './formatWon'
 import Sheet from './Sheet'
 import { transition } from './transition'
@@ -13,8 +10,6 @@ import { transition } from './transition'
 const INCOMES = ['알바비', '월급', '용돈']
 
 type PlanSheetProps = {
-  /** 무엇을 적을지. 없으면 시트 위에서 고른다 */
-  kind?: 'income' | 'trip'
   /** 고칠 수입 */
   income?: Plan
   /** 지금까지 적은 일정. 이미 적은 수입 이름은 먼저 골라 두지 않는다 */
@@ -23,17 +18,14 @@ type PlanSheetProps = {
   onClose: () => void
 }
 
-/** 매달 들어오는 돈이나 날짜가 정해진 나갈 돈(예정지출)을 적는 시트 */
+/** 매달 들어오는 돈을 적는 시트. 나갈 돈은 PlanEditor에서 적는다 */
 export default function PlanSheet({
-  kind: fixedKind,
   income,
   plans,
   onSave,
   onClose,
 }: PlanSheetProps) {
-  const [kind, setKind] = useState(fixedKind ?? 'income')
   const [amount, setAmount] = useState(income?.amount ?? null)
-  // 들어오는 돈
   const [day, setDay] = useState(income?.day ?? 10)
   const [source, setSource] = useState(
     income?.name ??
@@ -42,11 +34,6 @@ export default function PlanSheet({
   )
   /** 직접 적기를 골랐는지 */
   const [custom, setCustom] = useState(!INCOMES.includes(source))
-  // 나갈 돈
-  const [name, setName] = useState('')
-  const [date, setDate] = useState('')
-  /** 달력에서 고르는 중인 날. null이면 달력을 닫은 상태 */
-  const [picking, setPicking] = useState<string | null>(null)
   /** 매달 며칠인지 고르는 중인 날. null이면 닫은 상태 */
   const [pickingDay, setPickingDay] = useState<number | null>(null)
   const pickerRef = useRef<HTMLButtonElement>(null)
@@ -54,15 +41,10 @@ export default function PlanSheet({
   const closePicker = (change?: () => void) =>
     transition('sheet', () => {
       change?.()
-      setPicking(null)
       setPickingDay(null)
       queueMicrotask(() => pickerRef.current?.focus())
     })
-  const isIncome = kind === 'income'
-  // 아래 둘은 칸 수가 달라져서, 시트 높이가 부드럽게 이어지게 바꾼다
-  const switchTo = (next: typeof kind) => {
-    if (next !== kind) transition('sheet', () => setKind(next))
-  }
+  // 칸 수가 달라져서, 시트 높이가 부드럽게 이어지게 바꾼다
   const pickSource = (option: string | null) => {
     const change = () => {
       setCustom(option === null)
@@ -80,49 +62,14 @@ export default function PlanSheet({
   }, [])
 
   function save() {
-    if (isIncome) {
-      onSave({
-        kind,
-        name: source.trim(),
-        when: `매달 ${day}일`,
-        amount: amount!,
-        day,
-      })
-      return
-    }
-    const [, month, dayOfMonth] = date.split('-').map(Number)
     onSave({
-      kind,
-      name: name.trim(),
-      when: `${month}/${dayOfMonth}`,
-      amount: -amount!,
-      date,
+      kind: 'income',
+      name: source.trim(),
+      when: `매달 ${day}일`,
+      amount: amount!,
+      day,
     })
   }
-
-  if (picking)
-    return (
-      <Sheet
-        tag="날짜 고르기"
-        title="며칠에 쓸 거야?"
-        onBack={() => closePicker()}
-        hideClose
-        onClose={onClose}
-        footer={() => (
-          <Button fullWidth onClick={() => closePicker(() => setDate(picking))}>
-            {monthDay(picking)}로 정하기
-          </Button>
-        )}
-      >
-        <div className="consult-decision" data-view="planDate">
-          <Calendar
-            value={picking}
-            min={addDays(TODAY, 1)}
-            onChange={setPicking}
-          />
-        </div>
-      </Sheet>
-    )
 
   if (pickingDay)
     return (
@@ -164,110 +111,63 @@ export default function PlanSheet({
 
   return (
     <Sheet
-      tag={isIncome ? '들어오는 돈' : '예정지출 추가'}
+      tag="들어오는 돈"
       onClose={onClose}
       footer={(close) => (
-        <>
-          <Button
-            fullWidth
-            disabled={
-              isIncome
-                ? amount === null || !source.trim()
-                : !name.trim() || !amount || !date
-            }
-            onClick={() => {
-              save()
-              close()
-            }}
-          >
-            {!isIncome
-              ? '적어 둘래'
-              : amount === null
-                ? '적기'
-                : `매달 ${day}일에 ${formatWon(amount)} 적기`}
-          </Button>
-          {!isIncome && (
-            <p className="consult-form__note">날짜가 되면 계산에 넣어 줄게</p>
-          )}
-        </>
+        <Button
+          fullWidth
+          disabled={amount === null || !source.trim()}
+          onClick={() => {
+            save()
+            close()
+          }}
+        >
+          {amount === null
+            ? '적기'
+            : `매달 ${day}일에 ${formatWon(amount)} 적기`}
+        </Button>
       )}
     >
       <div className="consult-money">
-        {!fixedKind && (
-          <div className="consult-money__chips consult-money__kinds">
+        <div className="consult-frame" ref={frameRef}>
+          <div>
+            <AmountInput
+              label="들어오는 돈"
+              placeholder="0"
+              value={amount}
+              onChange={setAmount}
+            />
             <button
+              ref={pickerRef}
               type="button"
-              aria-pressed={isIncome}
-              onClick={() => switchTo('income')}
+              className="consult-money__day"
+              aria-label={`들어오는 날, 매달 ${day}일`}
+              onClick={() => transition('sheet', () => setPickingDay(day))}
             >
-              들어오는 돈
-            </button>
-            <button
-              type="button"
-              aria-pressed={!isIncome}
-              onClick={() => switchTo('trip')}
-            >
-              나갈 돈
+              {day}일 <Chevron />
             </button>
           </div>
-        )}
-        {isIncome ? (
-          <>
-            <div className="consult-frame" ref={frameRef}>
-              <div>
-                <AmountInput
-                  label="들어오는 돈"
-                  placeholder="0"
-                  value={amount}
-                  onChange={setAmount}
-                />
-                <button
-                  ref={pickerRef}
-                  type="button"
-                  className="consult-money__day"
-                  aria-label={`들어오는 날, 매달 ${day}일`}
-                  onClick={() => transition('sheet', () => setPickingDay(day))}
-                >
-                  {day}일 <Chevron />
-                </button>
-              </div>
-            </div>
-            <div className="consult-money__chips">
-              {INCOMES.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={!custom && source === option}
-                  onClick={() => pickSource(option)}
-                >
-                  {option}
-                </button>
-              ))}
-              <button
-                type="button"
-                aria-pressed={custom}
-                onClick={() => pickSource(null)}
-              >
-                직접 적기
-              </button>
-            </div>
-            {custom && (
-              <div className="consult-form">
-                <label>
-                  이름
-                  <span>
-                    <input
-                      type="text"
-                      maxLength={40}
-                      value={source}
-                      onChange={(e) => setSource(e.target.value)}
-                    />
-                  </span>
-                </label>
-              </div>
-            )}
-          </>
-        ) : (
+        </div>
+        <div className="consult-money__chips">
+          {INCOMES.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={!custom && source === option}
+              onClick={() => pickSource(option)}
+            >
+              {option}
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-pressed={custom}
+            onClick={() => pickSource(null)}
+          >
+            직접 적기
+          </button>
+        </div>
+        {custom && (
           <div className="consult-form">
             <label>
               이름
@@ -275,31 +175,8 @@ export default function PlanSheet({
                 <input
                   type="text"
                   maxLength={40}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </span>
-            </label>
-            <label>
-              금액
-              <span>
-                <AmountInput label="금액" value={amount} onChange={setAmount} />
-              </span>
-            </label>
-            <label>
-              날짜
-              <span className="consult-date">
-                <b aria-hidden="true">{date && monthDay(date)}</b>
-                <img src={calendar} alt="" />
-                <button
-                  ref={pickerRef}
-                  type="button"
-                  aria-label={date ? `날짜, ${monthDay(date)}` : '날짜 고르기'}
-                  onClick={() =>
-                    transition('sheet', () =>
-                      setPicking(date || addDays(TODAY, 1)),
-                    )
-                  }
+                  value={source}
+                  onChange={(e) => setSource(e.target.value)}
                 />
               </span>
             </label>
