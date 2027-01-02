@@ -146,7 +146,9 @@ test('쓰는 중에 로그인이 풀리면 한 번만 알린다', async () => {
   assert.equal(expired, 1)
 })
 
-test('다른 탭이 재발급하는 동안에는 기다렸다가 보낸다', async () => {
+// Node 22에는 navigator.locks가 없다
+const noLocks = { skip: !navigator.locks }
+test('다른 탭이 재발급하는 동안에는 기다렸다가 보낸다', noLocks, async () => {
   let finish = () => {}
   const otherTab = navigator.locks.request(
     'reissue',
@@ -175,4 +177,20 @@ test('재발급으로 풀 수 없는 401이면 바로 로그인이 풀렸다고 
   await login('wrong', 'pw')
   await login('kakao', 'pw')
   assert.equal(expired, 1)
+})
+
+test('재발급이 늦게 실패해도 그사이 새로 한 로그인은 풀지 않는다', async () => {
+  let expired = 0
+  onLoginExpired(() => expired++)
+  for (const before of [null, 'old']) {
+    setAccessToken(before)
+    canRefresh = false
+    const late = reissue()
+    setAccessToken('new')
+    await assert.rejects(late)
+    assert.equal(expired, 0, `${before}`)
+    calls = []
+    await api('/a')
+    assert.deepEqual(calls, ['/a'])
+  }
 })
