@@ -1,10 +1,18 @@
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router'
 import Toaster from './components/toast/Toaster'
+import ExpiredDialog from './pages/auth/ExpiredDialog'
 import LoginPage from './pages/auth/LoginPage'
 import WelcomePage from './pages/auth/WelcomePage'
 import ConsultPage from './pages/consult/ConsultPage'
 import FinanceRoute from './pages/finance/FinanceRoute'
 import HomeRoute from './pages/home/HomeRoute'
+
+/** 하단 메뉴가 없는 화면 */
+const NO_NAV = ['/welcome', '/login']
+
+function Toasts() {
+  return <Toaster navHidden={NO_NAV.includes(useLocation().pathname)} />
+}
 
 function App() {
   return (
@@ -22,8 +30,8 @@ function App() {
         />
         <Route path="/finance/*" element={<FinanceRoute />} />
       </Routes>
-      {/* 메뉴가 없는 화면을 넣으면 그 화면에서는 navHidden을 켠다 */}
-      <Toaster />
+      <Toasts />
+      <ExpiredDialog />
     </BrowserRouter>
   )
 }

@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import test, { beforeEach } from 'node:test'
-import { api, ApiError, reissue, setAccessToken } from '../src/api/client.ts'
+import {
+  api,
+  ApiError,
+  onLoginExpired,
+  reissue,
+  setAccessToken,
+} from '../src/api/client.ts'
+import { login } from '../src/pages/auth/login.ts'
 
 /** 가짜 서버. 지금 쓸 수 있는 토큰과 받은 요청을 기억한다 */
 let valid = 'new'
@@ -22,7 +29,15 @@ globalThis.fetch = async (input, init) => {
   if (path === '/offline') throw new TypeError('Failed to fetch')
   if (path === '/html') return new Response('<html>', { status: 200 })
   if (path === '/empty') return new Response(null, { status: 204 })
-  if (path === '/api/auth/login') return reply(401, 'AUTH_401_4')
+  if (path === '/api/auth/login') {
+    const { email } = JSON.parse(String(init?.body))
+    if (email === 'ok') return reply(200, 'GLOBAL_200', { accessToken: valid })
+    if (email === 'kakao') return reply(401, 'AUTH_401_6')
+    if (email === 'bad') return reply(400, 'GLOBAL_400')
+    if (email === 'down') return reply(500, 'GLOBAL_500')
+    if (email === 'off') throw new TypeError('Failed to fetch')
+    return reply(401, 'AUTH_401_4')
+  }
   if (path === '/api/auth/reissue')
     return canRefresh
       ? reply(200, 'GLOBAL_200', { accessToken: valid })
@@ -101,4 +116,31 @@ test('비밀번호가 틀렸을 때는 재발급하지 않는다', async () => {
 test('인터넷이 끊기거나 응답이 이상하면 구분되는 오류를 던진다', async () => {
   await assert.rejects(api('/offline'), fails('NETWORK', 0))
   await assert.rejects(api('/html'), fails('UNKNOWN', 200))
+})
+
+test('로그인 결과를 나누고, 성공하면 받은 토큰을 쓴다', async () => {
+  setAccessToken(null)
+  for (const [email, result] of [
+    ['wrong', 'wrong'],
+    ['bad', 'wrong'],
+    ['kakao', 'kakao'],
+    ['off', 'offline'],
+    ['down', 'server'],
+    ['ok', 'ok'],
+  ])
+    assert.equal(await login(email, 'pw'), result)
+  await api('/a')
+  assert.equal(reissues(), 0)
+})
+
+test('쓰는 중에 로그인이 풀리면 한 번만 알린다', async () => {
+  let expired = 0
+  onLoginExpired(() => expired++)
+  canRefresh = false
+  setAccessToken('old')
+  await Promise.allSettled([api('/a'), api('/b')])
+  assert.equal(expired, 1)
+  // 로그인한 적이 없으면 알리지 않는다
+  await assert.rejects(api('/a'))
+  assert.equal(expired, 1)
 })

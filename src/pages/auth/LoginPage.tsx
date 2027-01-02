@@ -3,19 +3,27 @@ import { useLocation, useNavigate } from 'react-router'
 import warning from '../../assets/auth/warning.svg'
 import Button from '../../components/common/Button'
 import ConfirmDialog from '../../components/dialog/ConfirmDialog'
+import { toast } from '../../components/toast/toast'
 import { transition } from '../consult/transition'
-import { login } from './authMock'
 import AuthScreen from './AuthScreen'
 import KakaoButton from './KakaoButton'
+import KakaoIcon from './KakaoIcon'
+import { login } from './login'
 import './LoginPage.css'
 
 /** 이만큼 이어서 틀리면 비밀번호 찾기를 권한다 */
 const TOO_MANY = 5
 
-/** 로그인 (1-2). 로그인이 풀려서 올 때는 navigate('/login', { state: { expired: true } })로 연다 */
+const FAILED = {
+  offline: '인터넷이 끊겼어. 다시 연결되면 눌러 줘',
+  server: '서버에 문제가 생겼어. 잠시 후에 다시 시도해 줘',
+}
+
+/** 로그인 (1-2). 로그인이 풀려서 올 때는 state에 expired: true와 돌아갈 주소 from을 넣어 연다 */
 function LoginPage() {
   const navigate = useNavigate()
-  const expired = useLocation().state?.expired === true
+  const { state } = useLocation()
+  const expired = state?.expired === true
   const errorId = useId()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -24,24 +32,29 @@ function LoginPage() {
   const [wrong, setWrong] = useState(false)
   const [wrongCount, setWrongCount] = useState(0)
   const [askFind, setAskFind] = useState(false)
+  const [askKakao, setAskKakao] = useState(false)
   const form = useRef<HTMLFormElement>(null)
 
-  // 보내는 동안 꺼진 버튼은 포커스를 잃는다. 틀렸으면 팝업이 열리기 전에 되돌린다
+  // 보내는 동안 꺼진 버튼은 포커스를 잃는다. 실패했으면 팝업이 열리기 전에 되돌린다
+  const sent = useRef(false)
   useLayoutEffect(() => {
-    if (wrongCount && document.activeElement === document.body)
+    if (!loading && sent.current && document.activeElement === document.body)
       form.current?.querySelector<HTMLElement>('[type=submit]')?.focus()
-  }, [wrongCount])
+  }, [loading])
 
   const submit = async () => {
     if (loading) return
+    sent.current = true
     setLoading(true)
-    const ok = await login(email.trim(), password)
+    const result = await login(email.trim(), password)
     if (!form.current) return // 기다리는 동안 다른 화면으로 나갔다
     setLoading(false)
-    if (ok) {
-      transition('open', () => navigate('/', { replace: true }))
+    if (result === 'ok') {
+      transition('open', () => navigate(state?.from ?? '/', { replace: true }))
       return
     }
+    if (result === 'kakao') return setAskKakao(true)
+    if (result !== 'wrong') return toast.fail(FAILED[result])
     setWrong(true)
     setWrongCount(wrongCount + 1)
     setAskFind((wrongCount + 1) % TOO_MANY === 0)
@@ -164,6 +177,23 @@ function LoginPage() {
         onCancel={() => setAskFind(false)}
         confirm="비밀번호 찾기"
         onConfirm={() => setAskFind(false)}
+      />
+      <ConfirmDialog
+        open={askKakao}
+        title="카카오로 가입했어"
+        detail="비밀번호 없이 바로 들어갈 수 있어"
+        cancel="닫기"
+        onCancel={() => setAskKakao(false)}
+        confirm={
+          <>
+            <KakaoIcon />
+            카카오 로그인
+          </>
+        }
+        onConfirm={() => {
+          setAskKakao(false)
+          document.querySelector<HTMLElement>('.login__kakao')?.click()
+        }}
       />
     </AuthScreen>
   )

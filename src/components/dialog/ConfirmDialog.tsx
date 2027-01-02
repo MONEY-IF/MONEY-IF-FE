@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import Button from '../common/Button'
 import Dialog from './Dialog'
 import './ConfirmDialog.css'
@@ -7,7 +8,7 @@ type ConfirmDialogProps = {
   title: string
   detail: string
   /** 진한 버튼 */
-  confirm: string
+  confirm: ReactNode
   onConfirm: () => void
   /** 왼쪽의 연한 버튼 */
   cancel: string
