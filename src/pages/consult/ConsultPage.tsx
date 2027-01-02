@@ -494,7 +494,8 @@ function ChatRoom({
             onClose={() => setDueOpen(false)}
             onDone={(message) => {
               setDueOpen(false)
-              navigate('/')
+              // 뒤로 가도 이미 대답한 것을 다시 묻지 않게 한다
+              navigate('/', { replace: true })
               toast.done(message)
             }}
           />
