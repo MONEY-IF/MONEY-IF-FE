@@ -1,3 +1,9 @@
+import shieldIcon from '../../assets/consult/shield.svg'
+import billIcon from '../../assets/plan/bill.svg'
+import goalIcon from '../../assets/plan/goal.svg'
+import homeIcon from '../../assets/plan/home.svg'
+import incomeIcon from '../../assets/plan/income.svg'
+import livingIcon from '../../assets/plan/living.svg'
 import Chevron from '../consult/Chevron'
 import { formatWon } from '../consult/formatWon'
 import {
@@ -26,31 +32,49 @@ function FinancePage({ finance, onOpenFixed, onBack }: FinancePageProps) {
   const planned = plannedExpensesOf(items).length
 
   const rows: {
+    /** 아이콘과 wideDetail은 PC 카드에만 보인다 */
+    icon: string
     name: string
     detail?: string
+    wideDetail?: string
     value: string
     onClick?: () => void
   }[] = [
     {
+      icon: incomeIcon,
       name: '수입',
       detail: incomes.length === 1 ? whenText(incomes[0]) : undefined,
       value: income ? formatWon(income) : '없음',
       onClick: onOpenFixed,
     },
     {
+      icon: homeIcon,
       name: '고정지출',
+      wideDetail: '월세, 구독 같은 돈',
       value: fixed ? formatWon(fixed) : '없음',
       onClick: onOpenFixed,
     },
     // 아래 네 줄은 누르면 열릴 화면이 아직 없다. 생길 때마다 onClick을 넣는다
-    { name: '예정지출', value: planned ? `${planned}건` : '없음' },
-    { name: '하루 생활비', value: formatWon(dailyLivingCost) },
     {
+      icon: billIcon,
+      name: '예정지출',
+      wideDetail: '곧 쓸 돈',
+      value: planned ? `${planned}건` : '없음',
+    },
+    {
+      icon: livingIcon,
+      name: '하루 생활비',
+      wideDetail: '매일',
+      value: formatWon(dailyLivingCost),
+    },
+    {
+      icon: shieldIcon,
       name: '마지노선',
       detail: '통장에 꼭 남길 돈',
       value: formatWon(floorAmount),
     },
     {
+      icon: goalIcon,
       name: '저축 목표',
       detail: `매달 ${saving.day}일`,
       value: formatWon(saving.amount),
@@ -64,14 +88,16 @@ function FinancePage({ finance, onOpenFixed, onBack }: FinancePageProps) {
       onBack={onBack}
     >
       <ul className="finance-card finance-card--profile">
-        {rows.map(({ name, detail, value, onClick }) => (
+        {rows.map(({ icon, name, detail, wideDetail, value, onClick }) => (
           <li key={name}>
             <button type="button" className="finance-row" onClick={onClick}>
+              <img src={icon} alt="" />
               <span>
                 <strong>{name}</strong>
                 {detail && <small>{detail}</small>}
+                {wideDetail && <small data-wide>{wideDetail}</small>}
               </span>
-              <b>{value}</b>
+              <b data-empty={value === '없음' || undefined}>{value}</b>
               <Chevron />
             </button>
           </li>

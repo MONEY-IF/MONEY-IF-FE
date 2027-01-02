@@ -589,6 +589,49 @@ html:is([data-motion='sheet'], [data-motion='close'])
   }
 }
 
+/* ---------- PC: 가운데 창 ---------- */
+@media (min-width: 1024px) {
+  .common-dialog--sheet:has(.plan-editor) {
+    inset: 0;
+    height: fit-content;
+    margin: auto;
+    background: var(--mif-sand-100);
+    border-radius: 32px;
+  }
+
+  .common-dialog--sheet:has(.plan-editor)[open] {
+    animation: consult-pop-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .common-dialog--sheet:has(.plan-editor) .common-dialog__content {
+    max-height: calc(100dvh - 64px);
+    padding: 58px 24px 16px;
+  }
+
+  .common-dialog--sheet:has(.plan-editor) .common-dialog__close {
+    top: 6px;
+    right: 8px;
+  }
+
+  .plan-editor {
+    gap: 14px;
+    padding-bottom: 0;
+  }
+
+  .plan-editor :is(.plan-submit, .plan-delete) {
+    min-height: 48px;
+  }
+
+  ::view-transition-group(plan-sheet) {
+    background: var(--mif-sand-100) padding-box;
+    border-radius: 32px / 50px 50px 32px 32px;
+  }
+
+  [data-motion='close']::view-transition-group(plan-sheet) {
+    animation: consult-fade-out 180ms ease-in both;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .common-dialog--sheet:has(.plan-editor)[open],
   .plan-submit b {
