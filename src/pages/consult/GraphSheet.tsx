@@ -39,18 +39,20 @@ function explain(verdict: Verdict): [string, string, string] {
 
 type GraphSheetProps = {
   verdict: Verdict
-  /** 계산에 쓴 값에서 말하는 모아 얼굴 */
+  /** 계산 내역에서 말하는 모아 얼굴 */
   face: ReactNode
   onClose: () => void
 }
 
-/** 3-7 판정 그래프. 계산에 쓴 값은 같은 시트에서 내용만 바꿔 보여준다 */
+/** 3-7 판정 그래프. 계산 내역은 같은 시트에서 내용만 바꿔 보여준다 */
 export default function GraphSheet({
   verdict,
   face,
   onClose,
 }: GraphSheetProps) {
   const [showValues, setShowValues] = useState(false)
+  /** 계산 내역에 다녀오면 그래프를 다시 그리지 않는다 */
+  const [seen, setSeen] = useState(false)
   const { amount, available, date, forecast } = verdict
   const gap = available - amount
   const [title, first, second] = explain(verdict)
@@ -60,7 +62,7 @@ export default function GraphSheet({
   if (showValues)
     return (
       <Sheet
-        tag="계산에 쓴 값"
+        tag="계산 내역"
         title="모아가 계산해 봤어"
         onBack={() => transition('sheet', () => setShowValues(false))}
         hideClose
@@ -83,7 +85,7 @@ export default function GraphSheet({
           <li>{buyDay} 살 때</li>
           <li>마지노선</li>
         </ul>
-        <BalanceChart verdict={verdict} />
+        <BalanceChart verdict={verdict} draw={!seen} />
       </div>
       <div className="consult-explain">
         <strong>{title}</strong>
@@ -96,9 +98,14 @@ export default function GraphSheet({
       <button
         type="button"
         className="consult-card consult-more"
-        onClick={() => transition('sheet', () => setShowValues(true))}
+        onClick={() =>
+          transition('sheet', () => {
+            setSeen(true)
+            setShowValues(true)
+          })
+        }
       >
-        계산에 쓴 값 보기
+        계산 내역 보기
         <Chevron />
       </button>
     </Sheet>

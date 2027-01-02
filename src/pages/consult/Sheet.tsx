@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Button from '../../components/common/Button'
 import BackButton from '../../components/screen/BackButton'
+import { dragSheet } from './dragSheet'
 
 type SheetProps = {
   /** 왼쪽 위 이름표 */
@@ -68,6 +69,9 @@ export default function Sheet({
         if (closing && e.target === ref.current && !e.pseudoElement)
           ref.current.close()
       }}
+      onPointerDown={(e) =>
+        dragSheet(e, '.consult-sheet__tag, .consult-sheet header', close)
+      }
       // 안쪽은 전부 자식이 덮고 있어서, dialog 자신이 눌리면 바깥을 누른 것이다
       onClick={(e) => e.target === e.currentTarget && close()}
     >

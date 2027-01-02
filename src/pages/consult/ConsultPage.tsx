@@ -66,7 +66,8 @@ function openRoom(first: boolean) {
   const saved = loadChat()
   if (saved && (saved.rounds[0].intro || !first)) return saved
   // 첫 판정은 한 번만 한다. 하다가 나갔으면 다음에도 첫 판정부터 한다
-  if ((first && !isFirstDone()) || FUNDS.balance === null) startFirst()
+  const undone = !isFirstDone() && (first || isFirst())
+  if (undone || FUNDS.balance === null) startFirst()
   else startConsult()
   return null
 }
@@ -146,15 +147,14 @@ function ChatRoom({ first }: { first: boolean }) {
   }, [turns, rounds])
 
   useEffect(() => {
-    if (step !== 'loading' || !ask) return
+    // 나갈지 묻는 동안에는 결과를 받지 않는다. 계속하면 다시 계산한다
+    if (step !== 'loading' || !ask || leaving) return
     // 계산 중에 화면을 떠나면 늦게 온 결과는 버린다
     let left = false
     judge(ask, balance, same).then((result) => {
       if (left) return
       recordVerdict(result, balance)
       setSeen(false)
-      // 나가기 팝업도 같이 닫는다. 남겨두면 다음 질문에서 저절로 다시 뜬다
-      setLeaving(false)
       setRounds((prev) => [
         ...prev.slice(0, -1),
         { ...prev[nth], verdict: result },
@@ -165,7 +165,7 @@ function ChatRoom({ first }: { first: boolean }) {
     return () => {
       left = true
     }
-  }, [step, ask, balance, same, nth])
+  }, [step, ask, balance, same, nth, leaving])
 
   // 새 대화가 나오면 따라 내려간다. 길면 내 대답부터, 판정은 버튼까지 보이게 판정부터 보여준다
   useEffect(() => {
@@ -202,7 +202,7 @@ function ChatRoom({ first }: { first: boolean }) {
       case 'confirm':
         return '맞아, 계산해 줘'
       case 'duplicate':
-        return rounds[turn.round].same ? '응, 같은 소비야' : '아니, 다른 소비야'
+        return rounds[turn.round].same ? '같아' : '달라'
       case 'funds':
         return '판정해 줘'
       case 'result':
@@ -315,9 +315,9 @@ function ChatRoom({ first }: { first: boolean }) {
         title={othersOpen ? '다른 방법' : '소비 상담'}
         subtitle={
           othersOpen
-            ? '저축을 지키는 방법을 찾아 봤어'
+            ? '저축을 지키는 방법을 찾아봤어'
             : intro
-              ? '첫 판정, 같이 해보자!'
+              ? '첫 소비 상담, 함께 시작해 보자!'
               : '사기 전에 모아에게 물어봐!'
         }
         onBack={
@@ -370,7 +370,7 @@ function ChatRoom({ first }: { first: boolean }) {
             same={same}
             pick={decision.pick}
             onSaved={(decision) => {
-              recordDecision(decision)
+              recordDecision(decision, ask.item, same)
               clearChat()
             }}
             onClose={() => setDecision(null)}

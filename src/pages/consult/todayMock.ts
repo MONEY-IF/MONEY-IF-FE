@@ -1,6 +1,12 @@
 // 서버가 기억할 값을 대신하는 목 데이터. 잔액과 일정은 브라우저에 저장하고, 오늘 받은 판정은 새로고침하면 이어가는 대화에 있는 것만 남는다
 import { loadChat } from './chatStorage'
-import { FIRST_PLANS, FUNDS, withPlan, type Plan } from './consultMock'
+import {
+  FIRST_PLANS,
+  FUNDS,
+  indexOfPlan,
+  withPlan,
+  type Plan,
+} from './consultMock'
 import type { Decision } from './decisionMock'
 import type { Verdict } from './judgeMock'
 
@@ -39,7 +45,7 @@ function saveFunds() {
 const saved = loadChat()
 const last = saved?.rounds[saved.rounds.length - 1]
 if (last) {
-  FUNDS.balance = last.balance
+  // 판정 전에 적던 잔액은 대화에만 둔다. 나가면 사라져야 한다
   FUNDS.plans = last.plans
   FUNDS.keep = last.keep
 }
@@ -93,11 +99,31 @@ export function writePlan(plan: Plan, at?: number): Plan[] {
   return FUNDS.plans
 }
 
-/** 마지막 판정에 대한 결정을 기억한다 */
-export function recordDecision(decision: Decision) {
+/** 마지막 판정에 대한 결정을 기억한다. same은 같은 소비라고 답한 적어 둔 일정 */
+export function recordDecision(
+  decision: Decision,
+  item: string,
+  same: Plan | null,
+) {
   today[today.length - 1].decision = decision.kind
   if (decision.kind === 'buy' && decision.deduct)
     FUNDS.balance = (FUNDS.balance ?? 0) - decision.amount
+  if (decision.kind === 'plan' && decision.save) {
+    const { date, amount } = decision
+    const [, month, day] = date.split('-').map(Number)
+    const at = indexOfPlan(same)
+    // 이미 적어 둔 일정이면 하나 더 넣지 않고 바꾼다
+    writePlan(
+      {
+        kind: 'trip',
+        name: item,
+        when: `${month}/${day}`,
+        amount: -amount,
+        date,
+      },
+      at < 0 ? undefined : at,
+    )
+  }
   // 첫 판정이 끝났다. 다음부터는 보통 상담이다
   first = false
   saveFunds()

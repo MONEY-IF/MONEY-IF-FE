@@ -7,6 +7,7 @@ import Bubble from './Bubble'
 import Calendar from './Calendar'
 import { TODAY, type Ask } from './consultMock'
 import { monthDay } from './dates'
+import { LAST_DATE } from './judgeMock'
 import Sheet from './Sheet'
 
 type ConfirmStepProps = {
@@ -111,7 +112,12 @@ export default function ConfirmStep({
           )}
         >
           <div className="consult-decision" data-view="buyDate">
-            <Calendar value={picking} min={TODAY} onChange={setPicking} />
+            <Calendar
+              value={picking}
+              min={TODAY}
+              max={LAST_DATE}
+              onChange={setPicking}
+            />
           </div>
         </Sheet>
       )}
