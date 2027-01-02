@@ -1,3 +1,5 @@
+import { useWide } from '../../hooks/useWide'
+import AuthRoom from '../../pages/auth/AuthRoom'
 import Button from '../common/Button'
 import Moa, { type MoaMotion, type MoaStage } from '../moa/Moa'
 import Room, { type RoomItem } from '../room/Room'
@@ -20,6 +22,8 @@ type Status = {
   detail?: string
   /** 모아가 하는 말 */
   line: string
+  /** PC에서 모아가 하는 말. PC 시안이 있는 화면에만 적는다 */
+  pcLine?: string
   /** 아래 버튼. 없으면 기다리기만 하는 화면이다 */
   button?: string
 }
@@ -54,12 +58,14 @@ const STATUS: Record<StatusKind, Status> = {
     title: '여긴 아무것도 없어',
     detail: '없는 주소거나 옮겨진 화면이야',
     line: '여기가 어디지?\n같이 집으로 가자!',
+    pcLine: '같이 집으로 가자!',
     button: '모아의 집으로',
   },
   maintenance: {
     title: '잠깐 고치고 있어',
     detail: '새벽 2시부터 4시까지 점검해',
     line: '졸리다...\n조금만 쉬고 다시 와!',
+    pcLine: '조금만 쉬고 다시 와!',
     button: '다시 시도',
   },
 }
@@ -94,7 +100,7 @@ const room = (window: RoomItem): RoomItem[] => [
 ]
 
 const DAY = room(['window-curtain', 22, 253, 132, 156])
-const NIGHT = room(['window-night', 22, 250, 132, 156])
+const NIGHT = room(['window-night', 22, 253, 132, 156])
 
 const dots = (
   <i className="status-dots" aria-hidden="true">
@@ -124,18 +130,33 @@ export default function StatusScreen({
   const status = STATUS[kind]
   const note = detail ?? status.detail
   const resting = kind === 'maintenance'
+  const motion = resting ? SLEEP[stage] : undefined
+  const wide = useWide() && status.pcLine !== undefined
 
   return (
-    <main className="status-screen" data-stage={stage}>
-      <div className="status-screen__scene">
-        <Room items={resting ? NIGHT : DAY} />
-        <div className="status-screen__moa">
-          <Moa stage={stage} motion={resting ? SLEEP[stage] : undefined} />
+    <main
+      className="status-screen"
+      data-stage={stage}
+      data-wide={wide || undefined}
+    >
+      {wide ? (
+        <AuthRoom
+          moa="center"
+          stage={stage}
+          motion={motion}
+          line={status.pcLine}
+        />
+      ) : (
+        <div className="status-screen__scene">
+          <Room items={resting ? NIGHT : DAY} />
+          <div className="status-screen__moa">
+            <Moa stage={stage} motion={motion} />
+          </div>
+          <div className="status-screen__talk">
+            <SpeechBubble key={status.line} text={status.line} />
+          </div>
         </div>
-        <div className="status-screen__talk">
-          <SpeechBubble key={status.line} text={status.line} />
-        </div>
-      </div>
+      )}
 
       <div className="status-screen__board" role="status">
         <svg viewBox="0 0 170 44" aria-hidden="true">
