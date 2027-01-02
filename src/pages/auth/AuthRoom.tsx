@@ -1,5 +1,5 @@
 import logo from '../../assets/nav/logo.svg'
-import Moa, { type MoaStage } from '../../components/moa/Moa'
+import Moa, { type MoaMotion, type MoaStage } from '../../components/moa/Moa'
 import Room, { type RoomItem } from '../../components/room/Room'
 import SpeechBubble from '../../components/speech-bubble/SpeechBubble'
 import './AuthRoom.css'
@@ -36,12 +36,13 @@ type AuthRoomProps = {
   /** 모아가 설 자리 */
   moa: 'center' | 'right'
   stage: MoaStage
+  motion?: MoaMotion
   /** 모아가 하는 말. 줄을 바꾸려면 \n을 넣는다 */
   line?: string
 }
 
-/** PC 로그인·가입 화면의 뒤. 상단 바와 창을 꽉 채우는 모아의 방 */
-function AuthRoom({ moa, stage, line }: AuthRoomProps) {
+/** PC 로그인·가입·404·점검 화면의 뒤. 상단 바와 창을 꽉 채우는 모아의 방 */
+function AuthRoom({ moa, stage, motion, line }: AuthRoomProps) {
   return (
     <>
       <div className="auth-top">
@@ -57,7 +58,7 @@ function AuthRoom({ moa, stage, line }: AuthRoomProps) {
                 <SpeechBubble key={line} text={line} />
               </div>
             )}
-            <Moa stage={stage} />
+            <Moa stage={stage} motion={motion} />
           </div>
         </div>
       </div>

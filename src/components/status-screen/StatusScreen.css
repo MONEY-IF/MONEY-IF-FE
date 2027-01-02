@@ -219,6 +219,83 @@
   }
 }
 
+/* ---------- PC: 창을 꽉 채우는 방. 404와 점검에만 쓴다 (1440 x 800, 상단 바 64) ---------- */
+.status-screen[data-wide] {
+  max-width: none;
+  /* 안내판 아래 끝 284 + 사이 16 + 말풍선 50 + 말풍선 꼬리에서 바닥까지 */
+  min-height: max(100dvh, 350px + (800 - 431) * 100vw / 1440);
+  margin: 0;
+}
+
+.status-screen[data-wide] .auth-room__moa {
+  top: calc(276 * var(--u));
+  left: calc(581 * var(--u));
+  width: calc(251.5 * var(--u));
+}
+
+/* 383은 휴대폰에서 모아의 윗선이다. 꼬리가 단계마다 머리 위 같은 자리에 온다 */
+.status-screen[data-wide] .auth-room__talk {
+  bottom: calc(100% - (var(--talk-y) - 383) * var(--u));
+  left: calc(50% + 13 * var(--u));
+}
+
+.status-screen[data-wide] .speech-bubble {
+  animation: status-appear 300ms ease-out;
+}
+
+.status-screen[data-wide] .status-screen__board {
+  top: 104px;
+  width: 480px;
+  height: 180px;
+  padding: 12px;
+  border-radius: 38px;
+}
+
+/* 못과 끈 대신 상단 바에서 내려온 나무 줄에 건다 */
+.status-screen[data-wide] .status-screen__board > svg {
+  display: none;
+}
+
+.status-screen[data-wide] .status-screen__board::before {
+  position: absolute;
+  top: -42px;
+  right: 58px;
+  left: 58px;
+  height: 40px;
+  border: solid var(--mif-border-wood);
+  border-width: 0 8px;
+  content: '';
+}
+
+.status-screen[data-wide] .status-screen__board > div {
+  gap: 19px;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: var(--mif-sand-100);
+}
+
+.status-screen[data-wide] h1 {
+  font-size: 36px;
+  line-height: 36px;
+}
+
+.status-screen[data-wide] .status-screen__board p {
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.common-button.status-screen__button:where([data-wide] *) {
+  right: auto;
+  bottom: 62px;
+  left: calc(50% - 154px);
+  width: 308px;
+  min-height: 48px;
+}
+
 @keyframes status-appear {
   from {
     opacity: 0;
