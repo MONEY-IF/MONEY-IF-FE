@@ -1,0 +1,203 @@
+@import './authButton.css';
+
+/*
+ * 기준: Figma UI 「랜딩 (1-1)」 (390 x 844, PC 1440 x 800)
+ * 방의 682 높이가 늘 시트 윗선에 온다. 낮은 화면에서는 소개 글이 올라가고 모아가 작아진다.
+ */
+.welcome {
+  --u: calc(min(100vw, 480px) / 390); /* 시안의 1px */
+  --intro-top: clamp(28px, 13dvh, 109px);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  overflow: clip;
+  color: var(--mif-text-default);
+  background: #efe7e2;
+  font-family: var(--mif-font-body);
+  letter-spacing: -0.02em;
+}
+
+.welcome__intro {
+  position: absolute;
+  top: var(--intro-top);
+  right: 0;
+  left: 0;
+  z-index: 1;
+  text-align: center;
+}
+
+.welcome__intro h1 {
+  height: 45px;
+  margin: 0 0 11px;
+}
+
+.welcome__intro img {
+  width: 208px;
+  height: 45px;
+}
+
+.welcome__intro p {
+  margin: 0;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.welcome__intro b {
+  color: var(--mif-text-accent);
+  font-weight: inherit;
+}
+
+.welcome__scene {
+  position: relative;
+  flex: 1 0 calc(var(--intro-top) + 128px + 110 * var(--u));
+  container-type: size;
+}
+
+.welcome__room {
+  /* 시트 윗선에서 모아 머리끝까지. 소개 글에 닿지 않게 줄인다 */
+  --moa-head: min(222 * var(--u), 100cqh - var(--intro-top) - 128px);
+
+  position: absolute;
+  right: 0;
+  bottom: calc(-162 * var(--u)); /* 844 - 682 */
+  left: 0;
+  height: calc(844 * var(--u));
+}
+
+.welcome__moa {
+  position: absolute;
+  top: calc(682 * var(--u) - var(--moa-head) * 299 / 222);
+  left: calc(195 * var(--u) - var(--moa-head) * 118 / 222);
+  width: calc(var(--moa-head) * 251.5 / 222);
+}
+
+.welcome__start {
+  position: relative;
+  padding: 36px 24px max(50px, 24px + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--mif-radius-sheet) var(--mif-radius-sheet) 0 0;
+  background: linear-gradient(var(--mif-bg-surface), #efe7e2);
+  text-align: center;
+}
+
+.welcome__buttons {
+  display: grid;
+  gap: 14px;
+}
+
+.common-button.welcome__email {
+  --common-button-primary-border: var(--mif-border-default);
+}
+
+.welcome__login {
+  position: relative;
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mif-action-default);
+  font: inherit;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.welcome__login b {
+  font-weight: 600;
+}
+
+/* 누르는 칸은 44px로 잡는다 */
+.welcome__login::after {
+  position: absolute;
+  inset: -14px -10px;
+  content: '';
+}
+
+.welcome__login:focus-visible {
+  border-radius: 6px;
+  outline: 3px solid var(--mif-text-accent);
+  outline-offset: 4px;
+}
+
+@media (max-height: 640px) {
+  .welcome__start {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+}
+
+/* ---------- PC: 가운데에 간판을 걸고, 버튼은 바닥에 나란히 놓는다 ---------- */
+@media (min-width: 1024px) {
+  .welcome {
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    max-width: none;
+    min-height: max(100dvh, 680px);
+    padding: 104px 0 27px;
+  }
+
+  .welcome__intro {
+    position: relative;
+    top: 0;
+    box-sizing: border-box;
+    width: 480px;
+    padding: 28px 0 25px;
+    border: 14px solid var(--mif-wood-frame);
+    border-radius: 38px;
+    outline: 2px solid var(--mif-border-wood);
+    outline-offset: -2px;
+    background: var(--mif-sand-100) padding-box;
+    box-shadow: var(--mif-elevation-wood);
+  }
+
+  /* 간판을 매단 나무 줄. 상단 바 바로 아래에서 내려온다 */
+  .welcome__intro::before {
+    position: absolute;
+    top: -54px;
+    right: 45px;
+    left: 45px;
+    height: 40px;
+    border: solid var(--mif-border-wood);
+    border-width: 0 8px;
+    content: '';
+  }
+
+  .welcome__intro h1,
+  .welcome__intro img {
+    width: auto;
+    height: 58px;
+  }
+
+  .welcome__intro h1 {
+    margin-bottom: 13px;
+  }
+
+  .welcome__intro p {
+    font-size: 22px;
+  }
+
+  .welcome__intro br {
+    display: none;
+  }
+
+  .welcome__start {
+    padding: 0;
+    background: none;
+  }
+
+  .welcome__buttons {
+    grid-template-columns: 300px 300px;
+    gap: 20px;
+  }
+
+  .welcome__login {
+    margin-top: 25px;
+  }
+}

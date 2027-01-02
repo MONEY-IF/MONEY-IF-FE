@@ -1,0 +1,89 @@
+/* 기준: Figma UI 「PC 01 랜딩 · 가입 · 온보딩」 (1440 x 800, 상단 바 64) */
+.auth-top {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 64px;
+  padding: 4px 0 0 34px;
+  background: var(--mif-action-default);
+}
+
+.auth-room {
+  position: absolute;
+  inset: 64px 0 0;
+  overflow: clip;
+  container-type: size;
+}
+
+/* 창을 빈틈없이 채우고, 남는 쪽은 위와 양옆을 자른다. 바닥과 모아는 늘 보인다 */
+.auth-room__scene {
+  --u: max(100cqw / 1440, 100cqh / 736); /* 시안의 1px */
+
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(1440 * var(--u));
+  height: calc(736 * var(--u));
+  transform: translateX(-50%);
+}
+
+/* 방 그림이 없을 때 보이는 벽지와 바닥색 */
+.auth-room .room::before {
+  inset: 0;
+  background:
+    linear-gradient(
+      transparent calc(236 * var(--u)),
+      #e7c8a6 0 calc(382 * var(--u)),
+      #c99c74 0 calc(406 * var(--u)),
+      #d7e1cd 0
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #fbf2d2 0 calc(91 * var(--u)),
+      #eeddae 0 calc(94 * var(--u)),
+      #f8ecc6 0 calc(183 * var(--u)),
+      #eeddae 0 calc(186 * var(--u))
+    );
+}
+
+.auth-room .room__glow {
+  display: none;
+}
+
+.auth-room__moa {
+  position: absolute;
+  top: calc(224 * var(--u));
+  left: calc(751 * var(--u));
+  width: calc(336 * var(--u));
+}
+
+[data-moa='center'] .auth-room__moa {
+  top: calc(221 * var(--u));
+  left: calc(574 * var(--u));
+  width: calc(307 * var(--u));
+}
+
+/* 꼬리 끝이 모아 머리 위 44에 온다 */
+.auth-room__talk {
+  position: absolute;
+  bottom: calc(100% - 130 * var(--u));
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+}
+
+.auth-room__talk .speech-bubble__talk {
+  padding: 14px 24px;
+  border-radius: 23px;
+  font-size: 16px;
+  line-height: 17px;
+}
+
+.auth-room__talk .speech-bubble__talk--lines {
+  line-height: 22px;
+}
