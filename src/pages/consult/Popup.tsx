@@ -3,11 +3,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 type PopupProps = {
   icon?: ReactNode
   title: string
-  detail: ReactNode
+  detail?: ReactNode
   /** 제목과 버튼 사이에 넣을 내용 */
   children?: ReactNode
   /** close를 부르면 팝업이 사라진 다음 넘긴 일을 한다 */
   actions: (close: (then: () => void) => void) => ReactNode
+  /** 두 버튼의 너비를 같게 한다 */
+  even?: boolean
   /** Esc를 눌렀을 때 */
   onEscape: () => void
 }
@@ -19,6 +21,7 @@ export default function Popup({
   detail,
   children,
   actions,
+  even,
   onEscape,
 }: PopupProps) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -34,6 +37,7 @@ export default function Popup({
       ref={ref}
       className="consult-popup"
       aria-label={title}
+      data-even={even || undefined}
       data-closing={!!then || undefined}
       onClose={() => (then?.run ?? onEscape)()}
       onCancel={(e) => {
@@ -47,7 +51,7 @@ export default function Popup({
     >
       {icon}
       <h2>{title}</h2>
-      <p>{detail}</p>
+      {detail && <p>{detail}</p>}
       {children}
       <div className="consult-popup__actions">
         {actions((run) => setThen({ run }))}

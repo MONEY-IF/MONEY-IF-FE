@@ -5,7 +5,8 @@ import BackButton from '../../components/screen/BackButton'
 type SheetProps = {
   /** 왼쪽 위 이름표 */
   tag: string
-  title: string
+  /** 없으면 이름표만 보인다 */
+  title?: string
   subtitle?: string
   /** 있으면 제목 앞에 뒤로 버튼을 둔다 */
   onBack?: () => void
@@ -54,7 +55,7 @@ export default function Sheet({
     <dialog
       ref={ref}
       className="consult-sheet"
-      aria-label={title}
+      aria-label={title ?? tag}
       data-closing={closing || undefined}
       onClose={onClose}
       onCancel={(e) => {
@@ -75,9 +76,11 @@ export default function Sheet({
         <header>
           {onBack && <BackButton onClick={onBack} />}
           <div>
-            <h2 ref={titleRef} tabIndex={-1}>
-              {title}
-            </h2>
+            {title && (
+              <h2 ref={titleRef} tabIndex={-1}>
+                {title}
+              </h2>
+            )}
             {subtitle && <p>{subtitle}</p>}
           </div>
           {!hideClose && (

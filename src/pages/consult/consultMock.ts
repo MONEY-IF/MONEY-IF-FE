@@ -41,6 +41,8 @@ export type Plan = {
   name: string
   when: string
   amount: number
+  /** 날짜가 정해진 지출만. YYYY-MM-DD */
+  date?: string
 }
 
 export const FUNDS = {
@@ -55,12 +57,23 @@ export const FUNDS = {
       when: '15일 · 이번 달은 12만',
       amount: -300_000,
     },
-    { kind: 'trip', name: '여행', when: '12/20', amount: -300_000 },
+    {
+      kind: 'trip',
+      name: '여행',
+      when: '12/20',
+      amount: -300_000,
+      date: '2026-12-20',
+    },
     { kind: 'living', name: '생활비', when: '매일', amount: -10_000 },
   ] satisfies Plan[] as Plan[],
 }
 
+/** 예정지출을 생활비 앞에 넣는다 */
+export function withPlan(plans: Plan[], plan: Plan): Plan[] {
+  return [...plans.slice(0, -1), plan, ...plans.slice(-1)]
+}
+
 /** 예정지출(날짜가 정해진 지출) 중 금액이 같은 것. 무엇을 같은 소비로 볼지는 서버가 정한다 */
 export function findSamePlan(ask: Ask): Plan | undefined {
-  return FUNDS.plans.find((p) => p.kind === 'trip' && p.amount === -ask.amount!)
+  return FUNDS.plans.find((p) => p.date && p.amount === -ask.amount!)
 }

@@ -1,4 +1,9 @@
 import type { ReactNode } from 'react'
+import consult from '../../assets/nav/consult.svg'
+import decorate from '../../assets/nav/decorate.svg'
+import home from '../../assets/nav/home.svg'
+import me from '../../assets/nav/me.svg'
+import record from '../../assets/nav/record.svg'
 import './NavMenu.css'
 
 export type NavTab = 'home' | 'consult' | 'decorate' | 'me'
@@ -6,14 +11,14 @@ export type NavTab = 'home' | 'consult' | 'decorate' | 'me'
 /**
  * 탭 순서와 이름. 바뀌면 여기만 고친다.
  * 기준: 노션 기능 목록 COM-01, 화면설계서 PC 2-0 ("순서와 이름은 휴대폰과 같음")
- * short는 모바일에서 고르지 않은 탭에 보이는 짧은 글자다. 아이콘이 나오면 아이콘으로 바꾼다.
+ * 모바일에서 고르지 않은 탭은 icon만 보인다.
  */
-export const NAV_TABS: readonly { id: NavTab; label: string; short: string }[] =
+export const NAV_TABS: readonly { id: NavTab; label: string; icon: string }[] =
   [
-    { id: 'home', label: '모아의 집', short: '집' },
-    { id: 'consult', label: '소비 상담', short: '상담' },
-    { id: 'decorate', label: '꾸미기', short: '꾸밈' },
-    { id: 'me', label: '내 정보', short: '나' },
+    { id: 'home', label: '모아의 집', icon: home },
+    { id: 'consult', label: '소비 상담', icon: consult },
+    { id: 'decorate', label: '꾸미기', icon: decorate },
+    { id: 'me', label: '내 정보', icon: me },
   ]
 
 interface NavMenuProps {
@@ -48,21 +53,20 @@ function NavMenu({ current, onSelect, onRecord, hidden, side }: NavMenuProps) {
               aria-current={tab.id === current ? 'page' : undefined}
               onClick={() => onSelect(tab.id)}
             >
+              <img className="nav__icon" src={tab.icon} alt="" />
               <span className="nav__label">{tab.label}</span>
-              <span className="nav__short" aria-hidden="true">
-                {tab.short}
-              </span>
             </button>
           </li>
         ))}
       </ul>
       {side && <div className="nav__side">{side}</div>}
-      <button type="button" className="nav__record" onClick={onRecord}>
-        <span className="nav__record-short">
-          저축
-          <br />
-          기록
-        </span>
+      <button
+        type="button"
+        className="nav__record"
+        aria-label="저축 기록하기"
+        onClick={onRecord}
+      >
+        <img src={record} alt="" />
         <span className="nav__record-full">저축 기록하기</span>
       </button>
     </nav>
