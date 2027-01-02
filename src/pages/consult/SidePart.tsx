@@ -12,20 +12,34 @@ type SidePartProps = {
   children: ReactNode
 }
 
+/** PC 옆 칸 하나 */
+export function SidePanel({ tag, children }: SidePartProps) {
+  const id = useId()
+  return (
+    <aside className="consult-side" aria-labelledby={id}>
+      <h2 id={id} className="consult-sheet__tag">
+        {tag}
+      </h2>
+      <div className="consult-side__body">{children}</div>
+    </aside>
+  )
+}
+
+/** 휴대폰에는 없고 PC에만 있는 내용 */
+export function SideOnly({ children }: { children: ReactNode }) {
+  return useContext(SideContext) && children
+}
+
 /** 단계의 카드와 버튼. 휴대폰은 말풍선 아래에, PC는 옆 칸에 그린다 */
 export default function SidePart({ tag, children }: SidePartProps) {
   const side = useContext(SideContext)
-  const id = useId()
   if (!side) return children
   return (
     side.slot &&
     createPortal(
-      <aside key={tag} className="consult-side" aria-labelledby={id}>
-        <h2 id={id} className="consult-sheet__tag">
-          {tag}
-        </h2>
-        <div className="consult-side__body">{children}</div>
-      </aside>,
+      <SidePanel key={tag} tag={tag}>
+        {children}
+      </SidePanel>,
       side.slot,
     )
   )

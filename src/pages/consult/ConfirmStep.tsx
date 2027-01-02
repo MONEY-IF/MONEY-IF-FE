@@ -7,11 +7,14 @@ import Bubble from './Bubble'
 import Calendar from './Calendar'
 import { TODAY, type Ask } from './consultMock'
 import { monthDay } from './dates'
+import { Guide } from './FirstGuide'
 import { LAST_DATE } from './judgeMock'
 import Sheet from './Sheet'
-import SidePart, { SideFunds } from './SidePart'
+import SidePart, { SideFunds, SideOnly, SideSay } from './SidePart'
 
 type ConfirmStepProps = {
+  /** 첫 판정인지 */
+  intro: boolean
   ask: Ask
   /** 말에 금액이 없어서 되묻는지. 금액을 채워도 이미 한 말은 바뀌지 않는다 */
   asksAmount: boolean
@@ -29,6 +32,7 @@ function dateLabel(date: string) {
 
 /** 3-2 내용 확인. 할부는 3순위라 결제 방법 줄을 두지 않는다 */
 export default function ConfirmStep({
+  intro,
   ask,
   asksAmount,
   balance,
@@ -93,11 +97,28 @@ export default function ConfirmStep({
           </label>
         </div>
 
-        <SideFunds balance={balance} keep={keep}>
-          {noAmount
-            ? '얼마인지 적으면 계산할 수 있어'
-            : '맞으면 바로 계산해 줄게'}
-        </SideFunds>
+        {intro ? (
+          <SideOnly>
+            <Guide now={0} />
+            <SideSay>
+              {noAmount ? (
+                '얼마인지 적으면 계산할 수 있어'
+              ) : (
+                <>
+                  맞으면 다음은 내 돈이야
+                  <br />
+                  통장 잔액만 알려 줘
+                </>
+              )}
+            </SideSay>
+          </SideOnly>
+        ) : (
+          <SideFunds balance={balance} keep={keep}>
+            {noAmount
+              ? '얼마인지 적으면 계산할 수 있어'
+              : '맞으면 바로 계산해 줄게'}
+          </SideFunds>
+        )}
 
         <div className="consult-actions consult-bottom">
           <Button variant="secondary" onClick={() => itemRef.current?.select()}>

@@ -3,12 +3,14 @@ import wallet from '../../assets/consult/wallet.svg'
 import Button from '../../components/common/Button'
 import Bubble from './Bubble'
 import type { Plan } from './consultMock'
+import { Guide, Levels } from './FirstGuide'
 import { formatWon } from './formatWon'
 import MoneySheet from './MoneySheet'
 import { fromPlan, toPlan } from './plan/planDraft'
 import PlanEditor from './plan/PlanEditor'
 import PlanList, { type Writable } from './PlanList'
 import PlanSheet from './PlanSheet'
+import SidePart, { SideOnly } from './SidePart'
 import { transition } from './transition'
 
 type FirstFundsStepProps = {
@@ -104,6 +106,14 @@ export default function FirstFundsStep({
           판정하기
         </Button>
       </div>
+
+      <SideOnly>
+        <SidePart tag="첫 소비 상담">
+          <Guide now={1} />
+          <h3 className="consult-side__title">결과는 이렇게 나와</h3>
+          <Levels />
+        </SidePart>
+      </SideOnly>
 
       {what === 'balance' && (
         <MoneySheet

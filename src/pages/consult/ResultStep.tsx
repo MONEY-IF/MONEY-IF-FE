@@ -12,7 +12,8 @@ import { SideContext } from './sideContext'
 import Stamp from './Stamp'
 import Won from './Won'
 
-function Face({ level }: { level: Verdict['level'] }) {
+/** 판정에 맞는 모아 얼굴 */
+export function Face({ level }: { level: Verdict['level'] }) {
   const face = moaImage(`face-${level}`)
   return (
     <div className="consult-result__face">

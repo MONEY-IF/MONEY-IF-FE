@@ -26,8 +26,10 @@ import { monthDay } from './dates'
 import DecisionFlow from './DecisionFlow'
 import DueSheet from './DueSheet'
 import DuplicateStep from './DuplicateStep'
+import Examples from './Examples'
 import FailedStep from './FailedStep'
 import FirstFundsStep from './FirstFundsStep'
+import { Levels } from './FirstGuide'
 import FundsStep from './FundsStep'
 import HistoryDrawer from './HistoryDrawer'
 import { keepChat, lastDayOf, loadHistory, type PastChat } from './historyMock'
@@ -41,6 +43,7 @@ import PastChatView from './PastChatView'
 import Popup from './Popup'
 import ResultStep from './ResultStep'
 import { SideContext } from './sideContext'
+import { SidePanel } from './SidePart'
 import {
   isFirst,
   isFirstDone,
@@ -182,7 +185,7 @@ function ChatRoom({
   const askAgain = (question: string) => {
     setSeen(false)
     setResumed(false)
-    setRounds([...rounds, newRound(question, balance)])
+    setRounds([...rounds, newRound(question, rounds[nth].balance)])
     setTurns([...turns, { round: nth + 1, step: 'thinking' }])
   }
   /** 미뤄 둔 고민을 오늘 산다고 보고 바로 다시 계산한다. 판정까지 본 대화는 남기고 이어서 한다 */
@@ -203,9 +206,11 @@ function ChatRoom({
       ...steps.map((step) => ({ round, step })),
     ])
   }
-  /** PC에서는 채팅방 오른쪽에 옆 칸이 있다. 첫 판정 PC는 아직 한 칸이다 */
-  const side = useWide() && !intro
-  /** 지금 단계의 카드와 버튼이 들어가는 옆 칸 자리. 비어 있으면 이전 대화가 보인다 */
+  /** PC에서는 채팅방 오른쪽에 옆 칸이 있다 */
+  const side = useWide()
+  /** PC에서 채팅방 아래에 입력창 대신 그 단계의 버튼이 있는지 */
+  const docked = side && (step === 'result' || (intro && step === 'funds'))
+  /** 지금 단계의 카드와 버튼이 들어가는 옆 칸 자리. 비어 있으면 이전 대화나 첫 판정 예시가 보인다 */
   const [slot, setSlot] = useState<HTMLElement | null>(null)
   /** 이전 대화 목록. 불러오는 중이면 null */
   const [history, setHistory] = useState<PastChat[] | null>(null)
@@ -261,11 +266,12 @@ function ChatRoom({
     if (turns.length === 1 || seen || !(turn instanceof HTMLElement)) return
     turn.focus({ preventScroll: true })
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const from = step === 'result' ? turn : turn.previousElementSibling
+    const from =
+      step === 'result' || docked ? turn : turn.previousElementSibling
     from?.scrollIntoView({
       behavior: calm ? 'auto' : 'smooth',
     })
-  }, [turns, step, seen])
+  }, [turns, step, seen, docked])
 
   function openOthers() {
     transition('open', () => {
@@ -275,8 +281,8 @@ function ChatRoom({
   }
 
   useEffect(() => {
-    if (side && !history) loadHistory().then(setHistory)
-  }, [side, history])
+    if (side && !intro && !history) loadHistory().then(setHistory)
+  }, [side, intro, history])
 
   function openHistory() {
     setHistoryOpen(true)
@@ -324,6 +330,7 @@ function ChatRoom({
       case 'confirm':
         return (
           <ConfirmStep
+            intro={intro}
             ask={ask}
             asksAmount={asksAmount}
             balance={balance ?? 0}
@@ -426,7 +433,7 @@ function ChatRoom({
     subtitle: intro
       ? '첫 소비 상담, 함께 시작해 보자!'
       : '사기 전에 모아에게 물어봐!',
-    onBack: intro ? goHome : undefined,
+    onBack: intro && !side ? goHome : undefined,
   }
   if (othersOpen)
     header = {
@@ -515,8 +522,8 @@ function ChatRoom({
             </SideContext>
           )}
         </main>
-        {/* PC 판정 화면은 입력창 자리에 다른 방법 보기와 결정하기가 있다 */}
-        {side && step !== 'result' && !pastChat && (
+        {/* PC 판정 화면은 입력창 자리에 다른 방법 보기와 결정하기가, 첫 판정의 내 돈은 판정하기가 있다 */}
+        {side && !docked && !pastChat && (
           <Composer
             {...(limited
               ? { locked: true }
@@ -630,21 +637,28 @@ function ChatRoom({
       {side && (
         <>
           <div ref={setSlot} className="consult-slot" />
-          <HistoryPanel
-            chats={history}
-            current={pastChat?.id}
-            onPick={(chat) =>
-              transition('open', () => {
-                setSeen(true)
-                setPastChat(chat)
-              })
-            }
-            onBack={closePast}
-          />
+          {intro ? (
+            <SidePanel tag="예시">
+              <Examples intro disabled={step !== 'ask'} onAsk={askFirst} />
+              <Levels />
+            </SidePanel>
+          ) : (
+            <HistoryPanel
+              chats={history}
+              current={pastChat?.id}
+              onPick={(chat) =>
+                transition('open', () => {
+                  setSeen(true)
+                  setPastChat(chat)
+                })
+              }
+              onBack={closePast}
+            />
+          )}
         </>
       )}
-      {/* 첫 판정을 하는 동안에는 메뉴를 숨긴다 */}
-      {!intro && (
+      {/* 첫 판정을 하는 동안 휴대폰에서는 메뉴를 숨긴다 */}
+      {(side || !intro) && (
         <NavMenu
           current="consult"
           // 꾸미기, 내 정보, 저축 기록은 화면이 생기면 연결한다

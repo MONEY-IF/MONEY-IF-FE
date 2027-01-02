@@ -3285,7 +3285,8 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
   }
 
   /* 판정. 앞 대화는 위로 올라가고 판정서와 버튼이 한 화면에 들어온다 */
-  .consult[data-side] .consult-turn:not(:first-child):has(.consult-result) {
+  .consult[data-side]
+    .consult-turn:not(:first-child):has(.consult-result, .consult-balance) {
     padding-top: calc(36px - var(--tight) * 0.4);
     scroll-margin-top: 0;
   }
@@ -3455,6 +3456,160 @@ html[data-motion='card'] .consult-others details:nth-of-type(3) {
 
   .consult-side .common-button--secondary {
     background: #f6eadd;
+  }
+
+  /* 첫 판정 진행판. 처음 물어볼 때만 채팅방에 있고, 그다음부터는 옆 칸에 있다 */
+  .consult-guide li {
+    flex: none;
+    width: 35.5%;
+  }
+
+  .consult-guide ol {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  .consult-frame.consult-guide > div {
+    padding-inline: 0;
+  }
+
+  .consult[data-side] .consult-turn .consult-guide {
+    box-sizing: border-box;
+    height: 144px;
+    margin-bottom: 4px;
+    overflow: hidden;
+    transition:
+      height 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      margin 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      padding 320ms,
+      opacity 160ms;
+  }
+
+  .consult[data-side] .consult-turn[data-past] .consult-guide {
+    height: 0;
+    padding-block: 0;
+    margin-bottom: -16px;
+    visibility: hidden;
+    border-block-width: 0;
+    opacity: 0;
+  }
+
+  /* 첫 판정 예시와 판정 네 가지 */
+  .consult-side .consult-examples {
+    padding: 21px 22px 6px;
+  }
+
+  .consult-side .consult-examples ul {
+    margin-top: 4px;
+  }
+
+  .consult-side__title {
+    margin: 4px 4px -4px;
+    font: var(--mif-title-18);
+    line-height: 24px;
+  }
+
+  .consult-levels {
+    display: grid;
+    flex: 1;
+    grid-auto-rows: minmax(64px, 1fr);
+    gap: 9px;
+    max-height: 406px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .consult-levels > li {
+    flex-direction: row;
+    gap: 14px;
+    align-items: center;
+    padding: 0 14px;
+    background: var(--face);
+    border-radius: 20px;
+  }
+
+  .consult-levels > li[data-level='line'] {
+    --graph-ink: #9a4a0e;
+  }
+
+  .consult-levels .consult-result__face {
+    margin: 0;
+    zoom: 0.85; /* 66px 얼굴을 56px로 */
+  }
+
+  .consult-levels p {
+    margin: 0;
+    font: var(--mif-body-14-medium);
+    line-height: 20px;
+    color: var(--brown);
+  }
+
+  .consult-levels strong {
+    display: block;
+    margin-bottom: 6px;
+    font: var(--mif-title-18);
+    line-height: 22px;
+    color: var(--graph-ink);
+  }
+
+  /* 첫 판정의 내 돈. 채팅방에 그대로 둔다 */
+  .consult[data-side] .consult-turn:has(.consult-balance) {
+    gap: calc(14px - var(--tight) * 0.075);
+  }
+
+  /* 짧아도 채팅방 높이를 채워서 말풍선이 맨 위에 온다 */
+  .consult[data-side] .consult-turn:not([data-past]):has(.consult-balance) {
+    min-height: calc(100dvh - 262px);
+  }
+
+  .consult[data-side]
+    .consult-resume
+    + .consult__steps
+    .consult-turn:not([data-past]):has(.consult-balance) {
+    min-height: calc(100dvh - 342px);
+  }
+
+  .consult[data-side] .consult-turn:has(.consult-balance):has(.consult-add) {
+    gap: 8px;
+  }
+
+  .consult[data-side] .consult-turn .consult-balance {
+    margin-top: 0;
+  }
+
+  .consult[data-side] .consult-turn .consult-plans li {
+    min-height: calc(38px - var(--tight) * 0.05);
+  }
+
+  /* 추가 버튼이 생기거나 일정이 늘면 줄 간격을 줄여서 한 화면에 들어오게 한다 */
+  .consult[data-side] .consult-turn .consult-plans:has(.consult-add) li {
+    min-height: calc(34px - var(--tight) * 0.025);
+  }
+
+  .consult[data-side] .consult-turn .consult-plans li button {
+    min-height: inherit;
+  }
+
+  .consult[data-side] .consult-turn .consult-plans:has(li:nth-child(5)) {
+    padding-block: 14px 16px;
+  }
+
+  .consult[data-side] .consult-turn .consult-plans:has(li:nth-child(5)) ul {
+    padding-block: 3px 4px;
+    margin-top: 6px;
+  }
+
+  .consult[data-side] .consult-turn .consult-plans:has(li:nth-child(5)) li {
+    min-height: 32px;
+  }
+
+  .consult[data-side] .consult-turn:has(.consult-balance) .consult-actions {
+    grid-auto-columns: minmax(0, 192px);
+  }
+
+  .consult[data-side] .consult-turn .consult-plans:not(:has(.consult-add)) {
+    margin-bottom: calc(13px - var(--tight) * 0.16);
   }
 
   .consult-side .consult-plans {
