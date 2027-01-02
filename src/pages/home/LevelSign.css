@@ -9,7 +9,7 @@
   height: 44px;
   margin: 20px 0 0; /* 끈 자리 */
   padding: 0;
-  border: 2.2px solid var(--sign-line);
+  border: 2px solid var(--sign-line);
   border-radius: 12px;
   background: var(--mif-wood-sign, #9a6440);
   box-shadow: 0 3px 4px rgb(201 156 116 / 18%);
@@ -25,7 +25,7 @@
 .level-sign::before,
 .level-sign::after {
   position: absolute;
-  top: -22.2px;
+  top: -22px;
   width: 4px;
   height: 21px;
   border-radius: 2px;
@@ -34,21 +34,21 @@
 }
 
 .level-sign::before {
-  left: 17.8px;
+  left: 18px;
 }
 
 .level-sign::after {
-  right: 17.8px;
+  right: 18px;
 }
 
 .level-sign__growth {
   flex: 1;
-  padding: 5.8px 4px 0 10px;
+  padding: 6px 4px 0 10px;
 }
 
 .level-sign__stage {
   display: block;
-  padding-right: 8px;
+  padding: 0 7px 0 1px;
   font-size: 14px;
 }
 
@@ -85,15 +85,16 @@
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  width: 51.8px;
-  padding-top: 2.8px;
+  box-sizing: border-box;
+  width: 52px;
+  padding: 3px 0 0 2px;
   font-size: 12px;
 }
 
 /* 가운데 세로선 */
 .level-sign__condition::before {
   position: absolute;
-  top: 5.8px;
+  top: 6px;
   left: 0;
   width: 1.5px;
   height: 28px;

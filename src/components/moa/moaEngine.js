@@ -1,7 +1,8 @@
 // 모아 움직임 엔진
 // 디자인 팀의 「모아 움직임」 샘플 HTML 속 스크립트를 옮겼다.
 // 움직임 계산과 그리기는 원본 그대로 두고, 아래만 바꿨다. 새 버전이 오면 같은 방식으로 바꿔 끼운다.
-//  1. 연습장 화면(버튼, 재생 막대, 이름표, 배경 고르기, 관절 표시)과 누르기·눈 따라보기 반응을 뺐다
+//  1. 연습장 화면(버튼, 재생 막대, 이름표, 배경 고르기, 관절 표시, 나란히 보기)과
+//     눈 따라보기를 뺐다. 누르기와 혼자 하는 동작은 화면에서 touch()와 setLively()로 쓴다
 //  2. 전역 window.MoA 대신 createMoaEngine()으로 만들고, destroy()로 정리한다
 //  3. 그림은 moaArt.ts에서 받는다
 //  4. 배경은 투명하다 (캔버스 3장을 stage 안에 겹쳐 넣는다)
@@ -30,12 +31,13 @@ export function createMoaEngine(stageEl, art) {
     collect: ['도토리 줍기', 4],
     celebrate: ['저축 성공!', 3.4],
     tired: ['지친 하루', 4, 1],
-    dirty: ['꼬질꼬질', 4, 1],
+    dirty: ['몸 부르르', 4, 1],
     sleep: ['잠자기', 4, 1],
     wake: ['일어나기', 2.6],
     tail: ['꼬리 살랑', 2.8],
     ears: ['귀 쫑긋', 2.1],
   }
+  // 표정: 세 버전 공통
   const F = {
     base: ['기본', 4, 1],
     happy: ['행복', 3, 1],
@@ -45,6 +47,34 @@ export function createMoaEngine(stageEl, art) {
     curious: ['궁금', 2.8, 1],
     focus: ['집중', 3, 1],
     sleepy: ['졸림', 4, 1],
+    tired: ['지침', 4, 1],
+    sad: ['시무룩', 4, 1],
+    teary: ['울먹', 4, 1],
+    squint: ['질끈', 2.4, 1],
+    dizzy: ['어질어질', 4, 1],
+    smile: ['헤헤', 3, 1],
+    hope: ['기대', 3, 1],
+  }
+  // 꼬질 모아에서 온 행동(wr-). 모든 버전이 똑같이 씀
+  const C = {
+    idle: ['축 처진 기본', 4, 1],
+    sigh: ['한숨 푹', 3.4],
+    sneeze: ['재채기', 3],
+    yawn: ['하품', 3.4],
+    scratch: ['긁적긁적', 2.8],
+    shake: ['부르르 털기', 3.4],
+    nod: ['꾸벅 깜짝', 4],
+    flop: ['털썩', 3],
+    cry: ['훌쩍훌쩍', 3.2, 1],
+    wash: ['거품 목욕', 3.6],
+    pat: ['머리 쓰담쓰담', 3.2],
+    cheek: ['볼 콕', 2.4],
+    ear: ['귀 쫑긋 털기', 2.2],
+    belly: ['배 꼬르륵', 2.8],
+    tail: ['꼬리 털기', 2.6],
+    hand: ['손 내밀기', 3.2],
+    foot: ['발 간질간질', 2.4],
+    cheer: ['기운 반짝', 4.2],
   }
   // 1단계 아기 모아
   const B = {
@@ -56,7 +86,7 @@ export function createMoaEngine(stageEl, art) {
     'b-roll': ['까르르 웃기', 2.8],
     'b-tap': ['배 톡톡', 2.8],
     'b-tired': ['지쳐서 칭얼', 4, 1],
-    'b-dirty': ['꼬질꼬질', 4, 1],
+    'b-dirty': ['꼼지락 헤헤', 4, 1],
     'b-sleep': ['새근새근 잠', 4, 1],
   }
   // 2단계 꼬마 모아
@@ -70,7 +100,7 @@ export function createMoaEngine(stageEl, art) {
     'k-try': ['끙차 도전', 3.6],
     'k-cheer': ['해냈다!', 3.4],
     'k-tired': ['헥헥 지침', 4, 1],
-    'k-dirty': ['꼬질꼬질', 4, 1],
+    'k-dirty': ['머리 긁적', 4, 1],
     'k-sleep': ['잠자기', 4, 1],
   }
   // 3단계 청소년 모아
@@ -85,7 +115,7 @@ export function createMoaEngine(stageEl, art) {
     's-ribbon': ['리본 고쳐 매기', 3],
     's-cheer': ['목표 달성!', 3.4],
     's-tired': ['공부하다 지침', 4, 1],
-    's-dirty': ['꼬질꼬질', 4, 1],
+    's-dirty': ['내 모습 살피기', 4, 1],
     's-sleep': ['꾸벅꾸벅', 4, 1],
   }
   const ALL = { ...M, ...B, ...K, ...T }
@@ -93,6 +123,8 @@ export function createMoaEngine(stageEl, art) {
     ALL['face-' + k] = F[k]
     ALL['b-face-' + k] = ALL['k-face-' + k] = ALL['s-face-' + k] = F[k]
   }
+  for (const p of ['b-', 'k-', 's-', ''])
+    for (const k in C) ALL[p + 'wr-' + k] = C[k]
   const sgOf = (id) => (id[1] === '-' ? id[0] : 'a') // b 아기, k 꼬마, a 어른
   // 단계별 비율. 파츠는 모두 기본형 모아 것을 그대로 쓰고 크기와 위치만 다름
   const CF = {
@@ -215,7 +247,6 @@ export function createMoaEngine(stageEl, art) {
       item: '도토리',
     },
   }
-  const IDLE = { b: 'b-idle', k: 'k-idle', s: 's-idle', a: 'idle' }
   const cf = () => CF[sgOf(st.id)]
   const TAU = Math.PI * 2,
     sin = Math.sin,
@@ -295,6 +326,9 @@ export function createMoaEngine(stageEl, art) {
     cape: 0,
     bdg: 0,
     dirt: 0,
+    bw: 0,
+    lfy: 0,
+    lfr: 0,
     nt: 0,
     pd: 0,
     cn: 0,
@@ -309,7 +343,7 @@ export function createMoaEngine(stageEl, art) {
   const blinkAt = (t, a) => pulse(t, a, a + 0.07, a + 0.1, a + 0.2)
   function poseB(id, t) {
     if (id.startsWith('b-face-')) {
-      const p = pose(id.slice(2), t)
+      const p = raw(id.slice(2), t)
       p.hy *= 0.5
       p.y *= 0.7
       p.lx = p.ly = p.rx = p.ry = 0
@@ -492,7 +526,7 @@ export function createMoaEngine(stageEl, art) {
   // 꼬마: 망토(cape 0 내려옴 ~ 1 펄럭)와 방패(bdg 기울기)가 더해짐
   function poseK(id, t) {
     if (id.startsWith('k-face-')) {
-      const p = pose(id.slice(2), t)
+      const p = raw(id.slice(2), t)
       p.y *= 0.85
       p.nx = p.ny = 0
       p.cape = id === 'k-face-sleepy' ? 0 : 0.1
@@ -750,7 +784,7 @@ export function createMoaEngine(stageEl, art) {
   // 청소년: 리본은 bdg로 흔들리고, 기입장·연필·동전은 쓸 때만 꺼냄
   function poseS(id, t) {
     if (id.startsWith('s-face-')) {
-      const p = pose(id.slice(2), t)
+      const p = raw(id.slice(2), t)
       p.nx = p.ny = 0
       return p
     }
@@ -776,7 +810,7 @@ export function createMoaEngine(stageEl, art) {
         return q
       }
       case 's-walk': {
-        const q = pose('walk', t),
+        const q = raw('walk', t),
           s = sin((TAU * t) / 0.6)
         q.nx = q.ny = q.nr = 0
         q.lx = -8 + 16 * s
@@ -953,7 +987,7 @@ export function createMoaEngine(stageEl, art) {
     if (tired) {
       const sigh = pulse(t, 2.1, 2.6, 2.75, 3.3),
         dr = ramp(t, 0.4, 1.9) * (1 - ramp(t, 1.95, 2.1))
-      p.eye = 'tired'
+      p.eye = 'weary'
       p.lookY = 0.35
       p.closed =
         g === 'k'
@@ -1091,7 +1125,7 @@ export function createMoaEngine(stageEl, art) {
     }
     return p
   }
-  function pose(id, t) {
+  function raw(id, t) {
     if (/(^|-)(tired|dirty)$/.test(id)) return poseWorn(id, t)
     const g = sgOf(id)
     if (g === 's') return poseS(id, t)
@@ -1449,6 +1483,560 @@ export function createMoaEngine(stageEl, art) {
     return p
   }
 
+  // 캐릭터 시트 규칙: 비율·실루엣은 기본형 그대로, 감정은 눈 모양으로만(눈썹·입 없음). 처짐은 고개와 손이 살짝 내려가는 정도
+  function slump(p, g, L) {
+    const k = worn ? 1 - L : 0
+    p.hy += 7 * k
+    p.hr += 0.018 * k
+    p.eL -= 0.055 * k
+    p.eR += 0.055 * k
+    p.tail += 0.02 * k
+    p.ly += 7 * k
+    p.ry += 7 * k
+    if (g === 'a') p.ny += 7 * k
+    if (p.eye === 'tired')
+      p.eye = ver === 'tired' ? 'open' : p.closed > 0.62 ? 'sleep' : 'open'
+    p.bw = 0
+    return p
+  }
+  function poseCare(id, t) {
+    const g = sgOf(id),
+      n = id.replace(/^[bks]-/, ''),
+      p = zero(),
+      b = (TAU * t) / 4,
+      s = sin(b),
+      sd = st.side || 1
+    p.eye = 'tired'
+    p.bw = 1
+    p.br = s
+    p.wag = worn ? 0.012 : 0.035
+    p.wagS = TAU / 4
+    p.lookY = worn ? 0.5 : 0.15
+    p.cape = 0.02
+    let L = 0
+    const near = (side, x, y) => {
+      if (side > 0) {
+        p.rx += x
+        p.ry += y
+      } else {
+        p.lx -= x
+        p.ly += y
+      }
+    } // 한쪽 손만 움직임. x는 바깥이 +
+    if (n.startsWith('wf-')) {
+      L = 0.3
+      p.closed = blinkAt(t % 4, 1.6)
+      p.hr = 0.02 * s
+      switch (n.slice(3)) {
+        case 'tired':
+          p.closed =
+            pulse(t, 0.5, 0.8, 1.5, 1.75) + pulse(t, 2.3, 2.6, 3.5, 3.8)
+          p.hy = 5 * pulse(t, 2.2, 2.8, 3.4, 3.9)
+          break
+        case 'sad':
+          p.lookY = 1
+          p.lookX = -0.7
+          p.hy = 6
+          p.hr = -0.035 + 0.015 * s
+          break
+        case 'teary':
+          p.lookY = 0.1
+          p.hr = 0.012 * sin(t * 9) * pulse(t, 1.8, 2, 3, 3.2)
+          break
+        case 'sleepy':
+          p.eye = 'sleep'
+          p.closed = 0
+          p.hy = 6 + 6 * s
+          p.hr = 0.045
+          L = 0.1
+          break
+        case 'squint':
+          p.eye = 'excited'
+          p.closed = 0
+          p.hy = 3 + 2 * sin((t * TAU) / 0.6)
+          break
+        case 'surprise': {
+          const j = hop(t, 0.05, 0.42)
+          p.eye = t < 2.6 ? 'wide' : 'open'
+          p.y = -46 * j
+          p.closed = pulse(t, 2.52, 2.58, 2.62, 2.72)
+          p.lookY = 0
+          p.lfy = -50 * j
+          L = 0.9
+          break
+        }
+        case 'wink':
+          p.eye = t % 2.4 > 0.25 && t % 2.4 < 1.5 ? 'wink' : 'open'
+          p.closed = 0
+          p.hr = 0.05 * pulse(t % 2.4, 0.2, 0.4, 1.4, 1.7)
+          p.lookY = 0
+          L = 0.6
+          break
+        case 'dizzy':
+          p.eye = 'sleep'
+          p.closed = 0
+          p.rot = 0.022 * sin((TAU * t) / 2)
+          p.hr = 0.07 * sin((TAU * t) / 2 - 0.6)
+          p.hx = 9 * sin((TAU * t) / 2 - 0.6)
+          break
+        case 'smile':
+          p.eye = 'happy'
+          p.closed = 0
+          p.hr = 0.045 * sin((TAU * t) / 1.5)
+          L = 0.6
+          p.wag = 0.035
+          p.wagS = TAU / 1.5
+          break
+        case 'hope':
+          p.eye = 'spark'
+          p.lookY = -0.6
+          p.hy = -4 + 3 * sin((TAU * t) / 1.5)
+          L = 0.8
+          p.closed = blinkAt(t % 3, 1.4)
+          break
+      }
+      return slump(p, g, L)
+    }
+    switch (n.slice(3)) {
+      case 'idle': {
+        const h = pulse(t, 2.1, 2.6, 2.75, 3.3)
+        p.closed = pulse(t, 2, 2.14, 3.1, 3.25) + blinkAt(t, 0.9)
+        p.hr = 0.02 * s
+        p.hy = 4 * s + 10 * h - 8 * pulse(t, 1.95, 2.15, 2.2, 2.6)
+        p.sy = 1 - 0.012 * h
+        p.sx = 1 + 0.006 * h
+        p.ly = p.ry = p.ny = 5 * h
+        if (g === 'b') {
+          p.suck =
+            0.6 * Math.max(0, sin(TAU * 1.5 * t)) * pulse(t, 0.2, 0.4, 1.6, 1.9)
+          p.ring = 0.1 * s
+        }
+        break
+      }
+      // ----- 누르면 하는 반응
+      case 'pat': {
+        const a = back(t, 0.08, 0.4) * (1 - ramp(t, 2.55, 3)),
+          w = sin(TAU * 1.15 * (t - 0.2))
+        L = 0.6 * a
+        p.hy = a * (12 + 9 * Math.abs(w))
+        p.hr = 0.075 * w * a
+        p.hx = 14 * w * a
+        p.eL = -0.06 * a
+        p.eR = 0.06 * a
+        p.eye = a > 0.45 ? 'happy' : 'tired'
+        p.closed =
+          pulse(t, 0.1, 0.17, 0.19, 0.26) + pulse(t, 2.7, 2.77, 2.79, 2.88)
+        p.bw = 1 - 0.6 * a
+        p.rot = 0.018 * w * a
+        p.wag = 0.012 + 0.06 * a
+        p.wagS = 9
+        p.lfr = 0.25 * w * a
+        p.lfy = -10 * Math.abs(w) * a
+        p.ring = 0.12 * w * a
+        p.bdg = 0.06 * w * a
+        break
+      }
+      case 'cheek': {
+        const hit = jel(t, 0.02, 6, 17),
+          r = pulse(t, 0.45, 0.7, 1.8, 2.15),
+          w = sin(TAU * 3 * t) * r
+        p.hr = -sd * 0.13 * hit + sd * 0.05 * r + 0.018 * w
+        p.hx = -sd * 26 * hit
+        p.rot = -sd * 0.03 * hit
+        p.eye = t < 0.55 ? 'excited' : r > 0.3 ? 'happy' : 'tired'
+        p.closed = pulse(t, 0.5, 0.55, 0.57, 0.63) + blinkAt(t, 1.95)
+        near(sd, 18 * r + 7 * w, (-150 + 9 * w) * r)
+        p.eL = 0.1 * hit
+        p.eR = -0.1 * hit
+        p.lookX = sd * 0.5 * r
+        p.tail = 0.05 * hit
+        L = 0.35 * r
+        break
+      }
+      case 'ear': {
+        const d = pulse(t, 0, 0.05, 1.15, 1.6),
+          w = sin(TAU * 4.6 * t) * d
+        p.eL = 0.34 * w + 0.2 * d
+        p.eR = 0.34 * sin(TAU * 4.6 * t + 1.1) * d - 0.2 * d
+        p.hr = 0.05 * sin(TAU * 4.6 * t - 0.6) * d
+        p.hy = -10 * d
+        p.eye = d > 0.4 ? 'excited' : 'tired'
+        p.closed = pulse(t, 1.5, 1.57, 1.6, 1.7)
+        p.lfr = 0.3 * w
+        L = 0.6 * d
+        p.sy = 1 + 0.02 * d
+        p.wag = 0.03
+        break
+      }
+      case 'belly': {
+        const hit = jel(t, 0.02, 6, 16),
+          a = pulse(t, 0.3, 0.6, 2.1, 2.5),
+          w =
+            sin(TAU * 7 * t) *
+            (pulse(t, 0.65, 0.75, 1.05, 1.15) + pulse(t, 1.4, 1.5, 1.85, 1.95))
+        p.sy = 1 - 0.05 * hit
+        p.sx = 1 + 0.035 * hit
+        p.x = 4 * w
+        near(1, -52 * a, 6 * a + 2 * w)
+        near(-1, -52 * a, 6 * a - 2 * w)
+        p.lookY = 0.95 * a
+        p.hy = 8 * a
+        p.hr = 0.02 * w
+        p.eye = t < 0.3 ? 'wide' : a > 0.5 ? 'open' : 'tired'
+        p.closed = blinkAt(t, 1.2) + pulse(t, 2.3, 2.37, 2.39, 2.48)
+        p.butt = 0.02 * w
+        break
+      }
+      case 'tail': {
+        const a = pulse(t, 0.05, 0.2, 1.5, 2),
+          w = sin(TAU * 2.6 * t) * a
+        p.tail = 0.17 * w - 0.05 * a
+        p.butt = g === 'a' ? 0 : 0.03 * w
+        p.lookX = 0.95 * pulse(t, 0.05, 0.25, 1.8, 2.1)
+        p.lookY = 0.1
+        p.hr = 0.09 * a - 0.03 * w
+        p.hx = 12 * a
+        p.eye = t > 0.1 && t < 0.75 ? 'wide' : t < 1.7 ? 'excited' : 'tired'
+        p.closed =
+          pulse(t, 0.68, 0.74, 0.77, 0.84) + pulse(t, 1.64, 1.7, 1.72, 1.8)
+        p.eR = -0.15 * a
+        p.rot = 0.018 * w
+        L = 0.5 * a
+        break
+      }
+      case 'hand': {
+        const a = back(t, 0.12, 0.6) * (1 - fall(t, 2.2, 2.5)),
+          q = sin(t * 24) * pulse(t, 0.8, 1.1, 2, 2.2)
+        L = 0.45 * a
+        if (sd > 0) {
+          p.aR = a
+          p.tR = 0.62 + 0.05 * q
+        } else {
+          p.aL = a
+          p.tL = 0.62 + 0.05 * q
+        }
+        p.ln = 1 + 0.05 * a
+        p.eye = a > 0.5 ? 'spark' : 'tired'
+        p.lookY = -0.5 * a
+        p.lookX = sd * 0.35 * a
+        p.hr = -sd * 0.07 * a + 0.006 * q
+        p.hy = -6 * a + 12 * jel(t, 2.5, 6, 14)
+        p.closed = blinkAt(t, 1.4) + pulse(t, 2.18, 2.25, 2.3, 2.42)
+        p.sy = 1 - 0.04 * jel(t, 2.5, 6, 14)
+        break
+      }
+      case 'foot': {
+        const a = pulse(t, 0.02, 0.15, 1.5, 1.9),
+          w = sin(TAU * 3.4 * t) * a
+        p.fRy = sd > 0 ? -34 * Math.max(0, w) : 0
+        p.fLy = sd < 0 ? -34 * Math.max(0, w) : 0
+        p.fRr = sd > 0 ? 0.3 * w : 0
+        p.fLr = sd < 0 ? -0.3 * w : 0
+        p.rot = -sd * 0.035 * a + 0.012 * w
+        p.hr = -sd * 0.05 * a + 0.03 * w
+        p.hy = -8 * a + 4 * w
+        p.eye = a > 0.4 ? (t < 0.5 ? 'wide' : 'excited') : 'tired'
+        p.closed =
+          pulse(t, 0.44, 0.49, 0.51, 0.57) + pulse(t, 1.78, 1.85, 1.88, 1.98)
+        near(1, -14 * a, -24 * a)
+        near(-1, -14 * a, -24 * a)
+        L = 0.65 * a
+        p.wag = 0.03 + 0.03 * a
+        p.wagS = 8
+        break
+      }
+      case 'cheer': {
+        const a = back(t, 0.1, 0.4) * (1 - ramp(t, 2.35, 3.1)),
+          pre = pulse(t, 0.3, 0.5, 0.55, 0.64),
+          h = hop(t, 0.62, 1.14),
+          l = jel(t, 1.14),
+          d = pulse(t, 2.7, 3.05, 3.3, 3.9),
+          w = sin(TAU * 1.7 * (t - 1.2)) * pulse(t, 1.3, 1.5, 2.1, 2.4)
+        L = clamp(a, 0, 1)
+        p.y = -150 * h
+        p.sy = 1 - 0.13 * pre + 0.05 * (h > 0) - 0.13 * l - 0.035 * d
+        p.sx = 1 + 0.1 * pre - 0.04 * (h > 0) + 0.1 * l + 0.02 * d
+        const u = pulse(t, 0.58, 0.78, 2.3, 2.75)
+        if (g === 'a') {
+          p.aL = u
+          p.ny = -24 * (h > 0) * h
+          p.ry = p.ny
+        } else {
+          p.aL = p.aR = u
+        }
+        p.tL = 0.56 - 0.2 * w
+        p.tR = 0.56 + 0.2 * w
+        p.eye = t > 0.2 && t < 2.5 ? (h > 0 ? 'excited' : 'spark') : 'tired'
+        p.lookY = t < 2.4 ? -0.4 : 0.6
+        p.hr = 0.06 * w
+        p.rot = 0.02 * w
+        p.closed =
+          pulse(t, 0.14, 0.2, 0.22, 0.3) +
+          pulse(t, 2.4, 2.5, 2.6, 2.75) +
+          pulse(t, 3, 3.15, 3.5, 3.65)
+        p.hy = 14 * d
+        p.bw = 1 - 0.7 * L
+        p.wag = 0.012 + 0.06 * a
+        p.wagS = 10
+        p.cape = 0.02 + 0.6 * pulse(t, 0.62, 0.75, 1.3, 2)
+        p.fLr = -0.25 * (h > 0)
+        p.fRr = 0.25 * (h > 0)
+        p.lfy = -70 * h
+        p.lfr = 0.4 * h
+        break
+      }
+      // ----- 혼자 하는 동작
+      case 'sigh': {
+        const i = pulse(t, 0.2, 1.05, 1.15, 1.6),
+          o = pulse(t, 1.25, 1.8, 2.2, 3.1)
+        L = 0.7 * i
+        p.hy = -10 * i + 13 * o
+        p.sy = 1 + 0.03 * i - 0.022 * o
+        p.sx = 1 - 0.01 * i + 0.011 * o
+        p.ly = p.ry = -10 * i + 14 * o
+        p.ny = -10 * i + 14 * o
+        p.closed = pulse(t, 0.95, 1.2, 2.4, 2.7)
+        p.hr = 0.04 * o
+        p.lookY = -0.4 * i + 0.5 * o
+        p.tail = -0.03 * i + 0.02 * o
+        break
+      }
+      case 'sneeze': {
+        const i =
+            pulse(t, 0.25, 0.6, 0.7, 0.8) * 0.55 +
+            pulse(t, 0.8, 1.15, 1.2, 1.27),
+          x = jel(t, 1.27, 5, 15),
+          q = sin(TAU * 3 * t) * pulse(t, 2, 2.1, 2.5, 2.6)
+        L = 0.5 * i
+        p.hy = -16 * i + 30 * x + 5 * q
+        p.hr = -0.07 * i + 0.05 * x
+        p.sy = 1 + 0.035 * i - 0.07 * x
+        p.sx = 1 - 0.012 * i + 0.04 * x
+        p.x = -12 * x
+        p.eye =
+          t < 0.3
+            ? 'tired'
+            : t < 1.27
+              ? 'squeeze'
+              : t < 1.65
+                ? 'excited'
+                : 'open'
+        if (p.eye === 'squeeze') {
+          p.eye = 'tired'
+          p.closed = 0.55 * i
+        } else p.closed = pulse(t, 1.6, 1.67, 1.69, 1.78) + blinkAt(t, 2.6)
+        p.lfy = -60 * hop(t, 1.27, 1.8)
+        p.lfr = 0.6 * hop(t, 1.27, 1.8)
+        p.eL = 0.14 * x
+        p.eR = -0.14 * x
+        p.tail = 0.09 * x
+        p.cape = 0.02 + 0.4 * pulse(t, 1.27, 1.32, 1.45, 2)
+        p.ly = p.ry = -18 * i + 20 * x
+        p.ny = -12 * i + 14 * x
+        p.ring = 0.3 * x
+        p.bdg = 0.12 * x
+        break
+      }
+      case 'yawn': {
+        const a = pulse(t, 0.3, 1, 1.9, 2.5),
+          q = sin(t * 22) * pulse(t, 1, 1.2, 1.7, 1.9)
+        L = 0.7 * a
+        p.hy = -16 * a
+        p.hr = sd * 0.1 * a
+        p.hx = -sd * 8 * a
+        p.sy = 1 + 0.045 * a
+        p.sx = 1 - 0.012 * a
+        near(sd, -24 * a, -128 * a + 2 * q)
+        p.eye = a > 0.35 ? 'sleep' : 'tired'
+        p.closed = pulse(t, 2.42, 2.5, 2.52, 2.62)
+        p.eL = -0.1 * a + 0.02 * q
+        p.eR = 0.1 * a + 0.02 * q
+        p.tail = -0.06 * a
+        break
+      }
+      case 'scratch': {
+        const a = pulse(t, 0.12, 0.4, 1.9, 2.3),
+          w = sin(TAU * 5 * t) * a
+        near(sd, (26 + 15 * w) * a, (-158 + 13 * w) * a)
+        p[sd > 0 ? 'rr' : 'lr'] = 0.2 * w
+        p.hr = sd * 0.09 * a + 0.022 * w
+        p.hx = sd * 8 * a
+        p.eye = a > 0.4 ? (t < 1.3 ? 'excited' : 'happy') : 'tired'
+        p.closed =
+          pulse(t, 1.24, 1.3, 1.32, 1.39) + pulse(t, 2.1, 2.17, 2.19, 2.28)
+        p[sd > 0 ? 'eR' : 'eL'] = 0.12 * w
+        p.lfr = 0.12 * w
+        L = 0.4 * a
+        p.wag = 0.03
+        p.wagS = 8
+        break
+      }
+      case 'shake': {
+        const pre = pulse(t, 0.1, 0.35, 0.42, 0.5),
+          a = pulse(t, 0.42, 0.52, 1.35, 1.6),
+          w = sin(TAU * 6 * t) * a,
+          z = pulse(t, 1.6, 1.8, 2.7, 3.05),
+          v = sin(TAU * 1.3 * t)
+        L = 0.8 * a
+        p.sy = 1 - 0.07 * pre + 0.02 * a
+        p.sx = 1 + 0.05 * pre
+        p.rot = 0.045 * w + 0.028 * v * z
+        p.x = 9 * w
+        p.hr = -0.085 * w + 0.08 * sin(TAU * 1.3 * t - 0.6) * z
+        p.hx = 10 * sin(TAU * 1.3 * t - 0.6) * z
+        p.tail = 0.09 * w
+        p.nr = 0.05 * w
+        p.eL = -0.12 * w
+        p.eR = -0.12 * w
+        p.eye = a > 0.3 ? 'excited' : z > 0.25 ? 'sleep' : 'tired'
+        p.closed = pulse(t, 2.86, 2.94, 2.96, 3.06)
+        p.bdg = 0.12 * w
+        p.ring = 0.3 * w
+        p.cape = 0.02 + 0.35 * a
+        p.lfr = 0.4 * w
+        p.lfy = -26 * a
+        break
+      }
+      case 'nod': {
+        const d = ramp(t, 0.3, 2.1) * (1 - ramp(t, 2.12, 2.24)),
+          k = pulse(t, 2.12, 2.2, 2.75, 3.2),
+          l = jel(t, 2.14, 5, 16)
+        L = 0.75 * k
+        p.hy = 24 * d - 14 * l * 0.8
+        p.hr = 0.1 * d
+        p.sy = 1 - 0.01 * d + 0.02 * k
+        p.eye =
+          t < 2.12 ? (t > 0.7 ? 'sleep' : 'tired') : t < 2.95 ? 'wide' : 'tired'
+        p.closed =
+          t < 0.7
+            ? ramp(t, 0.45, 0.7)
+            : pulse(t, 2.86, 2.93, 2.96, 3.05) + pulse(t, 3.3, 3.38, 3.42, 3.52)
+        p.eL = -0.04 * d + 0.1 * k
+        p.eR = 0.04 * d - 0.1 * k
+        p.lookX = k * sin(t * 7) * 0.6
+        p.lookY = k > 0.3 ? 0 : 0.3
+        p.lfy = -24 * l * (l > 0)
+        break
+      }
+      case 'flop': {
+        const u = back(t, 0.15, 0.6) * (1 - fall(t, 0.95, 1.2)),
+          l = jel(t, 1.2, 5.5, 15),
+          z = pulse(t, 1.6, 1.9, 2.4, 2.9)
+        L = 0.85 * clamp(u)
+        p.y = -34 * u
+        p.sy = 1 + 0.05 * u - 0.12 * l - 0.008 * z
+        p.sx = 1 - 0.02 * u + 0.08 * l + 0.004 * z
+        p.rot = 0.02 * sin(t * 17) * pulse(t, 0.55, 0.65, 0.9, 1)
+        p.hy = 22 * l + 8 * z
+        p.eye =
+          t < 0.95 && t > 0.2
+            ? 'spark'
+            : t < 1.75 && t > 1.18
+              ? 'excited'
+              : 'tired'
+        p.closed = pulse(t, 1.68, 1.76, 2.3, 2.5)
+        p.fLr = -0.22 * l
+        p.fRr = 0.22 * l
+        p.fLx = -16 * Math.max(0, l)
+        p.fRx = 16 * Math.max(0, l)
+        p.eL = -0.2 * l
+        p.eR = 0.2 * l
+        p.lx = -14 * l
+        p.rx = 14 * l
+        p.ly = p.ry = 16 * l
+        p.ny = 16 * l
+        p.cape = 0.02 + 0.5 * pulse(t, 0.95, 1.1, 1.25, 1.8)
+        p.lfy = -46 * hop(t, 1.2, 1.65)
+        p.tail = 0.06 * l
+        break
+      }
+      case 'cry': {
+        const q = (TAU * t) / 0.8,
+          u =
+            Math.max(0, sin(q)) * pulse(t, 0.1, 0.3, 1.7, 2) +
+            0.6 * Math.max(0, sin(q)) * pulse(t, 2.4, 2.5, 2.9, 3.1)
+        p.eye = 'sleep'
+        p.hy = 5 - 8 * u
+        p.sy = 1 + 0.016 * u
+        p.ly = p.ry = -12 * u
+        near(1, -22, 0)
+        near(-1, -22, 0)
+        p.closed = blinkAt(t, 1.9)
+        p.hr = -0.03 + 0.02 * sin((TAU * t) / 3.2)
+        p.lookY = 0.2
+        p.ring = 0.08 * sin(q)
+        p.br = 0
+        break
+      }
+      case 'wash': {
+        const a = back(t, 0.15, 0.55) * (1 - ramp(t, 2.85, 3.25)),
+          w = sin(TAU * 1.5 * (t - 0.5)) * pulse(t, 0.55, 0.75, 2.6, 2.9)
+        L = 0.55 * a
+        if (g === 'a') {
+          p.aL = a
+          p.nr = 0.05 * w
+        } else {
+          p.aL = p.aR = a
+        }
+        p.tL = 0.5 - 0.14 * w
+        p.tR = 0.5 + 0.14 * w
+        p.eye = a > 0.4 ? 'spark' : 'tired'
+        p.lookY = -0.7 * a
+        p.hr = 0.05 * w
+        p.rot = 0.018 * w
+        p.hy = -10 * a
+        p.closed = blinkAt(t, 1.6) + pulse(t, 2.95, 3.02, 3.05, 3.14)
+        p.wag = 0.012 + 0.03 * a
+        p.wagS = 8
+        p.y = -10 * Math.abs(w)
+        break
+      }
+    }
+    return slump(p, g, L)
+  }
+  // 버전(건강·지침·꼬질)은 행동과 별개로 마지막에 얹음: 같은 id가 모든 버전에서 똑같이 움직임
+  // 지침: 뜬 눈이 걱정 눈썹·반짝 눈(weary)으로 바뀌고 귀·고개·손이 처짐 / 꼬질: 얼룩·나뭇잎과 살짝 처진 자세
+  let ver = 'well',
+    worn = false
+  const CARE = /(^|-)wr-|face-(tired|sad|teary|squint|dizzy|smile|hope)$/,
+    TIRED = /(^|-)tired$/
+  function droop(p, g, k) {
+    p.hy += 16 * k
+    p.hr += 0.04 * k
+    p.eL -= 0.27 * k
+    p.eR += 0.26 * k
+    p.tail += 0.06 * k
+    p.sy *= 1 - 0.025 * k
+    p.sx *= 1 + 0.014 * k
+    const h = 28 * k * (1 - p.nt)
+    p.ly += h
+    p.ry += h
+    if (g === 'a') p.ny += h
+    p.wag *= 1 - 0.4 * k
+    p.lookY += 0.2 * k
+  }
+  function pose(id, t) {
+    let p
+    const g = sgOf(id),
+      act = TIRED.test(id) && !/face-/.test(id),
+      care = CARE.test(id)
+    if (care) p = poseCare(id.replace('face-', 'wf-'), t)
+    else {
+      p = raw(id, t)
+      if (p.nt < 0.01 && !act) slump(p, g, 0.35)
+      if (worn && !act) p.wag *= 0.75
+    }
+    if (/face-tired$/.test(id)) {
+      droop(p, g, 1)
+      p.eye = 'weary'
+    } else if (ver === 'tired' && !act) {
+      droop(p, g, /idle$|face-(base|sad|teary)$/.test(id) ? 1 : 0.72)
+      if (p.eye === 'open') p.eye = 'weary'
+    }
+    p.dirt = worn ? 1 : 0
+    return p
+  }
+
   /* ---------- 상태 + 관성(꼬리·귀·머리는 한 박자 늦게) ---------- */
   const spring = (k, c) => ({
     k,
@@ -1460,7 +2048,7 @@ export function createMoaEngine(stageEl, art) {
       this.p += this.v * d
     },
   })
-  const S = {
+  const springs = () => ({
     tail: spring(70, 6),
     eL: spring(210, 11),
     eR: spring(180, 10),
@@ -1470,10 +2058,14 @@ export function createMoaEngine(stageEl, art) {
     bdg: spring(150, 9),
     mL: spring(170, 13),
     mR: spring(170, 13),
-  }
+  })
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
   const st = {
     id: 'idle',
+    view: 'well',
+    side: 1,
+    auto: false,
+    wraps: 0,
     t: 0,
     life: 0,
     flow: 0,
@@ -1483,24 +2075,54 @@ export function createMoaEngine(stageEl, art) {
     rig: false,
     shadow: true,
     solo: 'all',
-    from: null,
     f: 1,
     bg: 'cream',
   }
-  let P = pose('idle', 0),
+  // 상태마다 자세와 관성을 따로 기억한다
+  const V = {}
+  for (const k of ['well', 'tired', 'worn'])
+    V[k] = { k, S: springs(), px: 0, py: 0, from: null }
+  let P,
+    S,
     px = 0,
     py = 0
+  const pick = (v) => {
+      P = v.P
+      S = v.S
+      ver = v.k
+      worn = ver === 'worn'
+    },
+    act = () => V[st.view]
+  for (const v of [V.worn, V.tired, V.well]) {
+    pick(v)
+    v.P = pose('idle', 0)
+    pick(v)
+  }
+  // 상태마다 기본으로 하고 있는 동작. 한 번만 하는 동작이 끝나면 여기로 돌아간다
+  const idleOf = (g) =>
+      (g === 'a' ? '' : g + '-') +
+      ({ worn: 'wr-idle', tired: 'tired' }[st.view] || 'idle'),
+    isIdle = (id) => id === idleOf(sgOf(id))
   const look = { x: 0, y: 0, tx: 0, ty: 0, hold: 0 }
   function sim(d) {
     st.life += d
+    st.f += d / 0.2
+    const v = act()
+    pick(v)
+    px = v.px
+    py = v.py
+    simOne(d, v)
+    v.P = P
+    v.px = px
+    v.py = py
+    if (st.f >= 1) for (const k in V) V[k].from = null
+  }
+  function simOne(d, v) {
     let q = pose(st.id, st.t)
-    if (st.dirty) q.dirt = 1
-    if (st.from) {
-      st.f += d / 0.2
+    if (v.from) {
       const f = ramp(st.f, 0, 1)
       for (const k in q)
-        if (typeof q[k] === 'number') q[k] = mix(st.from[k], q[k], f)
-      if (st.f >= 1) st.from = null
+        if (typeof q[k] === 'number') q[k] = mix(v.from[k], q[k], f)
     }
     const vy = clamp((q.y - py) / d / 2600, -0.6, 0.6),
       vx = clamp((q.x - px) / d / 2600, -0.4, 0.4)
@@ -1528,9 +2150,13 @@ export function createMoaEngine(stageEl, art) {
         if (m[2] || st.loop) {
           st.t %= m[1]
           emit('moa:loop')
+          if (st.auto && !st.loop && isIdle(st.id) && ++st.wraps >= 2) {
+            whim()
+            return
+          }
         } else {
           emit('moa:complete')
-          play(IDLE[sgOf(st.id)])
+          play(idleOf(sgOf(st.id)))
           return
         }
       }
@@ -1541,19 +2167,44 @@ export function createMoaEngine(stageEl, art) {
     stageEl.dispatchEvent(new CustomEvent(n, { detail: { id: st.id } }))
   function play(id) {
     if (!ALL[id]) return
-    st.from = sgOf(id) === sgOf(st.id) ? { ...P } : null
+    const same = sgOf(id) === sgOf(st.id),
+      v = act()
+    v.from = same ? { ...v.P } : null
     st.f = 0
+    st.wraps = 0
     st.id = id
     st.t = 0
     st.playing = true
     emit('moa:motion')
   }
+  // 상태 바꾸기: 하던 행동은 그대로 이어짐
+  function setView(w) {
+    if (w === st.view) return
+    const a = act(),
+      P0 = { ...a.P },
+      was = isIdle(st.id)
+    st.view = w
+    const v = act()
+    for (const k in v.S) {
+      v.S[k].p = a.S[k].p
+      v.S[k].v = a.S[k].v
+    }
+    v.px = a.px
+    v.py = a.py
+    v.P = { ...P0 }
+    pick(v)
+    if (was) play(idleOf(sgOf(st.id)))
+    v.from = { ...P0 }
+    st.f = 0
+    if (!st.playing) seek(st.t)
+  }
   function seek(t) {
     t = clamp(+t || 0, 0, ALL[st.id][1] - 0.001)
     st.playing = false
-    st.from = null
-    for (const k in S) S[k].p = S[k].v = 0
-    px = py = 0
+    const v = act()
+    v.from = null
+    v.px = v.py = 0
+    for (const k in v.S) v.S[k].p = v.S[k].v = 0
     st.life = st.flow = 0
     st.t = 0
     const n = Math.ceil(t * 120)
@@ -2064,7 +2715,18 @@ export function createMoaEngine(stageEl, art) {
       mesh(tex['d_' + k], A['d_' + k], cur()[g], P.dirt * c)
   }
   const hair = (on, k) => {
-    if (P.dirt > 0.01 && on('head')) mesh(tex[k], A[k], cur().head, P.dirt)
+    if (P.dirt > 0.01 && on('head'))
+      mesh(
+        tex[k],
+        A[k],
+        k === 'leaf'
+          ? (x, y) => {
+              ;[x, y] = rot(x, y, 600, 300, P.lfr)
+              return cur().head(x, y + P.lfy)
+            }
+          : cur().head,
+        P.dirt,
+      )
   }
   function drawYoung() {
     const g = cur(),
@@ -2121,7 +2783,6 @@ export function createMoaEngine(stageEl, art) {
     put('footL')
     put('footR')
     if (kid) put('badge')
-    hair(on, 'mess')
     put('head')
     if (on('head')) {
       drawEyes()
@@ -2213,7 +2874,6 @@ export function createMoaEngine(stageEl, art) {
     put('footL')
     put('footR')
     if (P.ny > 90) sh('nut', 0, 0.4)
-    hair(on, 'mess')
     put('head')
     if (on('head')) {
       drawEyes()
@@ -2249,7 +2909,8 @@ export function createMoaEngine(stageEl, art) {
       let e = P.eye
       if (e === 'wink') e = i ? 'sq1' : 'open'
       if (e === 'excited') e = 'sq' + i
-      const tired = e === 'tired'
+      if (e === 'tired') e = P.closed > 0.62 ? 'sleep' : 'open'
+      const tired = e === 'weary'
       if (tired && bl < 0.35) e = 'sleep'
       const line = (g) => {
         ec.lineWidth = 18
@@ -2330,7 +2991,7 @@ export function createMoaEngine(stageEl, art) {
         }
       }
       ec.restore()
-      if (P.eye === 'tired') {
+      if (P.eye === 'weary') {
         const o = i ? -1 : 1
         ec.save()
         ec.translate(x + lx * 8 - o * 4, y - 104 + ly * 5)
@@ -2351,8 +3012,6 @@ export function createMoaEngine(stageEl, art) {
   const bx = backC.getContext('2d'),
     c2 = fxC.getContext('2d')
   function floor() {
-    bx.setTransform(1, 0, 0, 1, 0, 0)
-    bx.clearRect(0, 0, W, H)
     if (!st.shadow || st.solo !== 'all') return
     const e = (x, y, rx, ry, al) => {
       bx.save()
@@ -2522,7 +3181,7 @@ export function createMoaEngine(stageEl, art) {
     c2.textAlign = 'center'
     c2.textBaseline = 'middle'
     c2.lineJoin = 'round'
-    if (st.bg !== 'cream' && st.bg !== 'white') {
+    if (s.length > 1 || (st.bg !== 'cream' && st.bg !== 'white')) {
       c2.strokeStyle = '#fff9ef'
       c2.lineWidth = 26 * U
       c2.strokeText(s, 0, 0)
@@ -2550,9 +3209,292 @@ export function createMoaEngine(stageEl, art) {
     bx.globalAlpha = 1
   }
   const popK = (t) => (t <= 0 ? 0 : 1 - exp(-t * 7) * cos(t * 13))
+  // 먼지 알갱이가 톡 튀어 떨어짐
+  function bits(t, t0, x, y, n, w, up) {
+    const q = (t - t0) / 0.85
+    if (q <= 0 || q >= 1 || !P.dirt) return
+    c2.save()
+    c2.fillStyle = '#c9a074'
+    for (let i = 0; i < n; i++) {
+      const a = (i / (n - 1 || 1)) * 2 - 1
+      c2.globalAlpha = 0.8 * (1 - q * q)
+      c2.beginPath()
+      c2.arc(
+        ...at(
+          x + a * w * (0.35 + q) + 9 * sin(i * 7),
+          y -
+            up * (1 - 0.35 * Math.abs(a)) * 4 * q * (1 - q) * 0.8 +
+            130 * q * q,
+        ),
+        (8 + ((i * 5) % 9)) * (1 - 0.4 * q) * U,
+        0,
+        7,
+      )
+      c2.fill()
+    }
+    c2.restore()
+  }
+  function cloud(t, t0, x, y, d, k = 1) {
+    for (let i = 0; i < 3; i++)
+      sighs(x + d * i * 26, y - i * 16 + 8, (t - t0 - i * 0.05) / 0.9, d * k)
+  }
+  function bubble(x, y, r, a) {
+    if (a <= 0) return
+    const [X, Y] = at(x, y)
+    c2.save()
+    c2.globalAlpha = a
+    c2.beginPath()
+    c2.arc(X, Y, r * U, 0, 7)
+    c2.fillStyle = 'rgba(190,228,250,.38)'
+    c2.fill()
+    c2.strokeStyle = '#8fc9ee'
+    c2.lineWidth = 5 * U
+    c2.stroke()
+    c2.fillStyle = 'rgba(255,255,255,.95)'
+    c2.beginPath()
+    c2.ellipse(
+      X - r * 0.36 * U,
+      Y - r * 0.36 * U,
+      r * 0.24 * U,
+      r * 0.15 * U,
+      -0.7,
+      0,
+      7,
+    )
+    c2.fill()
+    c2.restore()
+  }
+  // 머리 위 좌표: 단계마다 얼굴 위치가 달라 실제 변형값에서 읽음
+  const fp = (x, y) => {
+    const p = cur().head(x, y),
+      X = (p[0] - CX) / U
+    let Y = (p[1] - GY) / U
+    return [X, Y < -300 + cf().fx ? Y - cf().fx : Y]
+  }
+  const word = (s, x, y, t, a, k, col, r) =>
+    mark(s, x, y, k * popK(t - a), col, r, 1 - ramp(t, a + 0.75, a + 1.05))
+  function swirl(x, y, t, a) {
+    if (a <= 0) return
+    c2.save()
+    c2.translate(...at(x, y))
+    c2.rotate((t * TAU) / 1.8)
+    c2.strokeStyle = '#9a62e8'
+    c2.globalAlpha = a
+    c2.lineCap = 'round'
+    c2.lineWidth = 12 * U
+    c2.beginPath()
+    for (let i = 0; i <= 60; i++) {
+      const h = (i / 60) * TAU * 2.2,
+        r = (5 + i * 0.95) * U
+      c2.lineTo(cos(h) * r, sin(h) * r)
+    }
+    c2.stroke()
+    c2.restore()
+  }
+  function effectsCare() {
+    const t = st.t,
+      n = st.id.replace(/^[bks]-/, '').replace('face-', 'wf-'),
+      sd = st.side
+    if (st.solo === 'all')
+      switch (n) {
+        case 'wr-idle':
+          cloud(t, 2.3, -330, -420, -1)
+          break
+        case 'wr-pat':
+          for (let i = 0; i < 3; i++) {
+            const q = (t - 0.7 - i * 0.5) / 1.2
+            if (q > 0 && q < 1)
+              heart(
+                (i % 2 ? 1 : -1) * (430 + i * 20) + 18 * sin(q * 6 + i),
+                -900 - 150 * q,
+                (28 + i * 5) * Math.min(1, popK(q * 1.4)),
+                1 - ramp(q, 0.6, 1),
+                0.2 * sin(q * 5 + i),
+              )
+          }
+          bits(t, 0.12, ...fp(470, 270), 6, 170, 90)
+          bits(t, 1.15, ...fp(470, 270), 4, 150, 70)
+          break
+        case 'wr-cheek':
+          bits(t, 0.02, ...fp(470 + sd * 330, 660), 5, 90, 70)
+          break
+        case 'wr-ear':
+          bits(t, 0.08, ...fp(260, 160), 5, 110, 80)
+          bits(t, 0.35, ...fp(720, 190), 5, 110, 80)
+          bits(t, 0.75, ...fp(470, 220), 5, 230, 90)
+          break
+        case 'wr-belly':
+          word('꼬르륵', 480, -330, t, 0.62, 0.46, '#a4552a', 0.08)
+          word('꼬륵', -440, -360, t, 1.4, 0.4, '#a4552a', -0.1)
+          break
+        case 'wr-tail':
+          for (const a of [0.15, 0.5, 0.9]) bits(t, a, 560, -520, 6, 190, 110)
+          break
+        case 'wr-foot':
+          rays(sd > 0 ? 330 : -330, -130, (t - 0.1) / 0.6, sd)
+          bits(t, 0.12, sd > 0 ? 140 : -120, -30, 4, 90, 50)
+          break
+        case 'wr-hand':
+          {
+            const a = pulse(t, 0.8, 1, 1.9, 2.2)
+            star(
+              sd > 0 ? 560 : -480,
+              -640,
+              28 * (0.7 + 0.3 * sin(t * 9)),
+              a,
+              0.2,
+            )
+          }
+          cloud(t, 2.5, -300, -380, -1)
+          break
+        case 'wr-cheer':
+          {
+            const a = pulse(t, 0.25, 0.5, 1.9, 2.4)
+            ;[
+              [-450, -940, 40],
+              [470, -1010, 48],
+              [640, -700, 30],
+              [-500, -600, 26],
+            ].forEach(([x, y, r], i) =>
+              star(
+                x,
+                y - 14 * sin(t * 4 + i),
+                r * (0.72 + 0.32 * sin(t * 8 + i * 1.7)),
+                a,
+                0.25 * sin(t * 3 + i),
+              ),
+            )
+          }
+          puff(t, 1.14)
+          bits(t, 0.62, ...fp(470, 270), 6, 220, 120)
+          cloud(t, 3.1, -320, -400, -1)
+          break
+        case 'wr-sigh':
+          cloud(t, 1.3, -300, -400, -1, 1.4)
+          cloud(t, 1.65, -330, -440, -1)
+          break
+        case 'wr-sneeze':
+          word('에취!', -440, -900, t, 1.27, 0.62, '#ff8a3d', -0.14)
+          cloud(t, 1.27, -300, -420, -1, 2)
+          cloud(t, 1.35, -260, -360, -1, 1.5)
+          bits(t, 1.3, ...fp(470, 270), 6, 220, 130)
+          break
+        case 'wr-yawn':
+          {
+            const q = clamp((t - 1.5) / 1.1),
+              [x, y] = fp(sd > 0 ? 250 : 690, 640)
+            if (q > 0)
+              drop(x, y + 70 * q, 18 * Math.min(1, q * 5), 1 - ramp(q, 0.75, 1))
+          }
+          for (let i = 0; i < 2; i++) {
+            const q = (t - 1.1 - i * 0.55) / 1.3
+            if (q > 0 && q < 1)
+              mark(
+                i ? 'z' : 'Z',
+                430 + q * 110,
+                -900 - q * 150,
+                0.36 + 0.2 * q,
+                '#9a62e8',
+                0.12,
+                sin(Math.PI * q),
+              )
+          }
+          break
+        case 'wr-scratch':
+          for (const a of [0.4, 0.8, 1.2, 1.6])
+            bits(t, a, ...fp(470 + sd * 320, 700), 4, 80, 60)
+          break
+        case 'wr-shake':
+          for (const a of [0.45, 0.7, 0.95, 1.2]) {
+            bits(t, a, ...fp(470, 360), 7, 440, 110)
+            puff(t, a)
+          }
+          swirl(430, -1040, t, 0.8 * pulse(t, 1.65, 1.85, 2.7, 3))
+          break
+        case 'wr-nod':
+          for (let i = 0; i < 2; i++) {
+            const q = (t - 0.7 - i * 0.6) / 1.2
+            if (q > 0 && q < 1 && t < 2.12)
+              mark(
+                i ? 'z' : 'Z',
+                470 + q * 120,
+                -880 - q * 170,
+                0.4 + 0.2 * q,
+                '#9a62e8',
+                0.12,
+                sin(Math.PI * q),
+              )
+          }
+          word('!', 480, -1010, t, 2.14, 0.9, '#ff8a3d', 0.16)
+          break
+        case 'wr-flop':
+          puff(t, 1.2)
+          bits(t, 1.2, 20, -120, 8, 420, 110)
+          cloud(t, 1.95, -310, -380, -1)
+          break
+        case 'wr-cry':
+        case 'wf-teary':
+          for (let i = 0; i < 2; i++) {
+            const q = ((t / (n === 'wr-cry' ? 1.6 : 4) + i / 2) % 1) * 1.5,
+              [x, y] = fp(i ? 668 : 290, 650)
+            if (q < 1)
+              drop(
+                x,
+                y + 95 * q * q,
+                20 * Math.min(1, q * 5),
+                1 - ramp(q, 0.75, 1),
+              )
+          }
+          break
+        case 'wr-wash':
+          for (let i = 0; i < 6; i++) {
+            const q = (t - 0.45 - i * 0.27) / 1.7
+            if (q > 0 && q < 1)
+              bubble(
+                (i % 2 ? 1 : -1) * (380 + i * 34) + 24 * sin(q * 6 + i),
+                -560 - 420 * q - (i % 3) * 70,
+                (26 + ((i * 7) % 24)) * Math.min(1, q * 5),
+                1 - ramp(q, 0.75, 1),
+              )
+          }
+          break
+        case 'wf-dizzy':
+          swirl(430, -1040, t, 0.8)
+          break
+        case 'wf-hope':
+          {
+            const a = 0.9
+            ;[
+              [-430, -820, 28],
+              [470, -900, 34],
+            ].forEach(([x, y, r], i) =>
+              star(
+                x,
+                y,
+                r * (0.7 + 0.35 * sin((t * TAU) / 1.5 + i * 2)),
+                a,
+                0.15,
+              ),
+            )
+          }
+          break
+        case 'wf-sad':
+          {
+            const q = clamp((t - 0.5) / 1.5),
+              [x, y] = fp(800, 420)
+            if (q > 0)
+              drop(
+                x + 30,
+                y + 90 * q * q,
+                20 * Math.min(1, q * 6),
+                1 - ramp(q, 0.7, 1),
+              )
+          }
+          break
+      }
+  }
   function effects() {
-    c2.setTransform(1, 0, 0, 1, 0, 0)
-    c2.clearRect(0, 0, W, H)
+    effectsCare()
     const t = st.t
     if (st.solo === 'all')
       switch (st.id.replace(/^[bks]-(?=face)/, '')) {
@@ -2728,7 +3670,7 @@ export function createMoaEngine(stageEl, art) {
         case 'k-dirty':
         case 's-dirty':
         case 'dirty':
-          motes(t, 5)
+          if (worn) motes(t, 5)
           if (st.id === 'k-dirty') {
             const a = pulse(t, 1.3, 1.5, 2.5, 2.8)
             star(-360, -560, 30 * (0.7 + 0.3 * sin(t * 9)), a, 0.2)
@@ -2894,21 +3836,157 @@ export function createMoaEngine(stageEl, art) {
       }
   }
 
+  // 누른 자리에서 퍼지는 작은 점
+  const pokes = []
+  function pokeFx() {
+    const now = performance.now()
+    for (let i = pokes.length; i--;) {
+      const v = pokes[i],
+        q = (now - v.t) / 480
+      if (q >= 1) {
+        pokes.splice(i, 1)
+        continue
+      }
+      c2.save()
+      c2.fillStyle = '#e6cba8'
+      c2.globalAlpha = 0.85 * (1 - q)
+      for (let j = 0; j < 6; j++) {
+        const a = (j / 6) * TAU + 0.4,
+          r = (24 + 74 * (1 - (1 - q) ** 2)) * U
+        c2.beginPath()
+        c2.arc(
+          v.x + cos(a) * r,
+          v.y + sin(a) * r,
+          (15 - (j % 2) * 5) * (1 - 0.5 * q) * U,
+          0,
+          7,
+        )
+        c2.fill()
+      }
+      c2.restore()
+    }
+  }
+
+  /* ---------- 누르기 · 혼자 하는 동작 ---------- */
+  // 부위마다 반응 두 가지를 번갈아. 빠르게 다섯 번 누르면 잠깐 기운이 남
+  const REACT = {
+      head: ['pat', 'nod'],
+      cheek: ['cheek', 'scratch'],
+      ear: ['ear', 'shake'],
+      belly: ['belly', 'sigh'],
+      tail: ['tail', 'sneeze'],
+      hand: ['hand', 'wash'],
+      foot: ['foot', 'flop'],
+    },
+    WHIM = {
+      tired: ['sigh', 'yawn', 'nod', 'flop', 'sigh'],
+      worn: ['sigh', 'yawn', 'nod', 'scratch', 'sneeze'],
+      well: ['ear', 'tail', 'yawn', 'scratch', 'sneeze'],
+    }
+  // 부위의 가운데와 반지름 (그림 좌표). 두 번째 칸은 반대쪽
+  const ZONE = {
+      head: [[470, 330, 170]],
+      cheek: [
+        [215, 650, 120],
+        [715, 660, 120],
+      ],
+      ear: [
+        [290, 190, 130],
+        [735, 220, 130],
+      ],
+      belly: [[470, 1040, 130]],
+      tail: [
+        [1010, 560, 190],
+        [980, 860, 190],
+      ],
+      hand: [
+        [265, 908, 95],
+        [650, 917, 95],
+      ],
+      foot: [
+        [355, 1135, 85],
+        [597, 1138, 85],
+      ],
+    },
+    PART = {
+      head: 'head',
+      cheek: 'head',
+      ear: 'earL',
+      belly: 'body',
+      tail: 'tail',
+      hand: 'handL',
+      foot: 'footL',
+    }
+  const turn = {}
+  let taps = [],
+    lastWhim
+  const go = (n) => {
+    const g = sgOf(st.id)
+    play((g === 'a' ? '' : g + '-') + 'wr-' + n)
+  }
+  const whim = () => {
+    const w = WHIM[st.view]
+    let n
+    do n = w[Math.floor(Math.random() * w.length)]
+    while (n === lastWhim)
+    lastWhim = n
+    st.side = Math.random() < 0.5 ? -1 : 1
+    go(n)
+  }
+  // 캔버스의 (x, y)에서 가장 가까운 부위와 방향. 모아 밖이면 null
+  function zoneAt(x, y) {
+    let best = null,
+      m = 1.5
+    const g = cur()
+    for (const z in ZONE)
+      ZONE[z].forEach(([a, b, r], i) => {
+        const k =
+            i && /L$/.test(PART[z]) ? PART[z].slice(0, -1) + 'R' : PART[z],
+          p = g[k](a, b),
+          d = Math.hypot(p[0] - x, p[1] - y) / (r * U)
+        if (d < m) {
+          m = d
+          best = [z, p[0] < g.head(470, 600)[0] ? -1 : 1]
+        }
+      })
+    return best
+  }
+  function touch(z, side) {
+    if (side) st.side = side
+    const now = performance.now()
+    taps = taps.filter((v) => now - v < 1600)
+    taps.push(now)
+    if (taps.length >= 5) {
+      taps = []
+      go('cheer')
+    } else {
+      turn[z] = (turn[z] ?? -1) + 1
+      go(REACT[z][turn[z] % 2])
+    }
+  }
+
   /* ---------- 화면 ---------- */
   function render() {
-    fit()
-    floor()
+    for (const c of [bx, c2]) {
+      c.setTransform(1, 0, 0, 1, 0, 0)
+      c.clearRect(0, 0, W, H)
+    }
     if (gl) {
       gl.viewport(0, 0, W, H)
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.uniform2f(uR, W, H)
+    }
+    fit()
+    floor()
+    if (gl) {
       const y = !!cf().HD
       EB = y ? EY : EA
       if (y) drawYoung()
       else drawAll()
     }
     effects()
+    pokeFx()
   }
   function size() {
     const r = stageEl.getBoundingClientRect()
@@ -2941,7 +4019,7 @@ export function createMoaEngine(stageEl, art) {
     const d = Math.min(0.05, (t - last) / 1000 || 0)
     last = t
     // '동작 줄이기'를 켠 기기에서는 기본 동작을 멈춰 둔다
-    if (calm && st.playing && st.id === IDLE[sgOf(st.id)]) seek(0)
+    if (calm && st.playing && isIdle(st.id)) seek(0)
     if (st.playing) advance(d * st.speed)
     if (hasArt) render()
     raf = requestAnimationFrame(loop)
@@ -2962,7 +4040,7 @@ export function createMoaEngine(stageEl, art) {
         }
         if (gl) {
           tex[k] = mkTex(i)
-          if (!/^(d_|mess|leaf|arm|tail|ear|bTail|bEar|bTuft)/.test(k))
+          if (!/^(d_|leaf|arm|tail|ear|bTail|bEar|bTuft)/.test(k))
             shade[k] = mkShade(i)
         }
       }),
@@ -3007,23 +4085,37 @@ export function createMoaEngine(stageEl, art) {
     motionNames: Object.keys(ALL),
     play,
     // 성장 단계와 상태(건강·지침·꼬질)를 정한다.
-    // 지침·꼬질이면 숨쉬기 대신 그 상태의 동작이 기본이 되고, 한 번만 하는 동작이 끝나도 거기로 돌아간다
+    // 상태를 바꾸면 모습만 달라지고 하던 동작은 이어진다. 단계를 바꾸면 기본 동작으로 돌아간다
     setLook(stage, condition) {
-      const now = sgOf(st.id)
-      const resting = st.id === IDLE[now]
-      for (const s of Object.keys(IDLE))
-        IDLE[s] =
-          (s === 'a' ? '' : s + '-') +
-          (condition === 'healthy' ? 'idle' : condition)
-      // 꼬질이면 어떤 동작을 하든 얼룩·삐친 털·나뭇잎이 붙는다
-      st.dirty = condition === 'dirty'
-      if (now !== stage) st.from = null
-      if (now !== stage || (resting && st.id !== IDLE[stage])) play(IDLE[stage])
+      setView({ healthy: 'well', tired: 'tired', dirty: 'worn' }[condition])
+      if (sgOf(st.id) !== stage) play(idleOf(stage))
     },
     // 기본 동작으로 돌아간다
     rest() {
-      const id = IDLE[sgOf(st.id)]
-      if (st.id !== id) play(id)
+      if (!isIdle(st.id)) play(idleOf(sgOf(st.id)))
+    },
+    // 화면의 (clientX, clientY)를 누른 것으로 친다. 모아 밖이면 아무 일도 없다.
+    // 자리를 안 주면(키보드) 아무 부위나 하나 고른다
+    touch(clientX, clientY) {
+      if (clientX === undefined) {
+        const all = Object.keys(REACT)
+        touch(all[Math.floor(Math.random() * all.length)])
+        return
+      }
+      const r = stageEl.getBoundingClientRect(),
+        x = (clientX - r.left) * D,
+        y = (clientY - r.top) * D
+      pick(act())
+      fit()
+      const z = zoneAt(x, y)
+      if (!z) return
+      pokes.push({ x, y, t: performance.now() })
+      touch(...z)
+    },
+    // 가만히 두면 가끔 혼자 하품하거나 긁적인다. '동작 줄이기'를 켠 기기에서는 하지 않는다
+    setLively(on) {
+      st.auto = on && !calm
+      st.wraps = 0
     },
     pause() {
       st.playing = false

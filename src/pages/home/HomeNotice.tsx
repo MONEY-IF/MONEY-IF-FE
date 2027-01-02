@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import rope from '../../assets/home/sign-rope.svg'
 import Button from '../../components/common/Button'
+import Moa from '../../components/moa/Moa'
 import SpeechBubble from '../../components/speech-bubble/SpeechBubble'
 import HomeRoom from './HomeRoom'
 import './HomePage.css'
@@ -23,7 +24,7 @@ const NOTICES: Record<
     line: '와이파이나 데이터를\n확인해 줄래?',
   },
   server: {
-    title: '우리 쪽에 문제가 생겼어',
+    title: '서버에 문제가 생겼어',
     detail: '잠시 후에 다시 시도해 줘',
     line: '얼른 고쳐볼게,\n조금만 기다려 줘!',
   },
@@ -69,8 +70,10 @@ function HomeNotice({ kind, onRetry }: HomeNoticeProps) {
       <div className="home__screen">
         <div className="home__scene">
           <HomeRoom condition="healthy" />
-          {/* 모아 자리. 모아 컴포넌트(#16)가 병합되면 이 안에 넣는다 */}
-          <div className="home__moa" />
+          {/* 홈 데이터가 없어서 성장 단계를 모른다. 시안대로 꼬마 모아를 보여준다 */}
+          <div className="home__moa">
+            <Moa stage="kid" />
+          </div>
           {line && (
             <div className="home__talk">
               <SpeechBubble text={line} visible={shown} />

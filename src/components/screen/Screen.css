@@ -10,7 +10,9 @@
   --screen-sub: #7a5f50;
   --screen-glow: var(--wp-line); /* 본문 패널 위쪽으로 번지는 색 */
 
-  min-height: 100dvh;
+  min-height: calc(
+    100dvh - var(--nav-top-height, 0px)
+  ); /* PC 상단 바만큼 뺀다 */
   color: var(--screen-ink);
   background: repeating-linear-gradient(
     90deg,
@@ -108,14 +110,69 @@
   z-index: 1;
 }
 
+/* 부제가 두 줄이면 제목과 뒤로 버튼을 14px 올린다. 기준: Figma UI 「모아 성장 (2-15)」 */
+.screen__header[data-two-line] {
+  padding-top: 44px;
+}
+
+.screen__header[data-two-line] .back-button {
+  top: 40px;
+}
+
+.screen__header[data-two-line] .screen__subtitle {
+  line-height: 18px;
+  letter-spacing: -0.02em;
+  white-space: pre-line;
+}
+
+/* 좁은 휴대폰에서는 부제가 모아에 가려서 모아를 줄인다 */
+@media (max-width: 380px) {
+  .screen__header:is([data-two-line], :has(.screen__sign)) .screen__mascot {
+    right: 12px;
+    transform: scale(0.9);
+    transform-origin: right bottom;
+  }
+}
+
+@media (max-width: 359px) {
+  .screen__header:is([data-two-line], :has(.screen__sign)) .screen__mascot {
+    right: 8px;
+    transform: scale(0.65);
+  }
+}
+
+/* 본문 패널 위에 걸치는 나무 간판. 본문 안에 두면 스크롤할 때 잘려서 제목 쪽에 둔다 */
+.screen__sign {
+  position: absolute;
+  bottom: -20px;
+  left: 24px;
+  z-index: 1;
+  padding: 10px 16px 6px;
+  border: 2px solid var(--mif-border-wood);
+  border-radius: var(--mif-radius-sign);
+  background: var(--mif-wood-sign);
+  box-shadow: 0 3px 8px rgb(201 156 116 / 18%);
+  color: var(--mif-sand-100);
+  font-weight: 400;
+  font-size: 18px;
+  font-family: Jua, sans-serif;
+  line-height: 18px;
+}
+
 .screen__body {
   position: relative;
-  min-height: calc(100dvh - 148px);
+  min-height: calc(100dvh - 148px - var(--nav-top-height, 0px));
   padding: 26px 24px;
   box-sizing: border-box;
   background: linear-gradient(#fff, #efe7e2 575px);
   border-radius: 36px 36px 0 0;
   box-shadow: 0 -3px 10px var(--screen-glow);
+}
+
+/* 간판이 있으면 내용을 간판 아래에서 시작한다 */
+.screen__header:has(.screen__sign) + .screen__body {
+  padding-top: 46px;
+  padding-bottom: 40px;
 }
 
 /*

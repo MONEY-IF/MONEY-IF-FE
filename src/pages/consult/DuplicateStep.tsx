@@ -5,7 +5,7 @@ import { formatWon } from './formatWon'
 
 type DuplicateStepProps = {
   ask: Ask
-  /** 금액이 같은 적어둔 일정 */
+  /** 금액이 같은 적어 둔 일정 */
   plan: Plan
   onAnswer: (same: boolean) => void
 }
@@ -20,7 +20,6 @@ export default function DuplicateStep({
 
   return (
     <>
-      <Bubble mine>맞아, 계산해 줘</Bubble>
       <Bubble>잠깐, 하나만 더 확인할게!</Bubble>
 
       <section className="consult-card consult-duplicate">
@@ -34,7 +33,7 @@ export default function DuplicateStep({
           </li>
           <li>
             <strong>{plan.when}</strong>
-            <span>적어둔 일정</span>
+            <span>적어 둔 일정</span>
             <b>{plan.name}</b>
             <b>{formatWon(-plan.amount)}</b>
           </li>

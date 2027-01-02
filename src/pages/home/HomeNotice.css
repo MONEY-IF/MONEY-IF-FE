@@ -1,13 +1,13 @@
 /* 기준: Figma UI 「불러오는 중 (0-2)」 「인터넷이 끊겼을 때 (0-2)」. 하단 메뉴가 없다 */
 .home--notice {
   --home-bottom: max(24px, 6px + env(safe-area-inset-bottom, 0px));
-  --status-height: 240px; /* 간판 아래쪽까지 160 + 말풍선 72 + 사이 8 */
+  --status-height: 236px; /* 간판 아래쪽까지 160 + 말풍선 68 + 사이 8 */
   --above-menu: 58px; /* [다시 시도] 버튼 54 + 모아 발과의 사이 4 */
 }
 
 /* 불러오는 중은 말이 한 줄이라 말풍선이 조금 위에 있고, 간판이 4px 낮다 */
 .home--loading {
-  --talk-y: 458;
+  --talk-y: 454;
 }
 
 .home--loading .home-notice__sign {
@@ -53,14 +53,15 @@
 
 .home-notice__sign::before {
   inset: 44px 0 0;
-  border: 2.2px solid var(--mif-border-wood, #8b5e3c);
+  border: 2px solid var(--mif-border-wood, #8b5e3c);
   border-radius: 20px;
   background: #d9a577;
+  box-shadow: 0 3px 8px rgb(201 156 116 / 18%);
 }
 
 .home-notice__sign::after {
   inset: 52px 8px 8px;
-  border: 1.6px solid #b98058;
+  border: 2px solid #b98058;
   border-radius: 13px;
   background: #fffdf8;
 }

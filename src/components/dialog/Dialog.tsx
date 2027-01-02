@@ -12,6 +12,7 @@ type DialogProps = {
   variant?: 'center' | 'sheet'
   showClose?: boolean
   className?: string
+  focusTitle?: boolean
 }
 
 /** 표시 여부와 닫기는 호출 화면에서 관리한다. */
@@ -25,6 +26,7 @@ export default function Dialog({
   variant = 'center',
   showClose = false,
   className = '',
+  focusTitle = false,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const programmaticCloses = useRef(0)
@@ -98,7 +100,12 @@ export default function Dialog({
       }}
     >
       <div className="common-dialog__content">
-        <h2 id={titleId} className="common-dialog__title">
+        <h2
+          id={titleId}
+          className="common-dialog__title"
+          tabIndex={focusTitle ? -1 : undefined}
+          autoFocus={focusTitle}
+        >
           {title}
         </h2>
         {showClose && (

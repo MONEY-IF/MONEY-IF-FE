@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>모아 만나기 미리보기</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Jua&display=swap"
+    />
+    <style>
+      body {
+        margin: 0;
+        color: #4a3024;
+        font:
+          500 16px/24px 'IBM Plex Sans KR',
+          sans-serif;
+      }
+
+      .preview {
+        display: flex;
+        gap: 32px;
+        justify-content: center;
+        box-sizing: border-box;
+        height: 100vh;
+        padding: 24px;
+        overflow: hidden;
+        background: #f6eadd;
+      }
+
+      .preview section {
+        flex: none;
+        width: 260px;
+      }
+
+      .preview h1 {
+        margin: 0 0 8px;
+        font:
+          400 24px/28px Jua,
+          sans-serif;
+      }
+
+      .preview button {
+        margin-bottom: 16px;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 14px;
+        background: #77573f;
+        color: #fff;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .preview output {
+        display: block;
+        padding: 16px;
+        border-radius: 14px;
+        background: #fff;
+        font-weight: 600;
+        word-break: break-all;
+      }
+
+      .preview iframe {
+        flex: none;
+        width: 390px;
+        height: min(844px, 100%);
+        border: 0;
+        border-radius: 32px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/examples/meet-moa-preview.tsx"></script>
+  </body>
+</html>

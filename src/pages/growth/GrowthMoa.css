@@ -1,0 +1,22 @@
+/* 기준: Figma UI 「모아 성장 (2-15)」 「시작 가이드 (1-10)」의 제목 오른쪽 모아 */
+.growth-moa {
+  display: block;
+}
+
+.growth-moa--baby {
+  width: 92px;
+  margin-right: 6px;
+}
+
+.growth-moa--kid {
+  width: 109px;
+}
+
+.growth-moa--teen {
+  width: 117px;
+}
+
+.growth-moa--adult {
+  width: 125px;
+  margin-right: -5px;
+}

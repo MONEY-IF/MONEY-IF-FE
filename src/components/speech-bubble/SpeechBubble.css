@@ -4,7 +4,7 @@
   flex-direction: column;
   align-items: center;
   width: max-content;
-  color: #5a4034;
+  color: var(--mif-text-default, #4a3024);
   filter: drop-shadow(0 2px 4px rgb(90 64 52 / 25%));
   transition:
     opacity 0.3s ease-out,
@@ -33,6 +33,11 @@
   white-space: pre;
 }
 
+/* 꼬리는 위쪽 절반이 말풍선에 겹쳐서 4px만 보인다 */
+.speech-bubble > img {
+  margin-top: -4px;
+}
+
 /* 두 줄부터는 줄 사이를 넓힌다 */
 .speech-bubble__talk--lines {
   line-height: 20px;
@@ -44,7 +49,7 @@
   border: 0;
   border-radius: 17px;
   background: #fff;
-  color: inherit;
+  color: var(--mif-text-purple, #5b41b0);
   font-size: 14px;
   font-family: Jua, sans-serif;
   line-height: 14px;

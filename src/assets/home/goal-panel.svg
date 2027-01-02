@@ -1,7 +1,7 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="251.2" height="129.1" viewBox="0 0 251.2 129.1" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Panel" filter="url(#filter0_dg_0_18)">
-<path id="Vector" d="M232.1 3H19.1C11.368 3 5.1 9.26801 5.1 17V106C5.1 113.732 11.368 120 19.1 120H232.1C239.832 120 246.1 113.732 246.1 106V17C246.1 9.26801 239.832 3 232.1 3Z" fill="#D9A577" stroke-width="2.2" stroke="#8B5E3C"/>
-<path id="Vector_2" d="M227.6 12H23.6C18.0772 12 13.6 16.4772 13.6 22V102C13.6 107.523 18.0772 112 23.6 112H227.6C233.123 112 237.6 107.523 237.6 102V22C237.6 16.4772 233.123 12 227.6 12Z" fill="#FFFAF1" stroke-width="1.6" stroke="#B88660"/>
+<path id="Vector" d="M232.1 3H19.1C11.368 3 5.1 9.26801 5.1 17V106C5.1 113.732 11.368 120 19.1 120H232.1C239.832 120 246.1 113.732 246.1 106V17C246.1 9.26801 239.832 3 232.1 3Z" fill="#D9A577" stroke-width="2" stroke="#8B5E3C"/>
+<path id="Vector_2" d="M227.6 12H23.6C18.0772 12 13.6 16.4772 13.6 22V102C13.6 107.523 18.0772 112 23.6 112H227.6C233.123 112 237.6 107.523 237.6 102V22C237.6 16.4772 233.123 12 227.6 12Z" fill="#FFFAF1" stroke-width="2" stroke="#B88660"/>
 </g>
 <defs>
 <filter id="filter0_dg_0_18" x="-0.4" y="-0.495" width="252" height="130.495" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">

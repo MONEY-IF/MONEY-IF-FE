@@ -1,0 +1,41 @@
+/* 첫 소개와 로그인의 큰 버튼. 공통 버튼에 최종 디자인이 들어가면 지운다 */
+.common-button.auth-button {
+  width: 100%;
+  min-height: 54px;
+  padding: 2px 10px 0; /* 글자를 1px 내린다 */
+  border: 2px solid var(--common-button-primary-border);
+  border-radius: var(--mif-radius-button);
+  font: var(--mif-title-18);
+  letter-spacing: 0;
+}
+
+.common-button.auth-button--dark {
+  --common-button-primary-border: transparent;
+  --common-button-primary-bg: var(--mif-action-default);
+  --common-button-primary-text: var(--mif-text-inverse);
+}
+
+.common-button.auth-button--line {
+  --common-button-primary-bg: var(--mif-bg-surface);
+  --common-button-primary-border: var(--mif-border-strong);
+  --common-button-primary-text: var(--mif-text-default);
+}
+
+.common-button.auth-button:disabled:not([data-loading]) {
+  background: var(--mif-action-disabled);
+  color: var(--mif-text-disabled);
+}
+
+/* 보내는 동안에는 꺼진 색으로 바뀌지 않고 도는 표시만 나온다 */
+.common-button.auth-button[data-loading] {
+  background: var(--common-button-primary-bg);
+  border-color: var(--common-button-primary-border);
+  color: var(--common-button-primary-text);
+}
+
+@media (min-width: 1024px) {
+  .common-button.auth-button {
+    min-height: 48px;
+    border-radius: 24px;
+  }
+}

@@ -1,3 +1,4 @@
+import type { Plan } from '../consultMock'
 import { monthDay } from '../dates'
 import { formatWon } from '../formatWon'
 import type { PlanIcon } from './planIcons'
@@ -65,4 +66,33 @@ export function submitLabel(
   if (!entry) return '추가하기'
   const when = 'day' in entry ? `매달 ${entry.day}일` : monthDay(entry.date)
   return `${when}에 ${formatWon(entry.amount)} 추가하기`
+}
+
+/** 계산에 쓰는 일정으로 바꾼다 */
+export function toPlan(entry: PlanEntry): Plan {
+  const { direction, icon, name, amount } = entry
+  const isIncome = direction === 'in'
+  const base = {
+    kind: isIncome ? ('income' as const) : ('trip' as const),
+    icon,
+    name,
+    amount: isIncome ? amount : -amount,
+  }
+  if ('day' in entry)
+    return { ...base, when: `매달 ${entry.day}일`, day: entry.day }
+  const [, month, day] = entry.date.split('-').map(Number)
+  return { ...base, when: `${month}/${day}`, date: entry.date }
+}
+
+/** 이 시트에서 적은 일정이면 고칠 수 있게 되돌린다 */
+export function fromPlan(plan?: Plan): PlanEntry | undefined {
+  if (!plan?.icon) return
+  const base = {
+    direction: plan.kind === 'income' ? ('in' as const) : ('out' as const),
+    icon: plan.icon,
+    name: plan.name,
+    amount: Math.abs(plan.amount),
+  }
+  if (plan.date) return { ...base, date: plan.date }
+  return plan.day ? { ...base, day: plan.day } : undefined
 }

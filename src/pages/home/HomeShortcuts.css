@@ -15,8 +15,14 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #6b4f3f;
+  color: var(--mif-brown-800, #77573f);
   cursor: pointer;
+}
+
+/* 편지 그림만 2px 아래에 놓인다. 글자 자리는 그대로다 */
+.home-shortcut__icon--low {
+  position: relative;
+  top: 2px;
 }
 
 /* 벽지나 가구 위에서도 잘 읽히게 글자에 흰 테두리를 두른다 */
