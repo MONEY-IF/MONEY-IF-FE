@@ -22,6 +22,13 @@ export interface MoaEngine {
   setLook(stage: MoaStageCode, condition: MoaCondition): void
   /** 기본 동작(상태에 맞는 숨쉬기)으로 돌아가기 */
   rest(): void
+  /**
+   * 화면의 이 자리를 누른 것으로 치고 그 부위에 맞게 반응하기. 모아 밖이면 아무 일도 없다.
+   * 자리를 안 주면 아무 부위나 하나 고른다
+   */
+  touch(clientX?: number, clientY?: number): void
+  /** 가만히 두면 가끔 혼자 하품하거나 긁적일지. 처음에는 꺼져 있다 */
+  setLively(on: boolean): void
   pause(): void
   resume(): void
   /** 재생 속도 (0.25 ~ 3) */

@@ -2,7 +2,7 @@
 // 디자인 팀의 「모아 움직임」 샘플 HTML 속 스크립트를 옮겼다.
 // 움직임 계산과 그리기는 원본 그대로 두고, 아래만 바꿨다. 새 버전이 오면 같은 방식으로 바꿔 끼운다.
 //  1. 연습장 화면(버튼, 재생 막대, 이름표, 배경 고르기, 관절 표시, 나란히 보기)과
-//     누르기·혼자 딴짓하기·눈 따라보기 반응을 뺐다
+//     눈 따라보기를 뺐다. 누르기와 혼자 하는 동작은 화면에서 touch()와 setLively()로 쓴다
 //  2. 전역 window.MoA 대신 createMoaEngine()으로 만들고, destroy()로 정리한다
 //  3. 그림은 moaArt.ts에서 받는다
 //  4. 배경은 투명하다 (캔버스 3장을 stage 안에 겹쳐 넣는다)
@@ -2064,6 +2064,8 @@ export function createMoaEngine(stageEl, art) {
     id: 'idle',
     view: 'well',
     side: 1,
+    auto: false,
+    wraps: 0,
     t: 0,
     life: 0,
     flow: 0,
@@ -2148,6 +2150,10 @@ export function createMoaEngine(stageEl, art) {
         if (m[2] || st.loop) {
           st.t %= m[1]
           emit('moa:loop')
+          if (st.auto && !st.loop && isIdle(st.id) && ++st.wraps >= 2) {
+            whim()
+            return
+          }
         } else {
           emit('moa:complete')
           play(idleOf(sgOf(st.id)))
@@ -2165,6 +2171,7 @@ export function createMoaEngine(stageEl, art) {
       v = act()
     v.from = same ? { ...v.P } : null
     st.f = 0
+    st.wraps = 0
     st.id = id
     st.t = 0
     st.playing = true
@@ -3829,6 +3836,135 @@ export function createMoaEngine(stageEl, art) {
       }
   }
 
+  // 누른 자리에서 퍼지는 작은 점
+  const pokes = []
+  function pokeFx() {
+    const now = performance.now()
+    for (let i = pokes.length; i--;) {
+      const v = pokes[i],
+        q = (now - v.t) / 480
+      if (q >= 1) {
+        pokes.splice(i, 1)
+        continue
+      }
+      c2.save()
+      c2.fillStyle = '#e6cba8'
+      c2.globalAlpha = 0.85 * (1 - q)
+      for (let j = 0; j < 6; j++) {
+        const a = (j / 6) * TAU + 0.4,
+          r = (24 + 74 * (1 - (1 - q) ** 2)) * U
+        c2.beginPath()
+        c2.arc(
+          v.x + cos(a) * r,
+          v.y + sin(a) * r,
+          (15 - (j % 2) * 5) * (1 - 0.5 * q) * U,
+          0,
+          7,
+        )
+        c2.fill()
+      }
+      c2.restore()
+    }
+  }
+
+  /* ---------- 누르기 · 혼자 하는 동작 ---------- */
+  // 부위마다 반응 두 가지를 번갈아. 빠르게 다섯 번 누르면 잠깐 기운이 남
+  const REACT = {
+      head: ['pat', 'nod'],
+      cheek: ['cheek', 'scratch'],
+      ear: ['ear', 'shake'],
+      belly: ['belly', 'sigh'],
+      tail: ['tail', 'sneeze'],
+      hand: ['hand', 'wash'],
+      foot: ['foot', 'flop'],
+    },
+    WHIM = {
+      tired: ['sigh', 'yawn', 'nod', 'flop', 'sigh'],
+      worn: ['sigh', 'yawn', 'nod', 'scratch', 'sneeze'],
+      well: ['ear', 'tail', 'yawn', 'scratch', 'sneeze'],
+    }
+  // 부위의 가운데와 반지름 (그림 좌표). 두 번째 칸은 반대쪽
+  const ZONE = {
+      head: [[470, 330, 170]],
+      cheek: [
+        [215, 650, 120],
+        [715, 660, 120],
+      ],
+      ear: [
+        [290, 190, 130],
+        [735, 220, 130],
+      ],
+      belly: [[470, 1040, 130]],
+      tail: [
+        [1010, 560, 190],
+        [980, 860, 190],
+      ],
+      hand: [
+        [265, 908, 95],
+        [650, 917, 95],
+      ],
+      foot: [
+        [355, 1135, 85],
+        [597, 1138, 85],
+      ],
+    },
+    PART = {
+      head: 'head',
+      cheek: 'head',
+      ear: 'earL',
+      belly: 'body',
+      tail: 'tail',
+      hand: 'handL',
+      foot: 'footL',
+    }
+  const turn = {}
+  let taps = [],
+    lastWhim
+  const go = (n) => {
+    const g = sgOf(st.id)
+    play((g === 'a' ? '' : g + '-') + 'wr-' + n)
+  }
+  const whim = () => {
+    const w = WHIM[st.view]
+    let n
+    do n = w[Math.floor(Math.random() * w.length)]
+    while (n === lastWhim)
+    lastWhim = n
+    st.side = Math.random() < 0.5 ? -1 : 1
+    go(n)
+  }
+  // 캔버스의 (x, y)에서 가장 가까운 부위와 방향. 모아 밖이면 null
+  function zoneAt(x, y) {
+    let best = null,
+      m = 1.5
+    const g = cur()
+    for (const z in ZONE)
+      ZONE[z].forEach(([a, b, r], i) => {
+        const k =
+            i && /L$/.test(PART[z]) ? PART[z].slice(0, -1) + 'R' : PART[z],
+          p = g[k](a, b),
+          d = Math.hypot(p[0] - x, p[1] - y) / (r * U)
+        if (d < m) {
+          m = d
+          best = [z, p[0] < g.head(470, 600)[0] ? -1 : 1]
+        }
+      })
+    return best
+  }
+  function touch(z, side) {
+    if (side) st.side = side
+    const now = performance.now()
+    taps = taps.filter((v) => now - v < 1600)
+    taps.push(now)
+    if (taps.length >= 5) {
+      taps = []
+      go('cheer')
+    } else {
+      turn[z] = (turn[z] ?? -1) + 1
+      go(REACT[z][turn[z] % 2])
+    }
+  }
+
   /* ---------- 화면 ---------- */
   function render() {
     for (const c of [bx, c2]) {
@@ -3850,6 +3986,7 @@ export function createMoaEngine(stageEl, art) {
       else drawAll()
     }
     effects()
+    pokeFx()
   }
   function size() {
     const r = stageEl.getBoundingClientRect()
@@ -3956,6 +4093,29 @@ export function createMoaEngine(stageEl, art) {
     // 기본 동작으로 돌아간다
     rest() {
       if (!isIdle(st.id)) play(idleOf(sgOf(st.id)))
+    },
+    // 화면의 (clientX, clientY)를 누른 것으로 친다. 모아 밖이면 아무 일도 없다.
+    // 자리를 안 주면(키보드) 아무 부위나 하나 고른다
+    touch(clientX, clientY) {
+      if (clientX === undefined) {
+        const all = Object.keys(REACT)
+        touch(all[Math.floor(Math.random() * all.length)])
+        return
+      }
+      const r = stageEl.getBoundingClientRect(),
+        x = (clientX - r.left) * D,
+        y = (clientY - r.top) * D
+      pick(act())
+      fit()
+      const z = zoneAt(x, y)
+      if (!z) return
+      pokes.push({ x, y, t: performance.now() })
+      touch(...z)
+    },
+    // 가만히 두면 가끔 혼자 하품하거나 긁적인다. '동작 줄이기'를 켠 기기에서는 하지 않는다
+    setLively(on) {
+      st.auto = on && !calm
+      st.wraps = 0
     },
     pause() {
       st.playing = false
