@@ -19,6 +19,8 @@ type View = 'choose' | 'amount' | 'plan' | 'planDate' | 'later' | 'laterDate'
 type DecisionFlowProps = {
   ask: Ask
   balance: number
+  /** 첫 판정인지 */
+  intro: boolean
   /** 같은 소비라고 답한 적어둔 일정 */
   same: Plan | null
   /** 다른 방법에서 고른 금액과 날짜. 있으면 '어떻게 할래?'를 건너뛴다 */
@@ -53,6 +55,7 @@ function outcomeSentence({ level, savingCut }: Outcome) {
 export default function DecisionFlow({
   ask,
   balance,
+  intro,
   same,
   pick,
   onSaved,
@@ -110,7 +113,9 @@ export default function DecisionFlow({
   if (sheetGone && !done) return null
   if (sheetGone && done) {
     const { decision, acorns } = done
-    let detail = '저축을 지키기로 했어'
+    let detail = intro
+      ? `통장에 ${formatWon(balance)} 그대로 있어`
+      : '저축을 지키기로 했어'
     let kept = decision.kind === 'skip' ? now.savingCut : 0
     if (decision.kind === 'buy')
       detail = decision.deduct
@@ -148,8 +153,10 @@ export default function DecisionFlow({
     {
       name: '살래',
       detail: {
-        safe: '저축을 지키면서 살 수 있어',
-        savings: `${Number(TODAY.slice(5, 7))}월 저축이 ${formatWon(now.savingCut)} 줄어`,
+        safe: intro
+          ? '저축은 그대로 지킬 수 있어'
+          : '저축을 지키면서 살 수 있어',
+        savings: `이번 달 저축이 ${formatWon(now.savingCut)} 줄어`,
         line: '저축을 멈춰도 마지노선을 넘어',
         short: '저축을 멈춰도 돈이 모자라',
       }[now.level],
@@ -165,7 +172,9 @@ export default function DecisionFlow({
       detail:
         now.savingCut > 0
           ? `저축 ${formatWon(now.savingCut)}을 지켜`
-          : '저축을 그대로 지켜',
+          : intro
+            ? `${formatWon(ask.amount ?? 0)}을 그대로 남겨`
+            : '저축을 그대로 지켜',
       onClick: () => save({ kind: 'skip' }),
     },
   ]

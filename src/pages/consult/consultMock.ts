@@ -18,6 +18,11 @@ const UNDERSTOOD: Record<string, Ask> = {
     amount: 300_000,
     date: TODAY,
   },
+  '오늘 12만 원짜리 운동화 사도 돼?': {
+    item: '운동화',
+    amount: 120_000,
+    date: TODAY,
+  },
   '다음 주에 운동화 12만 원': {
     item: '운동화',
     amount: 120_000,
@@ -43,19 +48,31 @@ export type Plan = {
   amount: number
   /** 날짜가 정해진 지출만. YYYY-MM-DD */
   date?: string
+  /** 매달 들어오는 돈만. 며칠에 들어오는지 */
+  day?: number
+  /** 저축만. 이번 달에 모을 돈 */
+  thisMonth?: number
 }
 
 export const FUNDS = {
-  balance: 900_000,
+  /** 첫 판정 전이라 아직 안 적었으면 null */
+  balance: 900_000 as number | null,
   /** 마지노선. 통장에 꼭 남길 돈 */
   keep: 100_000,
   plans: [
-    { kind: 'income', name: '알바비', when: '매달 10일', amount: 700_000 },
+    {
+      kind: 'income',
+      name: '알바비',
+      when: '매달 10일',
+      amount: 700_000,
+      day: 10,
+    },
     {
       kind: 'saving',
       name: '노트북 모으기',
       when: '15일 · 이번 달은 12만',
       amount: -300_000,
+      thisMonth: 120_000,
     },
     {
       kind: 'trip',
@@ -68,9 +85,25 @@ export const FUNDS = {
   ] satisfies Plan[] as Plan[],
 }
 
-/** 예정지출을 생활비 앞에 넣는다 */
-export function withPlan(plans: Plan[], plan: Plan): Plan[] {
-  return [...plans.slice(0, -1), plan, ...plans.slice(-1)]
+/** 첫 판정 전에 정해져 있는 것. 저축 목표는 가입할 때 정한다 */
+export const FIRST_PLANS: Plan[] = [
+  {
+    kind: 'saving',
+    name: '저축 목표',
+    when: '15일 · 이번 달은 19만',
+    amount: -300_000,
+    thisMonth: 190_000,
+  },
+]
+
+const ORDER = ['income', 'saving', 'trip', 'living']
+
+/** 일정을 시안 순서에 맞게 넣는다. at이 있으면 그 자리의 일정을 바꾼다 */
+export function withPlan(plans: Plan[], plan: Plan, at?: number): Plan[] {
+  if (at !== undefined) return plans.with(at, plan)
+  return [...plans, plan].sort(
+    (a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind),
+  )
 }
 
 /** 예정지출(날짜가 정해진 지출) 중 금액이 같은 것. 무엇을 같은 소비로 볼지는 서버가 정한다 */

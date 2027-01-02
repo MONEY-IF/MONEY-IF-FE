@@ -20,6 +20,7 @@ import ConfirmStep from './ConfirmStep'
 import { findSamePlan, FUNDS, understand } from './consultMock'
 import DecisionFlow from './DecisionFlow'
 import DuplicateStep from './DuplicateStep'
+import FirstFundsStep from './FirstFundsStep'
 import FundsStep from './FundsStep'
 import { judge, type Other } from './judgeMock'
 import LimitStep from './LimitStep'
@@ -29,32 +30,49 @@ import OthersStep from './OthersStep'
 import Popup from './Popup'
 import ResultStep from './ResultStep'
 import {
-  addPlan,
+  isFirst,
+  isFirstDone,
   isUsedUp,
   recordDecision,
   recordVerdict,
+  setKeep,
+  startConsult,
+  startFirst,
   today,
+  writePlan,
 } from './todayMock'
 import { transition } from './transition'
 import './ConsultPage.css'
 
 /** 내가 한 말로 새 질문을 만든다 */
-function newRound(question: string, balance: number): Round {
+function newRound(question: string, balance: number | null): Round {
   const ask = question ? understand(question) : null
   return {
     question,
-    first: today.length === 0,
+    first: today.length === 0 && !isFirstDone(),
+    intro: isFirst(),
     ask,
     asksAmount: ask?.amount === null,
     balance,
+    keep: FUNDS.keep,
     plans: FUNDS.plans,
     same: null,
     verdict: null,
   }
 }
 
+/** 이어갈 대화를 찾는다. 없으면 첫 판정인지 보통 상담인지 정하고 새로 시작한다 */
+function openRoom(first: boolean) {
+  const saved = loadChat()
+  if (saved && (saved.rounds[0].intro || !first)) return saved
+  // 첫 판정은 한 번만 한다. 하다가 나갔으면 다음에도 첫 판정부터 한다
+  if ((first && !isFirstDone()) || FUNDS.balance === null) startFirst()
+  else startConsult()
+  return null
+}
+
 /** 소비 상담. 30분 동안 아무것도 안 누르면 대화를 지우고 새 채팅방을 연다 */
-export default function ConsultPage() {
+export default function ConsultPage({ first = false }: { first?: boolean }) {
   const [room, setRoom] = useState(0)
 
   useEffect(() => {
@@ -72,14 +90,14 @@ export default function ConsultPage() {
     }
   }, [])
 
-  return <ChatRoom key={room} />
+  return <ChatRoom key={room} first={first} />
 }
 
 /** 채팅방 하나에 대화가 쌓이고, 판정이 끝나면 다음 질문이 이어진다 */
-function ChatRoom() {
+function ChatRoom({ first }: { first: boolean }) {
   const navigate = useNavigate()
   /** 잠깐 나갔다 왔으면 이어갈 대화가 있다 */
-  const [saved] = useState(loadChat)
+  const [saved] = useState(() => openRoom(first))
   /** 이어갈 대화 없이 들어왔는데 오늘 3번을 다 썼는지 */
   const [limited] = useState(() => !saved && isUsedUp())
   /** 지금까지 나온 대화. 마지막이 지금 단계 */
@@ -91,7 +109,8 @@ function ChatRoom() {
   )
   const { step } = turns[turns.length - 1]
   const nth = rounds.length - 1
-  const { ask, balance, same, verdict } = rounds[nth]
+  const { ask, intro, same, verdict } = rounds[nth]
+  const balance = rounds[nth].balance ?? 0
   const [othersOpen, setOthersOpen] = useState(false)
   /** 다른 방법이나 다른 화면에 다녀오면 이미 본 대화가 다시 떠오르지 않게 한다 */
   const [seen, setSeen] = useState(!!saved)
@@ -118,7 +137,9 @@ function ChatRoom() {
     setRounds([...rounds, newRound(question, balance)])
     setTurns([...turns, { round: nth + 1, step: 'confirm' }])
   }
-  const moa = moaImage('header')
+  const moa = moaImage(intro ? 'header-baby' : 'header')
+  /** 판정이 나오기 전이면 먼저 물어본다 */
+  const goHome = () => (judging ? setLeaving(true) : navigate('/'))
 
   useEffect(() => {
     if (turns.length > 1) saveChat({ turns, rounds })
@@ -190,12 +211,13 @@ function ChatRoom() {
   }
 
   function renderTurn(turn: Turn, past: boolean) {
-    const { first, ask, asksAmount, balance, plans, verdict } =
+    const { first, ask, asksAmount, balance, keep, plans, verdict } =
       rounds[turn.round]
     if (limited) return <LimitStep />
     if (turn.step === 'ask')
       return (
         <AskStep
+          intro={intro}
           onAsk={(question) => {
             update(newRound(question, balance))
             say('confirm')
@@ -228,20 +250,33 @@ function ChatRoom() {
           )
         )
       case 'funds':
-        return (
+        return intro ? (
+          <FirstFundsStep
+            balance={balance}
+            keep={keep}
+            plans={plans}
+            onChangeBalance={(changed) => update({ balance: changed })}
+            onChangeKeep={(changed) => {
+              setKeep(changed)
+              update({ keep: changed })
+            }}
+            onWritePlan={(plan, at) => update({ plans: writePlan(plan, at) })}
+            onJudge={() => say('loading')}
+          />
+        ) : (
           <FundsStep
             first={first}
             past={past}
-            balance={balance}
-            keep={FUNDS.keep}
+            balance={balance ?? 0}
+            keep={keep}
             plans={plans}
             onChangeBalance={(changed) => update({ balance: changed })}
-            onAddPlan={(plan) => update({ plans: addPlan(plan) })}
+            onAddPlan={(plan) => update({ plans: writePlan(plan) })}
             onJudge={() => say('loading')}
           />
         )
       case 'loading':
-        return <LoadingStep balance={balance} planCount={plans.length} />
+        return <LoadingStep balance={balance ?? 0} planCount={plans.length} />
       case 'result':
         return (
           verdict && (
@@ -252,6 +287,7 @@ function ChatRoom() {
                 onDecide={() => setDecision({})}
               />
               {!past &&
+                !intro &&
                 (isUsedUp() ? (
                   <Composer locked />
                 ) : (
@@ -269,6 +305,7 @@ function ChatRoom() {
   return (
     <div
       className="consult"
+      data-intro={intro || undefined}
       onClickCapture={touchChat}
       onKeyDownCapture={touchChat}
       onInputCapture={touchChat}
@@ -279,12 +316,16 @@ function ChatRoom() {
         subtitle={
           othersOpen
             ? '저축을 지키는 방법을 찾아 봤어'
-            : '사기 전에 모아에게 물어봐!'
+            : intro
+              ? '첫 판정, 같이 해보자!'
+              : '사기 전에 모아에게 물어봐!'
         }
         onBack={
           othersOpen
             ? () => transition('back', () => setOthersOpen(false))
-            : undefined
+            : intro
+              ? goHome
+              : undefined
         }
         mascot={moa && <img className="consult__moa" src={moa} alt="" />}
       >
@@ -325,6 +366,7 @@ function ChatRoom() {
           <DecisionFlow
             ask={ask}
             balance={balance}
+            intro={intro}
             same={same}
             pick={decision.pick}
             onSaved={(decision) => {
@@ -367,16 +409,17 @@ function ChatRoom() {
           />
         )}
       </Screen>
-      <NavMenu
-        current="consult"
-        // 꾸미기, 내 정보, 저축 기록은 화면이 생기면 연결한다
-        onSelect={(tab) => {
-          if (tab !== 'home') return
-          if (judging) setLeaving(true)
-          else navigate('/')
-        }}
-        onRecord={() => {}}
-      />
+      {/* 첫 판정을 하는 동안에는 메뉴를 숨긴다 */}
+      {!intro && (
+        <NavMenu
+          current="consult"
+          // 꾸미기, 내 정보, 저축 기록은 화면이 생기면 연결한다
+          onSelect={(tab) => {
+            if (tab === 'home') goHome()
+          }}
+          onRecord={() => {}}
+        />
+      )}
     </div>
   )
 }

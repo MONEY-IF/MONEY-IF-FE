@@ -1,0 +1,137 @@
+import { useState } from 'react'
+import wallet from '../../assets/consult/wallet.svg'
+import Button from '../../components/common/Button'
+import Bubble from './Bubble'
+import type { Plan } from './consultMock'
+import { formatWon } from './formatWon'
+import MoneySheet from './MoneySheet'
+import PlanList, { type Writable } from './PlanList'
+import PlanSheet from './PlanSheet'
+
+type FirstFundsStepProps = {
+  /** 아직 안 적었으면 null */
+  balance: number | null
+  keep: number
+  plans: Plan[]
+  onChangeBalance: (balance: number) => void
+  onChangeKeep: (keep: number) => void
+  /** at이 있으면 그 자리의 일정을 고친다 */
+  onWritePlan: (plan: Plan, at?: number) => void
+  onJudge: () => void
+}
+
+/** 첫 판정의 판정 재료. 비어 있는 줄을 하나씩 적는다 */
+export default function FirstFundsStep({
+  balance,
+  keep,
+  plans,
+  onChangeBalance,
+  onChangeKeep,
+  onWritePlan,
+  onJudge,
+}: FirstFundsStepProps) {
+  const [writing, setWriting] = useState<{
+    what: Writable | 'balance' | 'add'
+    at?: number
+  } | null>(null)
+  const what = writing?.what
+  /** 고치는 중인 일정 */
+  const plan = plans[writing?.at ?? -1]
+  const close = () => setWriting(null)
+  const savePlan = (changed: Plan) => onWritePlan(changed, writing?.at)
+  const has = (kind: Plan['kind']) => plans.some((p) => p.kind === kind)
+  /** 나갈 돈과 마지노선은 없을 수도 있어서 안 적어도 된다 */
+  const ready = balance !== null && has('income') && has('living')
+
+  return (
+    <>
+      <Bubble>
+        {ready
+          ? '다 적었어! 이제 바로 계산할 수 있어'
+          : '처음 한 번만 적으면, 다음부터는 잔액만 확인하면 돼'}
+      </Bubble>
+
+      <section className="consult-card consult-balance">
+        <img src={wallet} alt="" />
+        <div>
+          <span>지금 통장 잔액</span>
+          <strong>
+            {balance === null ? '얼마 있어?' : formatWon(balance)}
+          </strong>
+        </div>
+        <button
+          type="button"
+          className={`consult-pill ${balance === null ? 'consult-pill--fill' : ''}`}
+          onClick={() => setWriting({ what: 'balance' })}
+        >
+          {balance === null ? '적기' : '수정'}
+        </button>
+      </section>
+
+      <section className="consult-card consult-plans">
+        <h2 className="consult-card__title">계산에 쓰는 일정</h2>
+        <PlanList
+          plans={plans}
+          keep={keep}
+          onWrite={(what, at) => setWriting({ what, at })}
+        />
+        {has('income') && (
+          <button
+            type="button"
+            className="consult-add"
+            onClick={() => setWriting({ what: 'add' })}
+          >
+            + 수입·지출 추가
+          </button>
+        )}
+      </section>
+
+      <div className="consult-actions consult-bottom">
+        <Button disabled={!ready} onClick={onJudge}>
+          판정하기
+        </Button>
+      </div>
+
+      {what === 'balance' && (
+        <MoneySheet
+          tag="통장 잔액"
+          value={balance}
+          onSave={onChangeBalance}
+          onClose={close}
+        />
+      )}
+      {(what === 'income' || what === 'trip' || what === 'add') && (
+        <PlanSheet
+          kind={what === 'add' ? undefined : what}
+          income={plan}
+          plans={plans}
+          onSave={savePlan}
+          onClose={close}
+        />
+      )}
+      {what === 'living' && (
+        <MoneySheet
+          tag="하루 생활비"
+          value={plan ? Math.abs(plan.amount) : null}
+          onSave={(amount) =>
+            savePlan({
+              kind: 'living',
+              name: '생활비',
+              when: '매일',
+              amount: -amount,
+            })
+          }
+          onClose={close}
+        />
+      )}
+      {what === 'keep' && (
+        <MoneySheet
+          tag="마지노선"
+          value={keep || null}
+          onSave={onChangeKeep}
+          onClose={close}
+        />
+      )}
+    </>
+  )
+}

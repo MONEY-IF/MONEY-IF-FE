@@ -1,6 +1,6 @@
-// 서버가 기억할 값을 대신하는 목 데이터. 새로고침하면 이어가는 대화에 있는 것만 남는다
+// 서버가 기억할 값을 대신하는 목 데이터. 잔액과 일정은 브라우저에 저장하고, 오늘 받은 판정은 새로고침하면 이어가는 대화에 있는 것만 남는다
 import { loadChat } from './chatStorage'
-import { FUNDS, withPlan, type Plan } from './consultMock'
+import { FIRST_PLANS, FUNDS, withPlan, type Plan } from './consultMock'
 import type { Decision } from './decisionMock'
 import type { Verdict } from './judgeMock'
 
@@ -11,17 +11,64 @@ type TodayVerdict = {
   decision?: Decision['kind']
 }
 
+/** API가 나오면 서버가 대신 기억한다. 로그아웃을 만들면 이것도 지운다 */
+const FUNDS_KEY = 'consult-funds-v1'
+/** 첫 판정을 끝냈는지 */
+let firstDone = false
+export const isFirstDone = () => firstDone
+
+try {
+  const kept = JSON.parse(localStorage.getItem(FUNDS_KEY) ?? 'null')
+  if (kept) {
+    Object.assign(FUNDS, kept.funds)
+    firstDone = kept.firstDone
+  }
+} catch {
+  // 저장이 막혔거나 읽을 수 없으면 처음 값으로 시작한다
+}
+
+/** 다음에 열었을 때 다시 안 적게 저장한다. 첫 판정이 나오기 전에 나가면 남기지 않는다 */
+function saveFunds() {
+  try {
+    localStorage.setItem(FUNDS_KEY, JSON.stringify({ funds: FUNDS, firstDone }))
+  } catch {
+    // 저장이 막힌 브라우저
+  }
+}
+
 const saved = loadChat()
 const last = saved?.rounds[saved.rounds.length - 1]
 if (last) {
   FUNDS.balance = last.balance
   FUNDS.plans = last.plans
+  FUNDS.keep = last.keep
 }
 
 export const today: TodayVerdict[] = (saved?.rounds ?? []).flatMap(
   ({ verdict }) =>
     verdict ? [{ item: verdict.item, amount: verdict.amount }] : [],
 )
+
+/** 지금 하는 상담이 첫 판정인지 */
+let first = !!last?.intro
+export const isFirst = () => first
+
+/** 첫 판정을 시작한다. 저축 목표 말고는 아직 적은 것이 없다 */
+export function startFirst() {
+  first = true
+  today.length = 0
+  FUNDS.balance = null
+  FUNDS.keep = 0
+  FUNDS.plans = FIRST_PLANS
+}
+
+/** 보통 상담을 시작한다 */
+export function startConsult() {
+  first = false
+}
+
+/** 다음 판정서 번호. 첫 판정이 아니면 어제까지 6번 받은 것으로 친다 */
+export const nextNo = () => (first ? 1 : 7) + today.length
 
 /** 하루에 3번까지 물어볼 수 있다 */
 export const isUsedUp = () => today.length >= 3
@@ -30,11 +77,19 @@ export const isUsedUp = () => today.length >= 3
 export function recordVerdict({ item, amount }: Verdict, balance: number) {
   today.push({ item, amount })
   FUNDS.balance = balance
+  firstDone ||= first
+  saveFunds()
 }
 
-/** 예정지출을 적고 바뀐 일정을 돌려준다 */
-export function addPlan(plan: Plan): Plan[] {
-  FUNDS.plans = withPlan(FUNDS.plans, plan)
+/** 마지노선을 적는다 */
+export function setKeep(keep: number) {
+  FUNDS.keep = keep
+}
+
+/** 일정을 적거나 at 자리의 일정을 고치고, 바뀐 일정을 돌려준다 */
+export function writePlan(plan: Plan, at?: number): Plan[] {
+  FUNDS.plans = withPlan(FUNDS.plans, plan, at)
+  if (!first) saveFunds()
   return FUNDS.plans
 }
 
@@ -42,5 +97,8 @@ export function addPlan(plan: Plan): Plan[] {
 export function recordDecision(decision: Decision) {
   today[today.length - 1].decision = decision.kind
   if (decision.kind === 'buy' && decision.deduct)
-    FUNDS.balance -= decision.amount
+    FUNDS.balance = (FUNDS.balance ?? 0) - decision.amount
+  // 첫 판정이 끝났다. 다음부터는 보통 상담이다
+  first = false
+  saveFunds()
 }

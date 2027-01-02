@@ -1,10 +1,13 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import calendar from '../../assets/consult/calendar.svg'
 import coin from '../../assets/consult/coin.svg'
 import Button from '../../components/common/Button'
 import AmountInput from './AmountInput'
 import Bubble from './Bubble'
+import Calendar from './Calendar'
 import { TODAY, type Ask } from './consultMock'
+import { monthDay } from './dates'
+import Sheet from './Sheet'
 
 type ConfirmStepProps = {
   ask: Ask
@@ -29,6 +32,8 @@ export default function ConfirmStep({
 }: ConfirmStepProps) {
   const itemRef = useRef<HTMLInputElement>(null)
   const noAmount = !ask.amount
+  /** 달력에서 고르는 중인 날. null이면 달력을 닫은 상태 */
+  const [picking, setPicking] = useState<string | null>(null)
 
   return (
     <>
@@ -70,16 +75,10 @@ export default function ConfirmStep({
           <span className="consult-field consult-date">
             <img src={calendar} alt="" />
             <span aria-hidden="true">{dateLabel(ask.date)}</span>
-            {/* 글자는 시안처럼 보여주고, 누르면 기기의 날짜 고르기가 열린다 */}
-            <input
-              type="date"
-              aria-label="언제"
-              min={TODAY}
-              value={ask.date}
-              onClick={(e) => e.currentTarget.showPicker?.()}
-              onChange={(e) =>
-                e.target.value && onChange({ ...ask, date: e.target.value })
-              }
+            <button
+              type="button"
+              aria-label={`언제, ${dateLabel(ask.date)}`}
+              onClick={() => setPicking(ask.date)}
             />
           </span>
         </label>
@@ -93,6 +92,29 @@ export default function ConfirmStep({
           맞아, 계산해 줘
         </Button>
       </div>
+
+      {picking && (
+        <Sheet
+          tag="날짜 고르기"
+          title="며칠에 살 거야?"
+          onClose={() => setPicking(null)}
+          footer={(close) => (
+            <Button
+              fullWidth
+              onClick={() => {
+                onChange({ ...ask, date: picking })
+                close()
+              }}
+            >
+              {monthDay(picking)}로 정하기
+            </Button>
+          )}
+        >
+          <div className="consult-decision" data-view="buyDate">
+            <Calendar value={picking} min={TODAY} onChange={setPicking} />
+          </div>
+        </Sheet>
+      )}
     </>
   )
 }
