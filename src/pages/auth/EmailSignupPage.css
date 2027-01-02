@@ -1,0 +1,111 @@
+.email-signup {
+  position: relative;
+}
+.email-signup__steps {
+  position: absolute;
+  z-index: 2;
+  top: 48px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  justify-content: center;
+}
+.email-signup .screen__header {
+  height: 186px;
+  padding-top: 97px;
+}
+.email-signup .screen__header .back-button {
+  top: 92px;
+}
+.email-signup .screen__body {
+  padding-top: 28px;
+  padding-bottom: 40px;
+}
+.email-signup__moa {
+  width: 120px;
+}
+.email-signup__form {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  gap: 24px;
+}
+.email-signup__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.email-signup__label {
+  margin-top: 12px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.email-signup__input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 54px;
+  padding: 5px;
+  border: 2px solid #d9c3ac;
+  border-radius: 18px;
+  background: white;
+}
+.email-signup__input-row:focus-within {
+  border-color: #77573f;
+}
+.email-signup__input-row:has(input:disabled) {
+  background: #fbf4ec;
+}
+.email-signup__input-row input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 11px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #4a3024;
+  font: inherit;
+}
+.email-signup__input-row input:disabled {
+  background: transparent;
+}
+.email-signup__small,
+.email-signup__show,
+.email-signup__login {
+  flex: none;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #fee2b8;
+  color: #4a3024;
+  font: inherit;
+  cursor: pointer;
+}
+.email-signup__small:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.email-signup__hint,
+.email-signup__error {
+  margin: 0;
+  font-size: 13px;
+}
+.email-signup__hint {
+  color: #7a5f50;
+}
+.email-signup__error {
+  color: #bd3b38;
+}
+.email-signup__timer,
+.email-signup__verified {
+  color: #7a5f50;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.email-signup__next {
+  margin-top: auto;
+}
