@@ -3,6 +3,7 @@ import Bubble from './Bubble'
 import { monthDay } from './dates'
 import { formatWon } from './formatWon'
 import { withParticle, type UsedValue, type Verdict } from './judgeMock'
+import Won from './Won'
 
 const total = (values: UsedValue[]) =>
   formatWon(values.reduce((sum, value) => sum + (value.amount ?? 0), 0))
@@ -13,7 +14,7 @@ function Values({ values }: { values: UsedValue[] }) {
       {values.map(({ label, amount }) => (
         <div key={label}>
           <dt>{label}</dt>
-          <dd>{amount === null ? '멈췄을 때 0원' : formatWon(amount)}</dd>
+          <dd>{amount === null ? '멈췄을 때 0원' : <Won won={amount} />}</dd>
         </div>
       ))}
     </dl>

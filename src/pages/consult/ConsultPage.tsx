@@ -19,7 +19,7 @@ import {
 import { ResumeLine, Thinking } from './ChatStates'
 import Composer from './Composer'
 import ConfirmStep from './ConfirmStep'
-import { DUE_PLAN, findSamePlan, FUNDS, understand } from './consultMock'
+import { DUE_PLAN, findSamePlan, FUNDS, LATER, understand } from './consultMock'
 import DecisionFlow from './DecisionFlow'
 import DueSheet from './DueSheet'
 import DuplicateStep from './DuplicateStep'
@@ -171,14 +171,31 @@ function ChatRoom({
     setRounds([...rounds, newRound(question, balance)])
     setTurns([...turns, { round: nth + 1, step: 'thinking' }])
   }
+  /** 미뤄 둔 고민을 오늘 산다고 보고 바로 다시 계산한다. 판정까지 본 대화는 남기고 이어서 한다 */
+  const recalculate = () => {
+    const keep = step === 'result'
+    const round = keep ? nth + 1 : 0
+    const next = { ...newRound(LATER.question, FUNDS.balance), first: false }
+    const steps: Step[] = keep
+      ? ['funds', 'loading']
+      : ['ask', 'funds', 'loading']
+    setLaterOpen(false)
+    setSeen(false)
+    setRounds(keep ? [...rounds, next] : [next])
+    setTurns([
+      ...(keep ? turns : []),
+      ...steps.map((step) => ({ round, step })),
+    ])
+  }
   /** 이전 대화 목록. 불러오는 중이면 null */
   const [history, setHistory] = useState<PastChat[] | null>(null)
   const [historyOpen, setHistoryOpen] = useState(false)
   /** 다시 보고 있는 이전 대화 */
   const [pastChat, setPastChat] = useState<PastChat | null>(null)
-  // 알림에서 열지 상담을 열 때 바로 물을지 정해지기 전까지는 주소에 ?due를 붙여서 본다
+  // 알림에서 열지 상담을 열 때 바로 물을지 정해지기 전까지는 주소에 ?due, ?later를 붙여서 본다
   const [params] = useSearchParams()
   const [dueOpen, setDueOpen] = useState(params.has('due'))
+  const [laterOpen, setLaterOpen] = useState(params.has('later'))
   const moa = moaImage(intro ? 'header-baby' : 'header')
   /** 판정이 나오기 전이면 먼저 물어본다 */
   const goHome = () => (judging ? setLeaving(true) : navigate('/'))
@@ -485,6 +502,25 @@ function ChatRoom({
               setPastChat(chat)
             }}
             onClose={() => setHistoryOpen(false)}
+          />
+        )}
+        {laterOpen && (
+          <DecisionFlow
+            ask={understand(LATER.question)}
+            balance={FUNDS.balance ?? 0}
+            intro={false}
+            same={null}
+            again={{
+              since: LATER.since,
+              usedUp: isUsedUp(),
+              onRecalc: recalculate,
+              onDone: (message) => {
+                setLaterOpen(false)
+                navigate('/')
+                toast.done(message)
+              },
+            }}
+            onClose={() => setLaterOpen(false)}
           />
         )}
         {dueOpen && (

@@ -3,22 +3,13 @@ import chart from '../../assets/consult/chart.svg'
 import Button from '../../components/common/Button'
 import Bubble from './Bubble'
 import Chevron from './Chevron'
-import { formatWon, wonParts } from './formatWon'
 import GraphSheet from './GraphSheet'
 import EffectValue from './EffectValue'
 import type { Verdict } from './judgeMock'
 import { LEVELS } from './levels'
 import { moaImage } from './moaImages'
 import Stamp from './Stamp'
-
-function Won({ won }: { won: number }) {
-  const [major, minor] = wonParts(won)
-  return (
-    <dd>
-      {major} {minor && <small>{minor}</small>}
-    </dd>
-  )
-}
+import Won from './Won'
 
 function Face({ level }: { level: Verdict['level'] }) {
   const face = moaImage(`face-${level}`)
@@ -80,11 +71,15 @@ export default function ResultStep({
           <dl className="consult-dash">
             <div>
               <dt>{item}</dt>
-              <Won won={amount} />
+              <dd>
+                <Won won={amount} split />
+              </dd>
             </div>
             <div>
               <dt>저축 지키며 쓸 수 있는 돈</dt>
-              <Won won={available} />
+              <dd>
+                <Won won={available} split />
+              </dd>
             </div>
           </dl>
           <h3>이대로 사면</h3>
@@ -100,7 +95,7 @@ export default function ResultStep({
             판정
             <Stamp />
             <strong>
-              {formatWon(Math.abs(gap))} {gap < 0 ? '초과' : '여유'}
+              <Won won={Math.abs(gap)} /> {gap < 0 ? '초과' : '여유'}
             </strong>
           </p>
           <button
